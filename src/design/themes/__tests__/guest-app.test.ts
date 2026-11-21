@@ -5,6 +5,8 @@ import {
   resolveGuestAppThemeId,
   resolveGuestAppThemeStyle,
 } from "../guest-app";
+import { DESIGN_THEME_IDS, getDesignTheme } from "../catalog";
+import { publicColorScheme } from "../public";
 
 describe("resolveGuestAppThemeId", () => {
   it("inherits public site theme by default", () => {
@@ -68,5 +70,15 @@ describe("parseGuestAppThemeSource", () => {
     expect(parseGuestAppThemeSource("custom")).toBe("custom");
     expect(parseGuestAppThemeSource("alpine")).toBe("alpine");
     expect(parseGuestAppThemeSource("default")).toBe("noir");
+  });
+});
+
+describe("guest danger colours", () => {
+  it("use dark red text on light palettes and pale red on dark ones", () => {
+    for (const id of DESIGN_THEME_IDS) {
+      const style = resolveGuestAppThemeStyle({ themeId: id }, id);
+      const scheme = publicColorScheme(getDesignTheme(id).public.bg);
+      expect(style["--guest-danger-fg"], id).toBe(scheme === "light" ? "#991b1b" : "#fecaca");
+    }
   });
 });

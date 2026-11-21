@@ -824,8 +824,8 @@
 }
 
 .guest-app__copy-field__btn--failed {
-  background: color-mix(in srgb, #7f1d1d 50%, var(--guest-card));
-  color: #fecaca;
+  background: var(--guest-danger-bg);
+  color: var(--guest-danger-fg);
 }
 
 .guest-app__btn-secondary {
@@ -1284,7 +1284,7 @@
 
 .guest-app__form-error {
   font-size: 0.8125rem;
-  color: #fecaca;
+  color: var(--guest-danger-fg);
 }
 
 .guest-app__payment-dl {

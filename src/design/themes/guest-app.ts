@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { getDesignTheme, migrateDesignThemeId } from "./catalog";
+import { publicColorScheme } from "./public";
 import type { DesignThemeId } from "./types";
 
 /** How guest app picks its design family. */
@@ -54,6 +55,20 @@ export function resolveGuestAppThemeStyle(
     source === "custom" && appearance.primaryColor ? appearance.primaryColor : t.accent;
   const accent = source === "custom" && appearance.accentColor ? appearance.accentColor : t.link;
 
+  // Pale red text on a dark red tint reads on dark palettes only; light ones need dark red on a pale tint.
+  const danger =
+    publicColorScheme(t.bg) === "light"
+      ? {
+          border: "color-mix(in srgb, #dc2626 35%, transparent)",
+          bg: `color-mix(in srgb, #dc2626 8%, ${t.card})`,
+          fg: "#991b1b",
+        }
+      : {
+          border: "color-mix(in srgb, #ef4444 30%, transparent)",
+          bg: `color-mix(in srgb, #7f1d1d 40%, ${t.card})`,
+          fg: "#fecaca",
+        };
+
   const vars: Record<string, string> = {
     "--guest-bg": t.bg,
     "--guest-fg": t.fg,
@@ -73,9 +88,9 @@ export function resolveGuestAppThemeStyle(
     "--guest-warn-border": `color-mix(in srgb, ${t.accent} 35%, transparent)`,
     "--guest-warn-fg": t.fg,
     "--guest-warn-muted": t.muted,
-    "--guest-danger-border": "color-mix(in srgb, #ef4444 30%, transparent)",
-    "--guest-danger-bg": `color-mix(in srgb, #7f1d1d 40%, ${t.card})`,
-    "--guest-danger-fg": "#fecaca",
+    "--guest-danger-border": danger.border,
+    "--guest-danger-bg": danger.bg,
+    "--guest-danger-fg": danger.fg,
     "--guest-app-primary": primary,
     "--guest-app-accent": accent,
   };
