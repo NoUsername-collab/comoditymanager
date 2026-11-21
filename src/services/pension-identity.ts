@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import {
   EMPTY_PENSION_CONTACT,
   type PensionContact,
@@ -72,7 +72,7 @@ export function getPensionIdentityForTenant(tenantId: string): Promise<PensionId
 }
 
 export async function getPensionIdentity(): Promise<PensionIdentity> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadPensionIdentity(tenantId);
 }
 
@@ -85,7 +85,7 @@ export type PensionIdentityInput = {
 };
 
 export async function updatePensionIdentity(input: PensionIdentityInput): Promise<void> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const { getTenantScope } = await import("@/lib/tenant/scope");
   const { supabase } = await getTenantScope();
   const { data, error } = await supabase

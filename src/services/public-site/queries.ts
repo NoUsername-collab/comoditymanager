@@ -10,7 +10,7 @@ import {
 import type { PublicSiteConfig } from "@/features/public-site/domain/types";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import type { PensionContact } from "@/domain/settings/pension-identity";
 import { getPensionSettingsForTenant } from "@/services/pension-settings";
 import { getPensionIdentity, getPensionIdentityForTenant } from "@/services/pension-identity";
@@ -139,7 +139,7 @@ const getCachedPublicSiteConfig = (tenantId: string) =>
   });
 
 const loadPublicSiteConfig = cache(async () => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return getCachedPublicSiteConfig(tenantId)();
 });
 

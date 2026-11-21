@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { resolveRequestTenant } from "@/lib/tenant/active";
+import { bindAuthTenantForHost } from "@/services/tenant-members";
 
 export type BindTenantSessionResult =
   | { ok: true; tenantId: string; refreshed: boolean }
@@ -34,12 +35,9 @@ export async function bindTenantSessionAction(): Promise<BindTenantSessionResult
     return { ok: true, tenantId: tenant.id, refreshed: false };
   }
 
-  const { error } = await supabase.rpc("bind_auth_tenant_for_host", {
-    p_tenant_id: tenant.id,
-  });
-
-  if (error) {
-    return { ok: false, reason: "error", message: error.message };
+  const bound = await bindAuthTenantForHost(supabase, tenant.id);
+  if (!bound.ok) {
+    return { ok: false, reason: "error", message: bound.message };
   }
 
   return { ok: true, tenantId: tenant.id, refreshed: true };

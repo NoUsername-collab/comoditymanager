@@ -1,7 +1,7 @@
 "use server";
 
 import { requireAnyStaff, requireStaffPermission, getStaffUser } from "@/lib/auth/require-admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import {
   revalidateBookingSurfaces,
   revalidateBookingSurfacesExtended,
@@ -55,7 +55,7 @@ function actorEmail(user: { email?: string | null } | null): string | null {
 async function scheduleBookingRevalidate(
   extra?: Parameters<typeof revalidateBookingSurfacesExtended>[0],
 ) {
-  const tenantId = extra?.tenantId ?? (await resolveTenantIdForData());
+  const tenantId = extra?.tenantId ?? (await requireTenantIdForData());
   revalidateBookingSurfacesExtended({
     ...extra,
     tenantId,
@@ -64,7 +64,7 @@ async function scheduleBookingRevalidate(
 }
 
 async function scheduleCalendarRevalidate() {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidateBookingSurfaces(tenantId, { includeCalendar: false });
 }
 

@@ -5,14 +5,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { localeRedirect as localeRedirectInternal } from "@/i18n/server-redirect";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidLoginIdentifier, resolveLoginIdentifier } from "@/lib/auth/constants";
 import { resolveStaffRole } from "@/lib/auth/tenant-staff";
 import { isPlatformAdminEmail } from "@/lib/auth/require-platform-admin";
 import { lookupRequestTenantHost, resolveRequestTenant } from "@/lib/tenant/active";
 import { isTenantOperational } from "@/domain/tenant/operational";
 import { buildTenantAdminUrl } from "@/lib/tenant/host";
-import { withTenantId } from "@/lib/tenant/scope";
+import { logTenantActivity } from "@/services/activity-log";
 import { getPrimaryTenantSlugForUser, getTenantMemberRole } from "@/services/tenant-members";
 import { getMfaAccessState } from "@/lib/auth/mfa-session";
 import { ONBOARDING_PATH } from "@/domain/onboarding/steps";
@@ -93,24 +92,13 @@ async function logLoginActivity(
   summary: string,
 ): Promise<void> {
   if (!tenantId) return;
-  try {
-    const supabase = await createAdminClient();
-    await supabase.from("admin_activity_log").insert(
-      withTenantId(tenantId, {
-        actor_id: user.id,
-        actor_email: user.email ?? null,
-        action: "auth.login",
-        entity_type: "session",
-        entity_id: user.id,
-        summary: summary.slice(0, 500),
-        metadata: {},
-        undoable: false,
-        reverts_log_id: null,
-      }),
-    );
-  } catch (e) {
-    console.error("[login] activity log", e);
-  }
+  await logTenantActivity(tenantId, {
+    action: "auth.login",
+    entityType: "session",
+    entityId: user.id,
+    summary,
+    actor: user,
+  });
 }
 
 export async function loginAction(
@@ -235,27 +223,14 @@ export async function logoutAction() {
     data: { user },
   } = await supabase.auth.getUser();
   const tenant = await resolveRequestTenant();
-  if (user) {
-    try {
-      const supabaseAdmin = await createAdminClient();
-      if (tenant) {
-        await supabaseAdmin.from("admin_activity_log").insert(
-          withTenantId(tenant.id, {
-            actor_id: user.id,
-            actor_email: user.email ?? null,
-            action: "auth.logout",
-            entity_type: "session",
-            entity_id: user.id,
-            summary: t("adminLogout").slice(0, 500),
-            metadata: {},
-            undoable: false,
-            reverts_log_id: null,
-          }),
-        );
-      }
-    } catch (e) {
-      console.error("[logout] activity log", e);
-    }
+  if (user && tenant) {
+    await logTenantActivity(tenant.id, {
+      action: "auth.logout",
+      entityType: "session",
+      entityId: user.id,
+      summary: t("adminLogout"),
+      actor: user,
+    });
   }
   await supabase.auth.signOut();
   redirect("/");

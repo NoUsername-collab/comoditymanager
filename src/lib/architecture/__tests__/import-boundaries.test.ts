@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   auditImportBoundaries,
+  auditDirectQueries,
   auditDualServiceModules,
 } from "@/lib/architecture/import-boundaries";
 
@@ -14,6 +15,10 @@ const STRICT_RULES = new Set([
   "components-no-app",
   "components-no-supabase-client",
   "features-no-supabase-client",
+  "app-no-admin-client",
+  "features-no-admin-client",
+  "components-no-admin-client",
+  "layout-no-admin-client",
 ]);
 
 describe("import boundary audit", () => {
@@ -27,6 +32,15 @@ describe("import boundary audit", () => {
       expect.fail(`Strict import violations:\n${report}\nSee ARCHITECTURE.md.`);
     }
 
+    expect(violations).toEqual([]);
+  });
+
+  it("keeps database calls in services (no .from/.rpc/storage/auth.admin above them)", () => {
+    const violations = auditDirectQueries();
+    if (violations.length > 0) {
+      const report = violations.map((v) => `  ${v.file}:${v.line} → ${v.call}`).join("\n");
+      expect.fail(`Database calls outside src/services:\n${report}\nMove them into a service.`);
+    }
     expect(violations).toEqual([]);
   });
 

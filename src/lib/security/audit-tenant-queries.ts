@@ -44,6 +44,8 @@ const TENANT_GUARD_PATTERNS = [
   /cross-tenant cron/,
   // A public address that names its row by a long random token (iCal export).
   /cross-tenant by secret token/,
+  // Reads one row id only to see that the database answers; no tenant data leaves it.
+  /cross-tenant health probe/,
 ];
 
 function listServiceFiles(root: string): string[] {

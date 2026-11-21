@@ -2,7 +2,7 @@ import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { stayNightCount } from "@/lib/stay-dates";
 import { buildProformaDocument } from "@/domain/invoice/issued-invoice";
 import type { IssuedInvoiceDocument } from "@/domain/invoice/issued-invoice";
@@ -117,7 +117,7 @@ function isBookingInvoicesTableMissing(message: string): boolean {
 }
 
 export const listBookingProformas = cache(async (bookingId: string): Promise<ProformaRecord[]> => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
   const { data, error } = await supabase
     .from("booking_invoices")
@@ -161,7 +161,7 @@ export async function issueBookingProforma(
     getCheckinSettings(),
     getBookingRulesSettings(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
@@ -304,7 +304,7 @@ export async function previewBookingProforma(
     getCheckinSettings(),
     getBookingRulesSettings(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
@@ -355,7 +355,7 @@ export async function previewBookingProforma(
 export async function convertProformaToInvoice(
   proformaId: string,
 ): Promise<{ ok: true; invoiceId: string; displayNumber: string } | { ok: false; error: string }> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
 
   const { data: proformaRow, error: loadError } = await supabase

@@ -46,28 +46,13 @@ export async function undoBookingCancellationAction(
   }
 
   try {
-    const { getTenantScope } = await import("@/lib/tenant/scope");
-    const { tenantId, supabase } = await getTenantScope();
-
-    const { data, error } = await supabase
-      .from("admin_activity_log")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .eq("entity_type", "booking")
-      .eq("entity_id", bookingId.trim())
-      .eq("action", "booking.cancelled")
-      .eq("undoable", true)
-      .is("undone_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error) throw new Error(error.message);
-    if (!data) {
+    const { findUndoableBookingCancellationId } = await import("@/services/activity-log");
+    const logId = await findUndoableBookingCancellationId(bookingId.trim());
+    if (!logId) {
       return { ok: false, error: t("undoNotAllowed") };
     }
 
-    await undoActivityLogEntry(data.id);
+    await undoActivityLogEntry(logId);
     revalidateAfterActivityUndo();
     return { ok: true };
   } catch (e) {

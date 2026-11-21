@@ -3,7 +3,7 @@ import { buildInformalInvoice, type InformalInvoice } from "@/domain/invoice/inf
 import { getBookingById } from "@/services/bookings";
 import { getPensionSettings } from "@/services/pension-settings";
 import { getStayPricingRules } from "@/services/booking-rules-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantDisplayName } from "@/services/tenants";
 import { getRoomsByIds } from "@/services/rooms-admin";
 

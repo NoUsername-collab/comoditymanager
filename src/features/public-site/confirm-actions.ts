@@ -5,7 +5,7 @@ import { revalidatePublicBookingSurfaces } from "@/lib/cache/revalidate-admin";
 import { confirmBookingWithRooms } from "@/services/bookings";
 import { resolveTotalPriceForConfirm } from "@/services/booking-confirm";
 import { requireStaffPermission } from "@/lib/auth/require-admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 
 export async function quickConfirmAction(formData: FormData) {
   await requireStaffPermission("booking_management");
@@ -16,7 +16,7 @@ export async function quickConfirmAction(formData: FormData) {
 
   await confirmBookingWithRooms(id, roomIds, total_price);
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidatePublicBookingSurfaces({ reception: true, tenantId });
   await redirect("/receptie?confirmed=1");
 }
