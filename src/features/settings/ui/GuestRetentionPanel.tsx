@@ -2,20 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { GUEST_RETENTION_CHOICES } from "@/domain/guest/privacy";
+import { guestRetentionChoices } from "@/domain/guest/privacy";
 import { updateGuestRetentionAction } from "@/features/guests/privacy-actions";
 
 /** How long guests' identity documents are kept after their last stay. */
-export function GuestRetentionPanel({ months }: { months: number }) {
+export function GuestRetentionPanel({ months, country }: { months: number; country: string }) {
   const t = useTranslations("admin.guests.privacy");
   const [value, setValue] = useState(months);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const choices: number[] = GUEST_RETENTION_CHOICES.includes(
-    months as (typeof GUEST_RETENTION_CHOICES)[number],
-  )
-    ? [...GUEST_RETENTION_CHOICES]
-    : [...GUEST_RETENTION_CHOICES, months].sort((a, b) => a - b);
+  // Never shorter than the law allows in the property's country (5 years in Romania).
+  const allowed = guestRetentionChoices(country);
+  const choices: number[] = allowed.includes(months)
+    ? allowed
+    : [...allowed, months].sort((a, b) => a - b);
 
   function save(next: number) {
     const previous = value;

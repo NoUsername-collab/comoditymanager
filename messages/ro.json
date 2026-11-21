@@ -5024,8 +5024,8 @@
         "errors": {
           "owner_only": "Doar proprietarul poate face asta.",
           "confirm_mismatch": "Scrieți exact ȘTERGE pentru a confirma.",
-          "guest.not_found": "Oaspetele nu mai există.",
-          "guest.has_open_stay": "Oaspetele are un sejur în curs sau viitor. Ștergeți datele după ce sejurul se încheie sau anulați-l.",
+          "guest_not_found": "Oaspetele nu mai există.",
+          "guest_has_open_stay": "Oaspetele are un sejur în curs sau viitor. Ștergeți datele după ce sejurul se încheie sau anulați-l.",
           "retention_invalid": "Perioada aleasă nu este validă."
         }
       },

@@ -5041,8 +5041,8 @@
         "errors": {
           "owner_only": "Only the owner can do this.",
           "confirm_mismatch": "Type exactly ERASE to confirm.",
-          "guest.not_found": "The guest no longer exists.",
-          "guest.has_open_stay": "The guest has a current or upcoming stay. Erase the data once the stay ends, or cancel it.",
+          "guest_not_found": "The guest no longer exists.",
+          "guest_has_open_stay": "The guest has a current or upcoming stay. Erase the data once the stay ends, or cancel it.",
           "retention_invalid": "The chosen period is not valid."
         }
       },
