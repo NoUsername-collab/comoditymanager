@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ro" data-theme="default" data-mode="day">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Rezervări de test</title>
+<!--
+  Rezervări de test — Casa Emil
+  ---------------------------------------------------------------------------
+  Pagină de sine stătătoare (fără build, fără dependențe) cu rezervări de test
+  pentru check-in / check-out, relative la o „zi de referință” (azi implicit).
+
+  Module (în <script>, fiecare pur și testabil separat):
+    Dates      — aritmetică ISO YYYY-MM-DD în UTC (fără surprize de oră de vară)
+    Rules      — oglinda regulilor din src/domain (conflict, fază, sosire/plecare,
+                 restanță, check-in operativ, progres pe camere, stare afișată)
+    Scenarios  — catalogul de cazuri, cu date ca offset față de referință
+                 + rezultatele așteptate
+    Generator  — construiește BookingRow din scenarii + rezervări aleatoare
+                 deterministe (seed) fără suprapuneri
+    Tests      — rulează așteptările scenariilor + invarianți + teste Dates
+    UI         — randare (KPI, scenarii, timeline, teste, export)
+
+  Parametri URL:  ?today=2026-11-20&seed=42&random=40&mode=night&tab=tests
+  API global:     window.CasaTest  (Dates, Rules, Scenarios, Generator, Tests, build)
+  Rezultat teste: <body data-tests-passed="N" data-tests-failed="M">
+                  și elemente cu data-testid pentru Playwright.
+
+  Sursa regulilor (păstrați sincron dacă se schimbă domeniul):
+    src/domain/booking/conflict.ts            rangesOverlap, isAtLeastOneNight
+    src/domain/occupancy/phase.ts             occupancyPhase
+    src/domain/gantt/today-activity.ts        stayTodayHighlight, turnover
+    src/domain/booking/operative-checkin.ts   canOfferOperativeCheckIn
+    src/domain/booking/operative-checkout.ts  isOverdueUnclosedStay, daysSincePlannedCheckout
+    src/domain/checkin/room-checkin-progress.ts computeRoomCheckinProgress
+    src/lib/stay-dates.ts                     nightOccupied, stayNightCount
+-->
+<style>
+/* ── Tokeni: copiați din src/styles/themes/default-day.css / default-night.css ── */
+html[data-mode="day"] {
+  color-scheme: light;
+  --bg: #eef0f8; --surface: #ffffff; --surface-2: #f4f6ff; --surface-3: #e8ecfa;
+  --border: #dde2f0; --border-strong: #c8d0e8;
+  --text: #1a1d2e; --text-muted: #5a6080; --text-faint: #adb3cc;
+  --accent: #4f7ef8; --accent-hover: #3a6ae0; --accent-muted: #e4eaff;
+  --active-bg: #f0fdf4; --active-border: #22c55e; --active-text: #166534;
+  --pending-bg: #fef3c7; --pending-border: #f59e0b; --pending-text: #92400e;
+  --past-bg: #e7e5e4; --past-border: #a8a29e; --past-text: #1c1917;
+  --blocked-bg: #faf5ff; --blocked-border: #7c3aed; --blocked-text: #4c1d95;
+  --hold-bg: #f0f9ff; --hold-border: #38bdf8; --hold-text: #075985;
+  --cancelled-bg: #fef2f2; --cancelled-border: #ef4444; --cancelled-text: #991b1b;
+  --success: #16a34a; --warning: #d97706; --error: #dc2626; --info: #4f7ef8;
+  --weekend-bg: rgba(79, 126, 248, 0.04); --today-bg: rgba(79, 126, 248, 0.07); --today-line: #4f7ef8;
+  --shadow: 0 2px 12px rgba(79, 126, 248, 0.08); --shadow-lg: 0 8px 32px rgba(79, 126, 248, 0.14);
+}
+html[data-mode="night"] {
+  color-scheme: dark;
+  --bg: #0b0d12; --surface: #131620; --surface-2: #1a1f2e; --surface-3: #222838;
+  --border: #2d3548; --border-strong: #3d4660;
+  --text: #edf0f7; --text-muted: #9aa3bc; --text-faint: #6d7794;
+  --accent: #7aa2ff; --accent-hover: #93b4ff; --accent-muted: #1a2744;
+  --active-bg: #0f2a1a; --active-border: #34d399; --active-text: #86efac;
+  --pending-bg: #2a2008; --pending-border: #fbbf24; --pending-text: #fde68a;
+  --past-bg: #3a3634; --past-border: #78716c; --past-text: #d4cfcb;
+  --blocked-bg: #1e1428; --blocked-border: #a78bfa; --blocked-text: #ddd6fe;
+  --hold-bg: #12202e; --hold-border: #38bdf8; --hold-text: #7dd3fc;
+  --cancelled-bg: #2d1212; --cancelled-border: #f87171; --cancelled-text: #fecaca;
+  --success: #4ade80; --warning: #fbbf24; --error: #f87171; --info: #7aa2ff;
+  --weekend-bg: rgba(122, 162, 255, 0.07); --today-bg: rgba(122, 162, 255, 0.11); --today-line: #7aa2ff;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.42); --shadow-lg: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+
+/* HUD */
+.hud {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-wrap: wrap;
+  align-items: flex-end; gap: 12px 16px;
+}
+.hud__title { flex: 1 1 260px; min-width: 0; }
+.hud__eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.hud h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: -.01em; }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.input, .btn, .select {
+  min-height: 36px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); padding: 6px 10px;
+}
+.input:focus-visible, .btn:focus-visible, .select:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input--num { width: 84px; }
+.btn { cursor: pointer; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover { background: var(--accent-hover); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+.kpi__label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpi__value { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kpi--ok .kpi__value { color: var(--success); }
+.kpi--bad .kpi__value { color: var(--error); }
+.kpi--warn .kpi__value { color: var(--warning); }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 12px; }
+.tab {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+  border-radius: 999px; padding: 7px 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.tab[aria-selected="true"] { background: var(--accent-muted); color: var(--accent); border-color: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+.panel[hidden] { display: none; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filters .input { flex: 1 1 200px; }
+
+/* Scenario cards */
+.group-title { margin: 16px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.group-title:first-child { margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.card {
+  border: 1px solid var(--border); border-left: 4px solid var(--border-strong); border-radius: 12px;
+  background: var(--surface-2); padding: 10px 12px; min-width: 0;
+}
+.card[data-tone="active"] { border-left-color: var(--active-border); }
+.card[data-tone="pending"] { border-left-color: var(--pending-border); }
+.card[data-tone="past"] { border-left-color: var(--past-border); }
+.card[data-tone="cancelled"] { border-left-color: var(--cancelled-border); }
+.card[data-tone="hold"] { border-left-color: var(--hold-border); }
+.card[data-tone="blocked"] { border-left-color: var(--blocked-border); }
+.card.is-fail { outline: 2px solid var(--error); }
+.card__head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card__id { font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-muted); }
+.card__title { font-weight: 700; margin: 2px 0 6px; }
+.card__dates { font-variant-numeric: tabular-nums; font-size: 13px; }
+.card__meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chip {
+  font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+}
+.chip--active { background: var(--active-bg); border-color: var(--active-border); color: var(--active-text); }
+.chip--pending { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
+.chip--past { background: var(--past-bg); border-color: var(--past-border); color: var(--past-text); }
+.chip--cancelled { background: var(--cancelled-bg); border-color: var(--cancelled-border); color: var(--cancelled-text); }
+.chip--hold { background: var(--hold-bg); border-color: var(--hold-border); color: var(--hold-text); }
+.chip--blocked { background: var(--blocked-bg); border-color: var(--blocked-border); color: var(--blocked-text); }
+.check { margin-top: 8px; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.check--ok { color: var(--success); }
+.check--fail { color: var(--error); font-weight: 700; }
+
+/* Timeline */
+.tl-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.tl { position: relative; min-width: max-content; }
+.tl-row { display: flex; border-bottom: 1px solid var(--border); }
+.tl-row:last-child { border-bottom: 0; }
+.tl-room {
+  position: sticky; left: 0; z-index: 3; width: 112px; flex: 0 0 112px; padding: 0 8px;
+  display: flex; align-items: center; font-size: 12px; font-weight: 700;
+  background: var(--surface); border-right: 1px solid var(--border);
+}
+.tl-days { position: relative; display: flex; }
+.tl-day { width: var(--day-w); flex: 0 0 var(--day-w); height: 40px; border-right: 1px solid var(--border); }
+.tl-day.is-weekend { background: var(--weekend-bg); }
+.tl-day.is-today { background: var(--today-bg); }
+.tl-head .tl-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); }
+.tl-head .tl-day b { font-size: 13px; color: var(--text); }
+.tl-head .tl-day.is-today b { color: var(--accent); }
+.tl-today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--today-line); z-index: 2; pointer-events: none; }
+.bar {
+  position: absolute; top: 6px; height: 28px; border-radius: 8px; padding: 0 8px; z-index: 1;
+  display: flex; align-items: center; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden;
+  border: 1px solid var(--border-strong); background: var(--surface-3); color: var(--text); cursor: default;
+}
+.bar[data-tone="active"] { background: var(--active-bg); border-color: var(--active-border); color: var(--active-text); }
+.bar[data-tone="pending"] { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
+.bar[data-tone="past"] { background: var(--past-bg); border-color: var(--past-border); color: var(--past-text); }
+.bar[data-tone="cancelled"] { background: var(--cancelled-bg); border-color: var(--cancelled-border); color: var(--cancelled-text); opacity: .6; top: 22px; height: 14px; }
+.bar[data-tone="hold"] { background: var(--hold-bg); border-color: var(--hold-border); color: var(--hold-text); }
+.bar[data-tone="blocked"] { background: var(--blocked-bg); border-color: var(--blocked-border); color: var(--blocked-text); }
+.bar.is-conflict { box-shadow: 0 0 0 2px var(--error); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+/* Tests table */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+td code { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+tr.is-fail td { background: var(--cancelled-bg); color: var(--cancelled-text); }
+.badge { font-weight: 800; font-size: 11px; }
+.badge--ok { color: var(--success); }
+.badge--fail { color: var(--error); }
+
+/* Export */
+textarea.input { width: 100%; min-height: 360px; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }
+.muted { color: var(--text-muted); font-size: 12px; }
+.empty { padding: 24px; text-align: center; color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .wrap { padding: 12px 16px; }
+  .hud { padding: 12px; }
+  .cards { grid-template-columns: 1fr; }
+  .tl-room { width: 84px; flex-basis: 84px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hud">
+    <div class="hud__title">
+      <div class="hud__eyebrow">Casa Emil · date de test</div>
+      <h1>Rezervări de test — check-in / check-out</h1>
+    </div>
+    <div class="row">
+      <label class="field">Zi de referință (azi)
+        <input class="input" type="date" id="ref-date" data-testid="ref-date" />
+      </label>
+      <button class="btn" type="button" id="btn-today">Azi</button>
+      <label class="field">Seed
+        <input class="input input--num" type="number" id="seed" min="1" value="42" data-testid="seed" />
+      </label>
+      <label class="field">Aleatoare
+        <input class="input input--num" type="number" id="random-count" min="0" max="500" value="30" data-testid="random-count" />
+      </label>
+      <button class="btn btn--primary" type="button" id="btn-run" data-testid="run">Regenerează + testează</button>
+      <button class="btn" type="button" id="btn-mode" aria-label="Comută zi / noapte">🌙</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Indicatori pentru ziua de referință"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Secțiuni">
+    <button class="tab" role="tab" data-tab="scenarios" aria-selected="true">Scenarii</button>
+    <button class="tab" role="tab" data-tab="timeline" aria-selected="false">Timeline</button>
+    <button class="tab" role="tab" data-tab="tests" aria-selected="false">Teste</button>
+    <button class="tab" role="tab" data-tab="export" aria-selected="false">Export</button>
+  </nav>
+
+  <section class="panel" id="panel-scenarios" role="tabpanel">
+    <div class="filters">
+      <input class="input" type="search" id="q" placeholder="Caută: id, titlu, cameră, oaspete…" data-testid="search" />
+      <select class="select" id="f-group" data-testid="filter-group"><option value="">Toate grupurile</option></select>
+      <select class="select" id="f-state" data-testid="filter-state"><option value="">Toate stările</option></select>
+      <select class="select" id="f-source" data-testid="filter-source">
+        <option value="scenario">Doar scenarii</option>
+        <option value="random">Doar aleatoare</option>
+        <option value="">Toate</option>
+      </select>
+    </div>
+    <div id="scenario-list"></div>
+  </section>
+
+  <section class="panel" id="panel-timeline" role="tabpanel" hidden>
+    <div class="filters">
+      <label class="field">Zile înainte <input class="input input--num" type="number" id="tl-before" value="7" min="0" max="60" /></label>
+      <label class="field">Zile după <input class="input input--num" type="number" id="tl-after" value="21" min="1" max="120" /></label>
+      <label class="field">Sursă
+        <select class="select" id="tl-source">
+          <option value="scenario">Scenarii</option><option value="random">Aleatoare</option><option value="">Toate</option>
+        </select>
+      </label>
+    </div>
+    <div class="tl-scroll"><div class="tl" id="timeline" data-testid="timeline"></div></div>
+    <div class="legend" id="legend"></div>
+    <p class="muted">Bara începe la mijlocul zilei de sosire (check-in 14:00) și se termină la mijlocul zilei de plecare (check-out 11:00) — de aceea un turnover pe aceeași cameră apare lipit, fără suprapunere. Contur roșu = conflict.</p>
+  </section>
+
+  <section class="panel" id="panel-tests" role="tabpanel" hidden>
+    <div class="filters">
+      <select class="select" id="t-filter" data-testid="tests-filter">
+        <option value="">Toate testele</option><option value="fail">Doar eșuate</option><option value="pass">Doar trecute</option>
+      </select>
+      <select class="select" id="t-suite"><option value="">Toate suitele</option></select>
+    </div>
+    <div class="tbl-wrap"><table data-testid="tests-table">
+      <thead><tr><th>Rezultat</th><th>Suită</th><th>Test</th><th>Așteptat</th><th>Obținut</th></tr></thead>
+      <tbody id="tests-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" id="panel-export" role="tabpanel" hidden>
+    <div class="filters">
+      <select class="select" id="x-format" data-testid="export-format">
+        <option value="json">JSON (BookingRow)</option>
+        <option value="csv">CSV</option>
+        <option value="scenarios">JSON scenarii + așteptări</option>
+      </select>
+      <select class="select" id="x-source">
+        <option value="">Toate rezervările</option><option value="scenario">Doar scenarii</option><option value="random">Doar aleatoare</option>
+      </select>
+      <button class="btn" type="button" id="btn-copy">Copiază</button>
+      <button class="btn btn--primary" type="button" id="btn-download">Descarcă</button>
+    </div>
+    <textarea class="input" id="export" readonly data-testid="export"></textarea>
+    <p class="muted">Formatul JSON urmează <code>BookingRow</code> din <code>src/domain/booking/row.ts</code>; câmpul <code>_test</code> poartă id-ul scenariului și așteptările.</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+/* ════════════════════════════════════════════════════════════════════════
+   Dates — ISO YYYY-MM-DD, aritmetică în UTC (fără efecte de oră de vară)
+   ════════════════════════════════════════════════════════════════════════ */
+const Dates = (() => {
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const pad = (n) => String(n).padStart(2, "0");
+  const isIso = (s) => typeof s === "string" && ISO.test(s) && format(parse(s)) === s;
+  function parse(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  }
+  function format(d) {
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  }
+  function addDays(iso, n) {
+    const d = parse(iso);
+    d.setUTCDate(d.getUTCDate() + n);
+    return format(d);
+  }
+  function diffDays(a, b) {
+    return Math.round((parse(b) - parse(a)) / 86400000);
+  }
+  function todayLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  const monthEnd = (iso) => { const d = parse(iso); d.setUTCMonth(d.getUTCMonth() + 1, 0); return format(d); };
+  const yearEnd = (iso) => `${iso.slice(0, 4)}-12-31`;
+  /** Următoarea vineri strict după `iso`. */
+  function nextFriday(iso) {
+    const dow = parse(iso).getUTCDay(); // 0 duminică … 5 vineri
+    const delta = ((5 - dow + 7) % 7) || 7;
+    return addDays(iso, delta);
+  }
+  const dow = (iso) => parse(iso).getUTCDay();
+  const isWeekend = (iso) => { const w = dow(iso); return w === 0 || w === 6; };
+  function range(from, to) { // inclusiv
+    const out = [];
+    for (let c = from; c <= to; c = addDays(c, 1)) out.push(c);
+    return out;
+  }
+  const RO_DAYS = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
+  const RO_MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+  const label = (iso) => isIso(iso) ? `${RO_DAYS[dow(iso)]} ${+iso.slice(8)} ${RO_MONTHS[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : String(iso);
+
+  /**
+   * Rezolvă o specificație de dată relativă la referință:
+   *   număr            → referință + n zile
+   *   "2028-02-28"     → dată absolută
+   *   "monthEnd+2"     → ultima zi a lunii curente + 2
+   *   "yearEnd-1"      → 31 dec − 1
+   *   "nextFri+2"      → următoarea vineri + 2
+   */
+  function resolve(spec, ref) {
+    if (typeof spec === "number") return addDays(ref, spec);
+    if (isIso(spec)) return spec;
+    const m = /^(monthEnd|yearEnd|nextFri)([+-]\d+)?$/.exec(spec);
+    if (!m) throw new Error(`Specificație de dată necunoscută: ${spec}`);
+    const base = m[1] === "monthEnd" ? monthEnd(ref) : m[1] === "yearEnd" ? yearEnd(ref) : nextFriday(ref);
+    return addDays(base, m[2] ? Number(m[2]) : 0);
+  }
+  return { isIso, parse, format, addDays, diffDays, todayLocal, monthEnd, yearEnd, nextFriday, dow, isWeekend, range, label, resolve };
+})();
+
+/* ════════════════════════════════════════════════════════════════════════
+   Rules — oglinda regulilor de domeniu (vezi antetul fișierului)
+   ════════════════════════════════════════════════════════════════════════ */
+const Rules = (() => {
+  const CHECK_IN_TIME = "14:00";
+  const CHECK_OUT_TIME = "11:00";
+
+  const isAtLeastOneNight = (b) => Dates.isIso(b.check_in) && Dates.isIso(b.check_out) && b.check_out > b.check_in;
+  function nights(b) { return isAtLeastOneNight(b) ? Dates.diffDays(b.check_in, b.check_out) : 0; }
+  const nightOccupied = (date, ci, co) => date >= ci && date < co;
+  const isCancelled = (b) => b.status === "anulata";
+
+  /** [check-in 14:00, check-out 11:00) — turnover în aceeași zi e permis. */
+  function rangesOverlap(a, b, ciTime = CHECK_IN_TIME, coTime = CHECK_OUT_TIME) {
+    const t = (d, h) => `${d}T${h}`;
+    return t(b.check_in, ciTime) < t(a.check_out, coTime) && t(b.check_out, coTime) > t(a.check_in, ciTime);
+  }
+
+  function phase(b, today) {
+    if (b.check_out < today) return "past";
+    if (b.check_in <= today && b.check_out >= today) return "active";
+    return "future";
+  }
+
+  function highlight(b, today) {
+    if (isCancelled(b)) return null;
+    const i = b.check_in === today, o = b.check_out === today;
+    if (i && o) return "turnover";
+    if (i) return "arrival";
+    if (o) return "departure";
+    return null;
+  }
+
+  function isOverdue(b, today) {
+    if (b.actual_check_out_at && b.actual_check_out_at.trim()) return false;
+    return !!b.check_out && b.check_out < today;
+  }
+  function daysSinceCheckout(b, today) {
+    return today > b.check_out ? Dates.diffDays(b.check_out, today) : 0;
+  }
+
+  function roomProgress(roomNames = [], checkedRooms = []) {
+    const norm = (s) => s.trim().toLowerCase();
+    const rooms = [...new Set(roomNames.map((n) => n.trim()).filter((n) => n && n !== "—"))];
+    const checked = checkedRooms.map((r) => r.trim()).filter(Boolean);
+    if (rooms.length === 0) {
+      const any = checked.length > 0;
+      return { total: 1, checked: any ? 1 : 0, isMultiRoom: false, isPartial: false, isComplete: any };
+    }
+    const n = rooms.filter((r) => checked.some((c) => norm(c) === norm(r))).length;
+    return { total: rooms.length, checked: n, isMultiRoom: rooms.length > 1, isPartial: n > 0 && n < rooms.length, isComplete: n >= rooms.length };
+  }
+
+  const isCheckedIn = (b) => !!(b.actual_check_in_at || b.has_checkin_record);
+
+  function canOfferCheckIn(b, today) {
+    if (b.status !== "confirmata") return false;
+    if (b.actual_check_out_at) return false;
+    const p = roomProgress(b.room_names, b.checked_in_rooms);
+    const onArrivalDay = b.check_in === today;
+    if (!onArrivalDay && !(p.isPartial && b.actual_check_in_at)) return false;
+    if (p.isComplete) return false;
+    if (p.isPartial || p.checked > 0) return true;
+    if (b.has_checkin_record && !p.isMultiRoom) return false;
+    return true;
+  }
+
+  /** Plecare înainte de data planificată (check-out operativ făcut mai devreme). */
+  function isEarlyDeparture(b) {
+    return !!b.actual_check_out_at && b.actual_check_out_at.slice(0, 10) < b.check_out;
+  }
+
+  /** Ocupă camera în noaptea `today` (exclude anulate, invalide, plecați deja). */
+  function inHouseTonight(b, today) {
+    return isAtLeastOneNight(b) && !isCancelled(b) && !b.actual_check_out_at && nightOccupied(today, b.check_in, b.check_out);
+  }
+
+  /** Stare operativă afișată în listă — o singură etichetă per rezervare. */
+  function state(b, today) {
+    if (!isAtLeastOneNight(b)) return "invalid";
+    if (isCancelled(b)) return "anulat";
+    if (b.status === "cerere_noua") return "cerere";
+    if (b.actual_check_out_at) return "plecat";
+    if (isCheckedIn(b)) {
+      if (roomProgress(b.room_names, b.checked_in_rooms).isPartial) return "partial";
+      if (b.check_out < today) return "restant";
+      if (b.check_out === today) return "pleaca_azi";
+      return "cazat";
+    }
+    if (b.check_in > today) return "viitor";
+    if (b.check_in === today) return "de_sosit";
+    return "neprezentat";
+  }
+
+  const STATES = {
+    de_sosit: { label: "De sosit azi", tone: "hold" },
+    cazat: { label: "Cazat", tone: "active" },
+    partial: { label: "Check-in parțial", tone: "pending" },
+    pleaca_azi: { label: "Pleacă azi", tone: "active" },
+    plecat: { label: "Plecat", tone: "past" },
+    restant: { label: "Restant (fără check-out)", tone: "cancelled" },
+    neprezentat: { label: "Neprezentat", tone: "cancelled" },
+    viitor: { label: "Viitor", tone: "hold" },
+    cerere: { label: "Cerere nouă", tone: "pending" },
+    anulat: { label: "Anulat", tone: "cancelled" },
+    invalid: { label: "Date invalide", tone: "blocked" },
+  };
+
+  /** Conflicte pe cameră între rezervări neanulate și valide → Map id → [id…]. */
+  function conflicts(bookings) {
+    const live = bookings.filter((b) => !isCancelled(b) && isAtLeastOneNight(b));
+    const out = new Map(live.map((b) => [b.id, []]));
+    for (let i = 0; i < live.length; i++) {
+      for (let j = i + 1; j < live.length; j++) {
+        const a = live[i], c = live[j];
+        if (!a.room_ids.some((r) => c.room_ids.includes(r))) continue;
+        if (rangesOverlap(a, c)) { out.get(a.id).push(c.id); out.get(c.id).push(a.id); }
+      }
+    }
+    for (const list of out.values()) list.sort();
+    return out;
+  }
+
+  /** Camere cu sosire și plecare în aceeași zi `today`. */
+  function turnoverRooms(bookings, today) {
+    const live = bookings.filter((b) => !isCancelled(b) && isAtLeastOneNight(b));
+    const rooms = new Set();
+    for (const b of live) {
+      if (b.check_out !== today) continue;
+      for (const r of b.room_ids) {
+        if (live.some((o) => o !== b && o.check_in === today && o.room_ids.includes(r))) rooms.add(r);
+      }
+    }
+    return [...rooms].sort();
+  }
+
+  /** Toate faptele derivate pentru o rezervare — ce comparăm cu `expect`. */
+  function evaluate(b, today, conflictMap) {
+    return {
+      valid: isAtLeastOneNight(b),
+      nights: nights(b),
+      phase: isAtLeastOneNight(b) ? phase(b, today) : null,
+      highlight: isAtLeastOneNight(b) ? highlight(b, today) : null,
+      overdue: isOverdue(b, today),
+      daysSinceCheckout: daysSinceCheckout(b, today),
+      canCheckIn: canOfferCheckIn(b, today),
+      earlyDeparture: isEarlyDeparture(b),
+      inHouseTonight: inHouseTonight(b, today),
+      state: state(b, today),
+      conflictWith: conflictMap ? (conflictMap.get(b.id) || []) : [],
+    };
+  }
+
+  return {
+    CHECK_IN_TIME, CHECK_OUT_TIME, STATES,
+    isAtLeastOneNight, nights, nightOccupied, rangesOverlap, phase, highlight, isOverdue,
+    daysSinceCheckout, roomProgress, isCheckedIn, canOfferCheckIn, isEarlyDeparture,
+    inHouseTonight, state, conflicts, turnoverRooms, evaluate,
+  };
+})();
+
+/* ════════════════════════════════════════════════════════════════════════
+   Scenarios — catalog generalizat. Date = offset față de referință (R).
+     in / out        : specificație Dates.resolve (număr, ISO, monthEnd±n…)
+     checkedIn       : true → actual_check_in_at = check_in 14:20
+     checkedOut      : true → la check_out 10:40; număr → R+n 09:00
+     checkedRooms    : camerele deja primite (implicit toate, dacă checkedIn)
+     expect          : doar cheile date sunt verificate. Cheile dependente
+                       de referință lipsesc la scenariile cu date absolute.
+   ════════════════════════════════════════════════════════════════════════ */
+const Scenarios = (() => {
+  const C = (n) => `Camera ${n}`;
+  const list = [
+    // ── Sosiri ───────────────────────────────────────────────────────────
+    { id: "S01", group: "Sosiri", title: "Sosire azi, încă fără check-in", rooms: [C(1)], in: 0, out: 2,
+      expect: { phase: "active", highlight: "arrival", canCheckIn: true, state: "de_sosit", nights: 2, inHouseTonight: true, conflictWith: [] } },
+    { id: "S02", group: "Sosiri", title: "Sosire azi, check-in deja făcut", rooms: [C(2)], in: 0, out: 3, checkedIn: true,
+      expect: { highlight: "arrival", canCheckIn: false, state: "cazat", inHouseTonight: true } },
+    { id: "S03", group: "Sosiri", title: "Cerere nouă cu sosire azi (neconfirmată)", rooms: [C(3)], in: 0, out: 1, status: "cerere_noua",
+      expect: { highlight: "arrival", canCheckIn: false, state: "cerere", conflictWith: [] } },
+    { id: "S04", group: "Sosiri", title: "Anulată, sosire azi — ignorată la conflicte", rooms: [C(3)], in: 0, out: 2, status: "anulata",
+      expect: { highlight: null, canCheckIn: false, state: "anulat", inHouseTonight: false, conflictWith: [] } },
+    { id: "S05", group: "Sosiri", title: "O singură noapte", rooms: [C(4)], in: 0, out: 1, adults: 1,
+      expect: { nights: 1, highlight: "arrival", canCheckIn: true, valid: true } },
+
+    // ── Plecări ──────────────────────────────────────────────────────────
+    { id: "S06", group: "Plecări", title: "Plecare azi, încă în casă", rooms: [C(5)], in: -3, out: 0, checkedIn: true,
+      expect: { phase: "active", highlight: "departure", overdue: false, canCheckIn: false, state: "pleaca_azi", inHouseTonight: false } },
+    { id: "S07", group: "Plecări", title: "Plecare azi, check-out deja făcut", rooms: [C(6)], in: -2, out: 0, checkedIn: true, checkedOut: true,
+      expect: { highlight: "departure", overdue: false, state: "plecat", earlyDeparture: false } },
+    { id: "S08", group: "Plecări", title: "Plecare azi, nu s-a prezentat deloc", rooms: [C(23)], in: -2, out: 0,
+      expect: { highlight: "departure", canCheckIn: false, state: "neprezentat", overdue: false } },
+
+    // ── Turnover ─────────────────────────────────────────────────────────
+    { id: "S09a", group: "Turnover", title: "Turnover: pleacă azi din Camera 7", rooms: [C(7)], in: -2, out: 0, checkedIn: true,
+      expect: { highlight: "departure", conflictWith: [], state: "pleaca_azi" } },
+    { id: "S09b", group: "Turnover", title: "Turnover: sosește azi în Camera 7", rooms: [C(7)], in: 0, out: 3,
+      expect: { highlight: "arrival", conflictWith: [], canCheckIn: true } },
+
+    // ── În casă ──────────────────────────────────────────────────────────
+    { id: "S10", group: "În casă", title: "La mijlocul sejurului", rooms: [C(8)], in: -2, out: 3, checkedIn: true, adults: 2, children: 2,
+      expect: { phase: "active", highlight: null, state: "cazat", inHouseTonight: true, canCheckIn: false } },
+    { id: "S11", group: "În casă", title: "Sejur lung (21 nopți) peste sfârșit de lună", rooms: [C(9)], in: "monthEnd-10", out: "monthEnd+11",
+      expect: { nights: 21, valid: true, conflictWith: [] } },
+    { id: "S12", group: "În casă", title: "Plecare anticipată: check-out azi, planificat peste 3 zile", rooms: [C(20)], in: -2, out: 3, checkedIn: true, checkedOut: 0,
+      expect: { earlyDeparture: true, state: "plecat", inHouseTonight: false, overdue: false, canCheckIn: false } },
+
+    // ── Viitor ───────────────────────────────────────────────────────────
+    { id: "S13", group: "Viitor", title: "Sosire peste 2 zile (turnover cu S01)", rooms: [C(1)], in: 2, out: 4,
+      expect: { phase: "future", highlight: null, canCheckIn: false, state: "viitor", conflictWith: [] } },
+    { id: "S14", group: "Viitor", title: "Sosire peste 30 de zile", rooms: [C(2)], in: 30, out: 37,
+      expect: { phase: "future", nights: 7, state: "viitor" } },
+    { id: "S15", group: "Viitor", title: "Weekend: vineri → duminică", rooms: [C(10)], in: "nextFri", out: "nextFri+2",
+      expect: { phase: "future", nights: 2, state: "viitor", conflictWith: [] } },
+
+    // ── Trecut / restanțe ────────────────────────────────────────────────
+    { id: "S16", group: "Trecut", title: "Sejur trecut, închis corect", rooms: [C(4)], in: -10, out: -7, checkedIn: true, checkedOut: true,
+      expect: { phase: "past", overdue: false, state: "plecat", daysSinceCheckout: 7 } },
+    { id: "S17", group: "Trecut", title: "Restant: check-out planificat ieri, neînchis", rooms: [C(10)], in: -4, out: -1, checkedIn: true,
+      expect: { phase: "past", overdue: true, daysSinceCheckout: 1, state: "restant", inHouseTonight: false } },
+    { id: "S18", group: "Trecut", title: "Restant de 5 zile", rooms: [C(11)], in: -9, out: -5, checkedIn: true,
+      expect: { overdue: true, daysSinceCheckout: 5, state: "restant" } },
+    { id: "S19", group: "Trecut", title: "Neprezentat: trebuia să sosească ieri", rooms: [C(12)], in: -1, out: 2,
+      expect: { phase: "active", canCheckIn: false, state: "neprezentat", overdue: false } },
+
+    // ── Multi-cameră ─────────────────────────────────────────────────────
+    { id: "S20", group: "Multi-cameră", title: "2 camere, check-in parțial ieri (o cameră primită)", rooms: [C(13), C(14)], in: -1, out: 2,
+      checkedIn: true, checkedRooms: [C(13)], adults: 4,
+      expect: { canCheckIn: true, state: "partial" } },
+    { id: "S21", group: "Multi-cameră", title: "2 camere, sosire azi, ambele primite", rooms: [C(15), C(16)], in: 0, out: 2, checkedIn: true, adults: 4,
+      expect: { canCheckIn: false, state: "cazat", highlight: "arrival" } },
+    { id: "S22", group: "Multi-cameră", title: "2 camere, sosire azi, niciuna primită", rooms: [C(17), C(18)], in: 0, out: 3, adults: 3, children: 1,
+      expect: { canCheckIn: true, state: "de_sosit" } },
+
+    // ── Conflicte ────────────────────────────────────────────────────────
+    { id: "S23a", group: "Conflicte", title: "Conflict A: +5 → +9", rooms: [C(19)], in: 5, out: 9,
+      expect: { conflictWith: ["S23b"] } },
+    { id: "S23b", group: "Conflicte", title: "Conflict B: +8 → +10 (suprapus cu A și C)", rooms: [C(19)], in: 8, out: 10,
+      expect: { conflictWith: ["S23a", "S23c"] } },
+    { id: "S23c", group: "Conflicte", title: "C: +9 → +12 (turnover cu A, conflict cu B)", rooms: [C(19)], in: 9, out: 12,
+      expect: { conflictWith: ["S23b"] } },
+
+    // ── Validare ─────────────────────────────────────────────────────────
+    { id: "S24", group: "Validare", title: "Check-out în aceeași zi cu check-in (0 nopți)", rooms: [C(21)], in: 3, out: 3,
+      expect: { valid: false, nights: 0, state: "invalid", conflictWith: [] } },
+    { id: "S25", group: "Validare", title: "Check-out înainte de check-in", rooms: [C(21)], in: 6, out: 4,
+      expect: { valid: false, nights: 0, state: "invalid", canCheckIn: false } },
+
+    // ── Calendar ─────────────────────────────────────────────────────────
+    { id: "S26", group: "Calendar", title: "An bisect: 28 feb → 1 mar 2028", rooms: [C(22)], in: "2028-02-28", out: "2028-03-01",
+      expect: { nights: 2, valid: true } },
+    { id: "S27", group: "Calendar", title: "Trecere de an: 30 dec → 2 ian", rooms: [C(22)], in: "yearEnd-1", out: "yearEnd+2",
+      expect: { nights: 3, valid: true } },
+    { id: "S28", group: "Calendar", title: "Schimbare oră de vară (28 mar 2027)", rooms: [C(22)], in: "2027-03-27", out: "2027-03-29",
+      expect: { nights: 2, valid: true } },
+  ];
+  const groups = () => [...new Set(list.map((s) => s.group))];
+  return { list, groups };
+})();
+
+/* ════════════════════════════════════════════════════════════════════════
+   Generator — BookingRow din scenarii + rezervări aleatoare deterministe
+   ════════════════════════════════════════════════════════════════════════ */
+const Generator = (() => {
+  const FIRST = ["Andrei", "Maria", "Ioana", "Mihai", "Elena", "Radu", "Ana", "Vlad", "Cristina", "Dan", "Lukas", "Sophie", "Marco", "Olena", "Péter", "Ivan"];
+  const LAST = ["Popescu", "Ionescu", "Dumitru", "Stan", "Matei", "Constantin", "Georgescu", "Rusu", "Müller", "Dubois", "Rossi", "Kovač", "Nagy", "Petrov"];
+
+  function rng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  const roomId = (name) => "room-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  function guest(r, i) {
+    const first = pick(r, FIRST), last = pick(r, LAST);
+    return {
+      guest_first_name: first, guest_last_name: last, guest_name: `${first} ${last}`,
+      guest_email: `${slug(first)}.${slug(last)}.${i}@test.casaemil.local`,
+      guest_phone: `+40 7${int(r, 10, 99)} ${int(r, 100, 999)} ${int(r, 100, 999)}`,
+    };
+  }
+
+  function row(base) {
+    return {
+      id: base.id, check_in: base.check_in, check_out: base.check_out, status: base.status || "confirmata",
+      guest_name: base.guest_name, guest_last_name: base.guest_last_name, guest_first_name: base.guest_first_name,
+      guest_email: base.guest_email, guest_phone: base.guest_phone, guest_id: null,
+      guest_alert_level: "none", guest_alert_note: null, guest_profile: null,
+      num_adults: base.num_adults ?? 2, num_children: base.num_children ?? 0,
+      room_ids: base.room_names.map(roomId), room_names: base.room_names,
+      total_price: base.total_price ?? null,
+      actual_check_in_at: base.actual_check_in_at ?? null, actual_check_out_at: base.actual_check_out_at ?? null,
+      actual_check_in_by: base.actual_check_in_at ? "test-staff" : null,
+      actual_check_out_by: base.actual_check_out_at ? "test-staff" : null,
+      has_checkin_record: !!base.actual_check_in_at,
+      checked_in_rooms: base.checked_in_rooms ?? [],
+      keys_handed_rooms: base.checked_in_rooms ?? [],
+      checkin_payment_status: base.actual_check_in_at ? "paid" : null,
+      room_id_verified: [], guest_identity_status: null,
+      _test: base._test,
+    };
+  }
+
+  function priceFor(ci, co, rooms) {
+    const n = Rules.nights({ check_in: ci, check_out: co });
+    return n > 0 ? n * 250 * rooms : null;
+  }
+
+  function fromScenario(s, ref, r, i) {
+    const check_in = Dates.resolve(s.in, ref);
+    const check_out = Dates.resolve(s.out, ref);
+    const actualIn = s.checkedIn ? `${check_in}T14:20` : null;
+    const actualOut = s.checkedOut === true ? `${check_out}T10:40`
+      : typeof s.checkedOut === "number" ? `${Dates.addDays(ref, s.checkedOut)}T09:00` : null;
+    return row({
+      id: s.id, check_in, check_out, status: s.status, ...guest(r, i),
+      num_adults: s.adults, num_children: s.children, room_names: s.rooms,
+      total_price: priceFor(check_in, check_out, s.rooms.length),
+      actual_check_in_at: actualIn, actual_check_out_at: actualOut,
+      checked_in_rooms: s.checkedIn ? (s.checkedRooms ?? s.rooms) : [],
+      _test: { source: "scenario", scenario: s.id, group: s.group, title: s.title, expect: s.expect, spec: { in: s.in, out: s.out } },
+    });
+  }
+
+  /**
+   * Rezervări aleatoare pe camere dedicate (R01…), fără suprapuneri între ele.
+   * Starea operativă e realistă față de referință: trecut → închis (cu ~10% restanțe),
+   * în curs → cazat, viitor → fără check-in; ~8% anulate, ~10% cereri noi viitoare.
+   */
+  function random(count, seed, ref) {
+    const r = rng(seed);
+    const rooms = Array.from({ length: Math.max(1, Math.ceil(count / 6)) }, (_, i) => `R${String(i + 1).padStart(2, "0")}`);
+    const cursor = new Map(rooms.map((n) => [n, Dates.addDays(ref, -int(r, 10, 25))]));
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const room = rooms[i % rooms.length];
+      const ci = Dates.addDays(cursor.get(room), int(r, 0, 3));
+      const co = Dates.addDays(ci, int(r, 1, 7));
+      cursor.set(room, co); // turnover permis
+      const roll = r();
+      let status = "confirmata";
+      if (roll < 0.08) status = "anulata";
+      else if (roll < 0.18 && ci > ref) status = "cerere_noua";
+      let actualIn = null, actualOut = null;
+      if (status === "confirmata") {
+        if (co < ref) { actualIn = `${ci}T14:${int(r, 10, 59)}`; actualOut = r() < 0.9 ? `${co}T10:${int(r, 10, 59)}` : null; }
+        else if (ci < ref || (ci === ref && r() < 0.5)) actualIn = `${ci}T15:${int(r, 10, 59)}`;
+      }
+      out.push(row({
+        id: `RND-${String(i + 1).padStart(3, "0")}`, check_in: ci, check_out: co, status, ...guest(r, 1000 + i),
+        num_adults: int(r, 1, 3), num_children: int(r, 0, 2), room_names: [room],
+        total_price: priceFor(ci, co, 1), actual_check_in_at: actualIn, actual_check_out_at: actualOut,
+        checked_in_rooms: actualIn ? [room] : [],
+        _test: { source: "random", seed },
+      }));
+    }
+    return out;
+  }
+
+  function build({ ref, seed = 42, randomCount = 30 }) {
+    const r = rng(seed);
+    const scenarios = Scenarios.list.map((s, i) => fromScenario(s, ref, r, i));
+    return [...scenarios, ...random(randomCount, seed, ref)];
+  }
+
+  return { rng, roomId, row, fromScenario, random, build };
+})();
+
+/* ════════════════════════════════════════════════════════════════════════
+   Tests — așteptări scenarii + invarianți + teste unitare Dates/Rules
+   ════════════════════════════════════════════════════════════════════════ */
+const Tests = (() => {
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const show = (v) => (v === undefined ? "—" : JSON.stringify(v));
+
+  function unit() {
+    const t = [];
+    const add = (name, expected, actual) => t.push({ suite: "Unit", name, expected, actual, pass: eq(expected, actual) });
+    add("addDays peste sfârșit de lună", "2026-12-01", Dates.addDays("2026-11-30", 1));
+    add("addDays peste an bisect", "2028-02-29", Dates.addDays("2028-02-28", 1));
+    add("addDays peste schimbare oră de vară", "2027-03-29", Dates.addDays("2027-03-27", 2));
+    add("addDays peste trecere de an", "2027-01-01", Dates.addDays("2026-12-31", 1));
+    add("addDays negativ", "2026-10-31", Dates.addDays("2026-11-01", -1));
+    add("diffDays an bisect", 366, Dates.diffDays("2028-01-01", "2029-01-01"));
+    add("monthEnd februarie bisect", "2028-02-29", Dates.monthEnd("2028-02-10"));
+    add("nextFriday dintr-o vineri sare la vinerea următoare", "2026-11-27", Dates.nextFriday("2026-11-20"));
+    add("isIso respinge 2026-02-30", false, Dates.isIso("2026-02-30"));
+    add("resolve monthEnd+1", "2026-12-01", Dates.resolve("monthEnd+1", "2026-11-20"));
+    add("rangesOverlap: turnover aceeași zi nu e conflict", false,
+      Rules.rangesOverlap({ check_in: "2026-11-20", check_out: "2026-11-22" }, { check_in: "2026-11-22", check_out: "2026-11-24" }));
+    add("rangesOverlap: o noapte comună e conflict", true,
+      Rules.rangesOverlap({ check_in: "2026-11-20", check_out: "2026-11-23" }, { check_in: "2026-11-22", check_out: "2026-11-24" }));
+    add("rangesOverlap: interval inclus e conflict", true,
+      Rules.rangesOverlap({ check_in: "2026-11-20", check_out: "2026-11-30" }, { check_in: "2026-11-22", check_out: "2026-11-24" }));
+    add("nightOccupied: noaptea de check-out nu e ocupată", false, Rules.nightOccupied("2026-11-22", "2026-11-20", "2026-11-22"));
+    add("nightOccupied: noaptea de check-in e ocupată", true, Rules.nightOccupied("2026-11-20", "2026-11-20", "2026-11-22"));
+    add("roomProgress: placeholder „—” ignorat", { total: 1, checked: 0, isMultiRoom: false, isPartial: false, isComplete: false },
+      Rules.roomProgress(["—"], []));
+    add("roomProgress: comparație fără majuscule/spații", true, Rules.roomProgress(["Camera 1", "Camera 2"], [" camera 1 "]).isPartial);
+    add("phase: check-out azi e încă activ", "active", Rules.phase({ check_in: "2026-11-18", check_out: "2026-11-20" }, "2026-11-20"));
+    add("highlight: sosire și plecare în aceeași zi = turnover", "turnover",
+      Rules.highlight({ status: "confirmata", check_in: "2026-11-20", check_out: "2026-11-20" }, "2026-11-20"));
+    return t;
+  }
+
+  function scenarios(bookings, ref, conflictMap) {
+    const t = [];
+    for (const b of bookings) {
+      if (b._test?.source !== "scenario") continue;
+      const got = Rules.evaluate(b, ref, conflictMap);
+      for (const [key, expected] of Object.entries(b._test.expect || {})) {
+        t.push({ suite: "Scenarii", id: b.id, name: `${b.id} · ${key}`, detail: b._test.title, expected, actual: got[key], pass: eq(expected, got[key]) });
+      }
+    }
+    return t;
+  }
+
+  function invariants(bookings, ref, conflictMap) {
+    const t = [];
+    const add = (name, pass, expected, actual) => t.push({ suite: "Invarianți", name, expected, actual, pass });
+    const rnd = bookings.filter((b) => b._test?.source === "random");
+    const live = bookings.filter((b) => b.status !== "anulata");
+
+    const rndConflicts = rnd.filter((b) => (conflictMap.get(b.id) || []).length > 0).map((b) => b.id);
+    add("Aleatoare: nicio suprapunere pe cameră", rndConflicts.length === 0, [], rndConflicts);
+
+    const shortStays = rnd.filter((b) => Rules.nights(b) < 1).map((b) => b.id);
+    add("Aleatoare: minim o noapte", shortStays.length === 0, [], shortStays);
+
+    const ids = bookings.map((b) => b.id);
+    const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+    add("ID-uri unice", dup.length === 0, [], dup);
+
+    const badDates = bookings.filter((b) => !Dates.isIso(b.check_in) || !Dates.isIso(b.check_out)).map((b) => b.id);
+    add("Toate datele sunt ISO valide", badDates.length === 0, [], badDates);
+
+    const outBeforeIn = bookings.filter((b) => b.actual_check_out_at && b.actual_check_in_at && b.actual_check_out_at < b.actual_check_in_at).map((b) => b.id);
+    add("Check-out operativ după check-in operativ", outBeforeIn.length === 0, [], outBeforeIn);
+
+    const outWithoutIn = bookings.filter((b) => b.actual_check_out_at && !b.actual_check_in_at).map((b) => b.id);
+    add("Niciun check-out fără check-in", outWithoutIn.length === 0, [], outWithoutIn);
+
+    const cancelledInHouse = bookings.filter((b) => b.status === "anulata" && Rules.inHouseTonight(b, ref)).map((b) => b.id);
+    add("Anulatele nu ocupă noaptea", cancelledInHouse.length === 0, [], cancelledInHouse);
+
+    const canCheckInWrongDay = live.filter((b) => Rules.canOfferCheckIn(b, ref) && b.check_in !== ref
+      && !(Rules.roomProgress(b.room_names, b.checked_in_rooms).isPartial && b.actual_check_in_at)).map((b) => b.id);
+    add("Check-in operativ doar în ziua sosirii (sau parțial)", canCheckInWrongDay.length === 0, [], canCheckInWrongDay);
+
+    const overdueWrong = bookings.filter((b) => Rules.isOverdue(b, ref) !== (b.check_out < ref && !b.actual_check_out_at)).map((b) => b.id);
+    add("Restanță ⇔ check-out trecut și neînchis", overdueWrong.length === 0, [], overdueWrong);
+
+    const symmetric = [...conflictMap.entries()].every(([id, list]) => list.every((o) => (conflictMap.get(o) || []).includes(id)));
+    add("Conflictele sunt simetrice", symmetric, true, symmetric);
+
+    const tonight = live.filter((b) => Rules.inHouseTonight(b, ref));
+    const doubleBooked = [];
+    const seen = new Map();
+    for (const b of tonight) for (const r of b.room_ids) {
+      if (seen.has(r) && !(conflictMap.get(b.id) || []).includes(seen.get(r))) doubleBooked.push(`${r}:${seen.get(r)}+${b.id}`);
+      seen.set(r, b.id);
+    }
+    add("O cameră ocupată în noaptea de referință ⇒ un singur oaspete (sau conflict raportat)", doubleBooked.length === 0, [], doubleBooked);
+
+    const roundtrip = JSON.parse(JSON.stringify(bookings));
+    add("Serializare JSON fără pierderi", eq(roundtrip, bookings), true, eq(roundtrip, bookings));
+    return t;
+  }
+
+  function run(bookings, ref) {
+    const conflictMap = Rules.conflicts(bookings);
+    const results = [...unit(), ...scenarios(bookings, ref, conflictMap), ...invariants(bookings, ref, conflictMap)];
+    const failed = results.filter((r) => !r.pass);
+    return { results, passed: results.length - failed.length, failed: failed.length, conflictMap, show };
+  }
+  return { run, unit, scenarios, invariants, show };
+})();
+
+/* ════════════════════════════════════════════════════════════════════════
+   UI
+   ════════════════════════════════════════════════════════════════════════ */
+const UI = (() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const state = { ref: Dates.todayLocal(), seed: 42, randomCount: 30, bookings: [], report: null, tab: "scenarios" };
+
+  const HIGHLIGHT = { arrival: "Sosire azi", departure: "Plecare azi", turnover: "Turnover" };
+  const PHASE = { past: ["Trecut", "past"], active: ["În curs", "active"], future: ["Viitor", "hold"] };
+  const STATUS = { confirmata: ["Confirmată", "active"], cerere_noua: ["Cerere nouă", "pending"], anulata: ["Anulată", "cancelled"] };
+
+  const sourceOf = (b) => b._test?.source || "random";
+  const bySource = (src) => state.bookings.filter((b) => !src || sourceOf(b) === src);
+
+  function readParams() {
+    const p = new URLSearchParams(location.search);
+    if (Dates.isIso(p.get("today"))) state.ref = p.get("today");
+    if (p.get("seed")) state.seed = Math.max(1, parseInt(p.get("seed"), 10) || 42);
+    if (p.get("random") !== null) state.randomCount = Math.min(500, Math.max(0, parseInt(p.get("random"), 10) || 0));
+    if (p.get("mode") === "night") document.documentElement.dataset.mode = "night";
+    if (p.get("tab")) state.tab = p.get("tab");
+  }
+  function writeParams() {
+    const p = new URLSearchParams(location.search);
+    p.set("today", state.ref); p.set("seed", state.seed); p.set("random", state.randomCount);
+    p.set("mode", document.documentElement.dataset.mode); p.set("tab", state.tab);
+    try { history.replaceState(null, "", `${location.pathname}?${p}`); } catch (_) { /* file:// în unele browsere */ }
+  }
+
+  function run() {
+    state.bookings = Generator.build({ ref: state.ref, seed: state.seed, randomCount: state.randomCount });
+    state.report = Tests.run(state.bookings, state.ref);
+    document.body.dataset.testsPassed = state.report.passed;
+    document.body.dataset.testsFailed = state.report.failed;
+    document.body.dataset.ref = state.ref;
+    renderAll();
+    writeParams();
+    console.info(`[CasaTest] ref=${state.ref} rezervări=${state.bookings.length} teste: ${state.report.passed} ok, ${state.report.failed} eșuate`);
+    if (state.report.failed) console.table(state.report.results.filter((r) => !r.pass));
+  }
+
+  function renderKpis() {
+    const live = state.bookings.filter((b) => b.status !== "anulata" && Rules.isAtLeastOneNight(b));
+    const ref = state.ref;
+    const conflicts = [...state.report.conflictMap.values()].reduce((n, l) => n + l.length, 0) / 2;
+    const k = [
+      ["Rezervări", state.bookings.length, ""],
+      ["Sosiri azi", live.filter((b) => b.check_in === ref).length, ""],
+      ["Plecări azi", live.filter((b) => b.check_out === ref).length, ""],
+      ["În casă la noapte", live.filter((b) => Rules.inHouseTonight(b, ref)).length, ""],
+      ["Restanțe", live.filter((b) => Rules.isOverdue(b, ref)).length, "warn"],
+      ["Turnover camere", Rules.turnoverRooms(state.bookings, ref).length, ""],
+      ["Conflicte", conflicts, conflicts ? "warn" : ""],
+      ["Teste", `${state.report.passed}/${state.report.results.length}`, state.report.failed ? "bad" : "ok"],
+    ];
+    $("#kpis").innerHTML = k.map(([l, v, tone]) =>
+      `<div class="kpi ${tone ? "kpi--" + tone : ""}" data-testid="kpi-${esc(l.toLowerCase().replace(/\s+/g, "-"))}"><div class="kpi__label">${esc(l)}</div><div class="kpi__value">${esc(v)}</div></div>`).join("");
+  }
+
+  function failedIds() {
+    return new Set(state.report.results.filter((r) => !r.pass && r.id).map((r) => r.id));
+  }
+
+  function card(b, fails) {
+    const ev = Rules.evaluate(b, state.ref, state.report.conflictMap);
+    const st = Rules.STATES[ev.state];
+    const chips = [];
+    chips.push(`<span class="chip chip--${st.tone}" data-testid="state">${esc(st.label)}</span>`);
+    const [sl, stn] = STATUS[b.status] || [b.status, ""];
+    chips.push(`<span class="chip chip--${stn}">${esc(sl)}</span>`);
+    if (ev.phase) chips.push(`<span class="chip chip--${PHASE[ev.phase][1]}">${PHASE[ev.phase][0]}</span>`);
+    if (ev.highlight) chips.push(`<span class="chip chip--hold">${HIGHLIGHT[ev.highlight]}</span>`);
+    if (ev.canCheckIn) chips.push(`<span class="chip chip--active">Check-in disponibil</span>`);
+    if (ev.overdue) chips.push(`<span class="chip chip--cancelled">Restant ${ev.daysSinceCheckout} zile</span>`);
+    if (ev.earlyDeparture) chips.push(`<span class="chip chip--pending">Plecare anticipată</span>`);
+    if (ev.inHouseTonight) chips.push(`<span class="chip">Ocupă noaptea</span>`);
+    if (ev.conflictWith.length) chips.push(`<span class="chip chip--cancelled">Conflict: ${esc(ev.conflictWith.join(", "))}</span>`);
+
+    const t = b._test || {};
+    const isScenario = t.source === "scenario";
+    const failing = fails.has(b.id);
+    const nKeys = isScenario ? Object.keys(t.expect || {}).length : 0;
+    const check = isScenario
+      ? (failing
+        ? `<div class="check check--fail" data-testid="check">✗ ${state.report.results.filter((r) => r.id === b.id && !r.pass).map((r) => esc(r.name.split(" · ")[1])).join(", ")}</div>`
+        : `<div class="check check--ok" data-testid="check">✓ ${nKeys} așteptări îndeplinite</div>`)
+      : "";
+    const actual = [
+      b.actual_check_in_at ? `check-in ${b.actual_check_in_at.replace("T", " ")}` : null,
+      b.actual_check_out_at ? `check-out ${b.actual_check_out_at.replace("T", " ")}` : null,
+    ].filter(Boolean).join(" · ");
+    return `<article class="card ${failing ? "is-fail" : ""}" data-tone="${st.tone}" data-testid="booking-${esc(b.id)}" data-state="${ev.state}">
+      <div class="card__head"><span class="card__id">${esc(b.id)}</span><span class="card__id">${esc(b.room_names.join(" + "))}</span></div>
+      <div class="card__title">${esc(isScenario ? t.title : b.guest_name)}</div>
+      <div class="card__dates">${esc(Dates.label(b.check_in))} → ${esc(Dates.label(b.check_out))} · <b>${ev.nights}</b> ${ev.nights === 1 ? "noapte" : "nopți"}</div>
+      <div class="card__meta">${esc(b.guest_name)} · ${b.num_adults} ad.${b.num_children ? ` + ${b.num_children} cop.` : ""}${b.total_price ? ` · ${b.total_price} lei` : ""}</div>
+      ${actual ? `<div class="card__meta">Operativ: ${esc(actual)}</div>` : ""}
+      ${isScenario && typeof t.spec?.in !== "number" ? `<div class="card__meta">Ancoră: ${esc(t.spec.in)} → ${esc(t.spec.out)}</div>` : ""}
+      <div class="chips">${chips.join("")}</div>${check}
+    </article>`;
+  }
+
+  function renderScenarios() {
+    const q = $("#q").value.trim().toLowerCase();
+    const g = $("#f-group").value, s = $("#f-state").value, src = $("#f-source").value;
+    const fails = failedIds();
+    const rows = bySource(src).filter((b) => {
+      if (g && (b._test?.group || "Aleatoare") !== g) return false;
+      if (s && Rules.state(b, state.ref) !== s) return false;
+      if (!q) return true;
+      return [b.id, b._test?.title, b.guest_name, b.guest_email, ...b.room_names].join(" ").toLowerCase().includes(q);
+    });
+    if (!rows.length) { $("#scenario-list").innerHTML = `<div class="empty">Nicio rezervare pentru filtrele alese.</div>`; return; }
+    const groups = new Map();
+    for (const b of rows) {
+      const key = b._test?.group || "Aleatoare";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(b);
+    }
+    $("#scenario-list").innerHTML = [...groups].map(([name, list]) =>
+      `<h2 class="group-title">${esc(name)} · ${list.length}</h2><div class="cards">${list.map((b) => card(b, fails)).join("")}</div>`).join("");
+  }
+
+  function renderTimeline() {
+    const before = Math.max(0, +$("#tl-before").value || 0), after = Math.max(1, +$("#tl-after").value || 21);
+    const from = Dates.addDays(state.ref, -before), to = Dates.addDays(state.ref, after);
+    const days = Dates.range(from, to);
+    const W = window.innerWidth < 640 ? 34 : 42;
+    const list = bySource($("#tl-source").value).filter((b) => Rules.isAtLeastOneNight(b) && b.check_out >= from && b.check_in <= to);
+    const rooms = [...new Set(list.flatMap((b) => b.room_names))].sort((a, b) => a.localeCompare(b, "ro", { numeric: true }));
+    const head = `<div class="tl-row tl-head"><div class="tl-room">Cameră</div><div class="tl-days">${days.map((d) =>
+      `<div class="tl-day ${Dates.isWeekend(d) ? "is-weekend" : ""} ${d === state.ref ? "is-today" : ""}"><span>${Dates.label(d).slice(0, 2)}</span><b>${+d.slice(8)}</b></div>`).join("")}</div></div>`;
+    const todayX = (Dates.diffDays(from, state.ref) + 0.5) * W;
+    const body = rooms.map((room) => {
+      const bars = list.filter((b) => b.room_names.includes(room)).map((b) => {
+        const st = Rules.STATES[Rules.state(b, state.ref)];
+        const x1 = Math.max(0, (Dates.diffDays(from, b.check_in) + 0.5) * W);
+        const x2 = Math.min(days.length * W, (Dates.diffDays(from, b.check_out) + 0.5) * W);
+        const conflict = (state.report.conflictMap.get(b.id) || []).length > 0;
+        const tip = `${b.id} · ${b.guest_name}\n${b.check_in} → ${b.check_out} (${Rules.nights(b)} n)\n${st.label}`;
+        return `<div class="bar ${conflict ? "is-conflict" : ""}" data-tone="${st.tone}" data-testid="bar-${esc(b.id)}" style="left:${x1 + 1}px;width:${Math.max(6, x2 - x1 - 2)}px" title="${esc(tip)}">${esc(b.id)} · ${esc(b.guest_last_name || "")}</div>`;
+      }).join("");
+      return `<div class="tl-row"><div class="tl-room">${esc(room)}</div><div class="tl-days">${days.map((d) =>
+        `<div class="tl-day ${Dates.isWeekend(d) ? "is-weekend" : ""} ${d === state.ref ? "is-today" : ""}"></div>`).join("")}${bars}<div class="tl-today-line" style="left:${todayX}px"></div></div></div>`;
+    }).join("");
+    const el = $("#timeline");
+    el.style.setProperty("--day-w", `${W}px`);
+    el.innerHTML = rooms.length ? head + body : `<div class="empty">Nicio rezervare în interval.</div>`;
+    $("#legend").innerHTML = Object.values(Rules.STATES).filter((v, i, a) => a.findIndex((x) => x.tone === v.tone && x.label === v.label) === i)
+      .map((s) => `<span class="chip chip--${s.tone}">${esc(s.label)}</span>`).join("");
+  }
+
+  function renderTests() {
+    const f = $("#t-filter").value, suite = $("#t-suite").value;
+    const rows = state.report.results.filter((r) => (!f || (f === "fail" ? !r.pass : r.pass)) && (!suite || r.suite === suite));
+    $("#tests-body").innerHTML = rows.length ? rows.map((r) =>
+      `<tr class="${r.pass ? "" : "is-fail"}" data-testid="test-row" data-pass="${r.pass}">
+        <td><span class="badge ${r.pass ? "badge--ok" : "badge--fail"}">${r.pass ? "✓ OK" : "✗ EȘUAT"}</span></td>
+        <td>${esc(r.suite)}</td>
+        <td>${esc(r.name)}${r.detail ? `<div class="muted">${esc(r.detail)}</div>` : ""}</td>
+        <td><code>${esc(Tests.show(r.expected))}</code></td>
+        <td><code>${esc(Tests.show(r.actual))}</code></td></tr>`).join("")
+      : `<tr><td colspan="5" class="empty">Niciun test pentru filtrul ales.</td></tr>`;
+  }
+
+  function exportText() {
+    const fmt = $("#x-format").value;
+    const rows = bySource($("#x-source").value);
+    if (fmt === "scenarios") {
+      return JSON.stringify({ ref: state.ref, scenarios: Scenarios.list }, null, 2);
+    }
+    if (fmt === "csv") {
+      const cols = ["id", "check_in", "check_out", "status", "guest_name", "guest_email", "guest_phone", "num_adults", "num_children",
+        "room_names", "total_price", "actual_check_in_at", "actual_check_out_at", "state", "nights"];
+      const cell = (v) => { const s = Array.isArray(v) ? v.join("|") : v ?? ""; return /[",\n;]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s); };
+      return [cols.join(","), ...rows.map((b) => cols.map((c) =>
+        cell(c === "state" ? Rules.state(b, state.ref) : c === "nights" ? Rules.nights(b) : b[c])).join(","))].join("\n");
+    }
+    return JSON.stringify({ meta: { ref: state.ref, seed: state.seed, generated_at: new Date().toISOString(), count: rows.length }, bookings: rows }, null, 2);
+  }
+  function renderExport() { $("#export").value = exportText(); }
+
+  function fillSelect(sel, values, labelOf = (v) => v) {
+    const keep = sel.value;
+    sel.querySelectorAll("option:not(:first-child)").forEach((o) => o.remove());
+    for (const v of values) sel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(labelOf(v))}</option>`);
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  }
+
+  function renderAll() {
+    fillSelect($("#f-group"), [...Scenarios.groups(), "Aleatoare"]);
+    fillSelect($("#f-state"), Object.keys(Rules.STATES), (k) => Rules.STATES[k].label);
+    fillSelect($("#t-suite"), [...new Set(state.report.results.map((r) => r.suite))]);
+    renderKpis(); renderScenarios(); renderTimeline(); renderTests(); renderExport();
+  }
+
+  function selectTab(name) {
+    if (!document.getElementById(`panel-${name}`)) name = "scenarios";
+    state.tab = name;
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+    document.querySelectorAll("[role=tabpanel]").forEach((p) => { p.hidden = p.id !== `panel-${name}`; });
+    writeParams();
+  }
+
+  function syncInputs() {
+    $("#ref-date").value = state.ref; $("#seed").value = state.seed; $("#random-count").value = state.randomCount;
+    $("#btn-mode").textContent = document.documentElement.dataset.mode === "night" ? "☀️" : "🌙";
+  }
+
+  function bind() {
+    $("#btn-run").addEventListener("click", () => {
+      if (Dates.isIso($("#ref-date").value)) state.ref = $("#ref-date").value;
+      state.seed = Math.max(1, parseInt($("#seed").value, 10) || 42);
+      state.randomCount = Math.min(500, Math.max(0, parseInt($("#random-count").value, 10) || 0));
+      syncInputs(); run();
+    });
+    $("#ref-date").addEventListener("change", () => $("#btn-run").click());
+    $("#btn-today").addEventListener("click", () => { $("#ref-date").value = Dates.todayLocal(); $("#btn-run").click(); });
+    $("#btn-mode").addEventListener("click", () => {
+      const el = document.documentElement;
+      el.dataset.mode = el.dataset.mode === "night" ? "day" : "night";
+      syncInputs(); writeParams();
+    });
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+    ["#q", "#f-group", "#f-state", "#f-source"].forEach((s) => $(s).addEventListener("input", renderScenarios));
+    ["#tl-before", "#tl-after", "#tl-source"].forEach((s) => $(s).addEventListener("input", renderTimeline));
+    ["#t-filter", "#t-suite"].forEach((s) => $(s).addEventListener("input", renderTests));
+    ["#x-format", "#x-source"].forEach((s) => $(s).addEventListener("input", renderExport));
+    $("#btn-copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("#export").value); $("#btn-copy").textContent = "Copiat ✓"; }
+      catch (_) { $("#export").select(); document.execCommand("copy"); $("#btn-copy").textContent = "Copiat ✓"; }
+      setTimeout(() => { $("#btn-copy").textContent = "Copiază"; }, 1500);
+    });
+    $("#btn-download").addEventListener("click", () => {
+      const fmt = $("#x-format").value;
+      const ext = fmt === "csv" ? "csv" : "json";
+      const blob = new Blob([$("#export").value], { type: ext === "csv" ? "text/csv" : "application/json" });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `rezervari-test-${state.ref}.${ext}` });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTimeline, 150); });
+  }
+
+  function init() {
+    readParams(); syncInputs(); bind(); run(); selectTab(state.tab);
+  }
+  return { init, state, run };
+})();
+
+/* API pentru teste automate / consola: CasaTest.build("2026-11-20"), CasaTest.Tests.run(...) */
+window.CasaTest = {
+  Dates, Rules, Scenarios, Generator, Tests, UI,
+  build: (ref = Dates.todayLocal(), opts = {}) => {
+    const bookings = Generator.build({ ref, ...opts });
+    return { bookings, report: Tests.run(bookings, ref) };
+  },
+};
+UI.init();
+</script>
+</body>
+</html>
