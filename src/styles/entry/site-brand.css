@@ -184,8 +184,6 @@ html[data-theme="default"][data-mode="night"] {
   filter: var(--logo-img-filter, none);
 }
 
-/* Variantă dedicată fundal deschis (opțional logo/logo-dark.png) */
-
 .group:hover .brand-logo-shell {
   animation:
     brand-float 3.8s ease-in-out infinite,

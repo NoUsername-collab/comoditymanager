@@ -6,6 +6,7 @@ Onboarding for **Zalmox** (platformă multi-tenant). Start: [README](../README.m
 - [dezvoltare-locala.md](./dezvoltare-locala.md) — **pornire locală**: `npm run dev` / `dev:staging`, cont de admin de test
 - [tenant-security.md](./tenant-security.md) — izolare tenant, `DEV_TENANT_SLUG`
 - [DDD.md](./DDD.md) — limite domain
+- [roadmap-gantt-wave3.md](./roadmap-gantt-wave3.md) — ce rămâne de făcut la calendarul Gantt (zoom pe an, sărbători)
 - [copii-paturi-patuturi.md](./copii-paturi-patuturi.md) — copii, paturi suplimentare, pătuțuri, stoc și taxe
 - `npm test` — include import/CSS boundary audits
 
