@@ -386,3 +386,13 @@
     transition: none;
   }
 }
+
+/* Development only: which database and guesthouse this login goes to. */
+.admin-login-dev-env {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

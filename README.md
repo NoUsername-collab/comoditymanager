@@ -6,17 +6,16 @@ Multi-tenant property management system (PMS) for pensions and small hotels — 
 
 ## Quick start (local dev)
 
-```bash
-cp .env.example .env.local
-# Supabase keys + ZALMOX_ADMIN_EMAILS (see .env.example)
+The app runs here; the database and accounts are in Supabase (cloud). Each command reads one env file:
 
-npm run env:check:setup
+```bash
 npm install
-npm run setup-platform-admin   # once — platform admin account
-npm run dev
+npm run setup-admin:staging   # once: admin account for DEV_TENANT_SLUG
+npm run dev:staging           # .env.staging.local → http://localhost:3010/ro/admin
+npm run dev                   # .env.local         → http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000). For tenant admin locally, set `DEV_TENANT_SLUG` in `.env.local` (see [docs/tenant-security.md](./docs/tenant-security.md)).
+Step by step, and what to do when login fails: **[docs/dezvoltare-locala.md](./docs/dezvoltare-locala.md)**.
 
 **Staff pe un tenant:** preferat signup (`/signup`) sau provision din `/platform-admin`. `npm run setup-staff` rămâne pentru legacy dev (vezi `.env.example`).
 

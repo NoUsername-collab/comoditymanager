@@ -3,6 +3,7 @@
 Onboarding for **Zalmox** (platformă multi-tenant). Start: [README](../README.md) → [ARCHITECTURE](../ARCHITECTURE.md).
 
 ## Engineer
+- [dezvoltare-locala.md](./dezvoltare-locala.md) — **pornire locală**: `npm run dev` / `dev:staging`, cont de admin de test
 - [tenant-security.md](./tenant-security.md) — izolare tenant, `DEV_TENANT_SLUG`
 - [DDD.md](./DDD.md) — limite domain
 - [copii-paturi-patuturi.md](./copii-paturi-patuturi.md) — copii, paturi suplimentare, pătuțuri, stoc și taxe

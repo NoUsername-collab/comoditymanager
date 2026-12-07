@@ -3,7 +3,8 @@
   "version": "0.9.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:staging": "node scripts/dev.mjs --env=staging",
     "prebuild": "node scripts/check-env.mjs",
     "build": "next build",
     "analyze": "node scripts/analyze-build.mjs",

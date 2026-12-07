@@ -139,6 +139,9 @@ export async function loginAction(
   });
 
   if (error) {
+    // The visitor only learns "wrong user or password"; the log keeps the real
+    // reason (unconfirmed email, banned user, auth service down), never who or what.
+    console.warn(`[auth] login refused: ${error.code ?? "unknown"} (${error.status ?? "-"})`);
     return { error: t("invalidUserOrPassword") };
   }
 
