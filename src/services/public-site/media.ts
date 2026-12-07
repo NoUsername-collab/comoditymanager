@@ -6,6 +6,7 @@ import {
   validatePublicSiteUpload,
   type PublicSiteMediaKind,
 } from "@/domain/public-site/media";
+import { stripImageMetadata } from "@/domain/public-site/image-metadata";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 
 type PublicSiteMediaUploadError = "kind" | "empty" | "tooLarge" | "type" | "tenant" | "storage";
@@ -42,13 +43,19 @@ export async function uploadPublicSiteImage(args: {
     return { ok: false, reason: validated.reason };
   }
 
+  // The file goes public: no GPS position, phone or date read from it, only the pixels.
+  const clean = stripImageMetadata(args.bytes, validated.mime);
+  if (!clean) {
+    return { ok: false, reason: "type" };
+  }
+
   const supabase = createPublicAdminClient();
   await ensurePublicSiteMediaBucket(supabase);
 
   const fileId = crypto.randomUUID();
   const path = publicSiteObjectPath(args.tenantId, validated.kind, fileId, validated.ext);
 
-  const { error } = await supabase.storage.from(PUBLIC_SITE_MEDIA_BUCKET).upload(path, args.bytes, {
+  const { error } = await supabase.storage.from(PUBLIC_SITE_MEDIA_BUCKET).upload(path, clean, {
     contentType: validated.mime,
     cacheControl: "31536000",
     upsert: false,
