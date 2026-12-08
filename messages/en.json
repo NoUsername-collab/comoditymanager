@@ -4230,6 +4230,8 @@
       "publicSiteMediaType": "Use a JPEG, PNG or WebP photo.",
       "publicSiteMediaEmpty": "Choose a photo to upload.",
       "publicSiteMediaFailed": "Could not upload the photo. Try again.",
+      "publicSiteMediaQuota": "The room for your site's photos is full on your plan. Delete old photos or move to a larger plan.",
+      "mediaLibraryFull": "The library is full: your plan has room for {max} photos. Delete photos you no longer need or move to a larger plan.",
       "publicSiteVersionConflict": "Someone else saved the page in the meantime. Reload: we keep your changes on top of their version, then you can save.",
       "identityLogoInvalid": "The logo address is not valid. Upload it again or remove it, then save.",
       "identitySettingsMissing": "Property settings were not found. Reload the page and try again.",

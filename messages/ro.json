@@ -4214,6 +4214,8 @@
       "publicSiteMediaType": "Folosește o poză JPEG, PNG sau WebP.",
       "publicSiteMediaEmpty": "Alege o poză de încărcat.",
       "publicSiteMediaFailed": "Nu am putut încărca poza. Încearcă din nou.",
+      "publicSiteMediaQuota": "Spațiul pentru pozele site-ului e plin pe planul tău. Șterge poze vechi sau treci pe un plan mai mare.",
+      "mediaLibraryFull": "Biblioteca e plină: planul tău are loc pentru {max} poze. Șterge poze de care nu mai ai nevoie sau treci pe un plan mai mare.",
       "publicSiteVersionConflict": "Altcineva a salvat pagina între timp. Reîncarcă: îți păstrăm modificările peste versiunea lor, apoi poți salva.",
       "identityLogoInvalid": "Logo-ul nu are o adresă validă. Încarcă-l din nou sau scoate-l, apoi salvează.",
       "identitySettingsMissing": "Nu am găsit setările proprietății. Reîncarcă pagina și încearcă din nou.",

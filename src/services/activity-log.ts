@@ -54,6 +54,17 @@ function mapRow(row: ActivityRow): ActivityLogEntry {
   };
 }
 
+/**
+ * Removes activity rows older than a year (migration 130), a batch per call;
+ * returns how many went. Daily cron, across properties.
+ */
+export async function purgeOldActivityLog(): Promise<number> {
+  // cross-tenant cron batch — the database function removes only rows older than a year
+  const { data, error } = await createPublicAdminClient().rpc("purge_old_activity_log");
+  if (error) throw new Error(error.message);
+  return Number(data ?? 0);
+}
+
 /** Înregistrează o acțiune; returnează id-ul rândului sau null la eșec. */
 export async function logAdminActivity(input: LogInput): Promise<string | null> {
   try {

@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
@@ -9,7 +10,7 @@ const BOOKINGS = Array.from({ length: 2345 }, (_, i) => ({
   id: String(i).padStart(5, "0"),
   tenant_id: "t1",
 }));
-const uploads: { path: string; body: string }[] = [];
+const uploads: { path: string; body: Uint8Array }[] = [];
 const marked: Record<string, unknown>[] = [];
 let tenantsDue = [{ id: "t1", slug: "casa" }];
 
@@ -45,7 +46,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     storage: {
       createBucket: async () => ({}),
       from: () => ({
-        upload: async (path: string, body: string) => {
+        upload: async (path: string, body: Uint8Array) => {
           uploads.push({ path, body });
           return { error: null };
         },
@@ -68,9 +69,9 @@ describe("the daily backup", () => {
   it("writes every row of a table, past the 1,000-row cap, and records when", async () => {
     const { results } = await runDueTenantBackups(40_000);
     expect(results).toEqual([expect.objectContaining({ slug: "casa", ok: true, rows: 2345 })]);
-    const backup = JSON.parse(uploads[0]!.body);
+    const backup = JSON.parse(gunzipSync(uploads[0]!.body).toString("utf8"));
     expect(backup.data.bookings).toHaveLength(2345);
-    expect(uploads[0]!.path).toMatch(/^tenants\/casa\/backup-.+\.json$/);
+    expect(uploads[0]!.path).toMatch(/^tenants\/casa\/backup-.+\.json\.gz$/);
     expect(marked[0]).toHaveProperty("last_backup_at");
   });
 

@@ -94,6 +94,7 @@ function publicSiteMediaError(
   if (reason === "tooLarge") return t("publicSiteMediaTooLarge");
   if (reason === "type" || reason === "kind") return t("publicSiteMediaType");
   if (reason === "empty") return t("publicSiteMediaEmpty");
+  if (reason === "quota") return t("publicSiteMediaQuota");
   return t("publicSiteMediaFailed");
 }
 

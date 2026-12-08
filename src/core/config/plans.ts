@@ -56,6 +56,14 @@ export interface PlanConfig {
   emailMonthlyCap: number | null;
   /** Which outbound messages this plan may send. */
   emailScope: PlanEmailScope;
+  /** Photos in the photo library (what the site's galleries and rooms show). */
+  maxPhotos: number;
+  /**
+   * Room for every public-site file, in MB: library photos plus the single
+   * images (top photo, logo, share image) and earlier versions of them. Photos
+   * are stored shrunk (about 0.4 MB each), so this leaves room beside the photos.
+   */
+  maxMediaMb: number;
 }
 
 export type PlanEmailScope = "none" | "confirmation" | "stay";
@@ -100,6 +108,8 @@ export const PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
     maxProperties: 1,
     emailMonthlyCap: 0,
     emailScope: "none",
+    maxPhotos: 40,
+    maxMediaMb: 50,
   },
   essential: {
     id: "essential",
@@ -113,6 +123,8 @@ export const PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
     maxProperties: 1,
     emailMonthlyCap: 300,
     emailScope: "confirmation",
+    maxPhotos: 200,
+    maxMediaMb: 250,
   },
   professional: {
     id: "professional",
@@ -126,6 +138,8 @@ export const PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
     maxProperties: 3,
     emailMonthlyCap: 2_000,
     emailScope: "stay",
+    maxPhotos: 1_000,
+    maxMediaMb: 1_024,
   },
   business: {
     id: "business",
@@ -149,6 +163,8 @@ export const PLAN_CONFIGS: Record<PlanId, PlanConfig> = {
     maxProperties: 10,
     emailMonthlyCap: null,
     emailScope: "stay",
+    maxPhotos: 3_000,
+    maxMediaMb: 3_072,
   },
 };
 
