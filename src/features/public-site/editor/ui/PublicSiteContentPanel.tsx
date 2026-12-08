@@ -44,8 +44,19 @@ import { sectionEditor } from "@/features/public-site/sections/editor-registry";
 import { SectionStyleEditor } from "@/features/public-site/editor/ui/SectionStyleEditor";
 import {
   editorPartsIn,
+  type EditorPartKey,
   type EditorPartKeyIn,
 } from "@/features/public-site/editor/model/editor-parts";
+import {
+  EDITOR_ACTIONS,
+  editorActionStep,
+  type EditorActionStep,
+} from "@/features/public-site/editor/model/editor-actions";
+import type { PublicSiteEditorTab } from "@/features/public-site/editor/model/editor-model";
+import {
+  PublicSiteActions,
+  type EditorActionButton,
+} from "@/features/public-site/editor/ui/PublicSiteActions";
 
 /** What a row or an opened part needs: its name, its line, its switch and its editor. */
 type PagePart = {
@@ -73,14 +84,15 @@ export function PublicSiteContentPanel({
   openKey,
   onOpenKeyChange: setOpenKey,
   scrollSeq,
-  onOpenContact,
+  onGoTo,
   onQuickStart,
 }: {
   openKey: string | null;
   onOpenKeyChange: (key: string | null) => void;
   /** Bumped when the preview asks to open `openKey`. */
   scrollSeq: number;
-  onOpenContact: () => void;
+  /** Opens a part on another tab (contact details, design, languages). */
+  onGoTo: (tab: PublicSiteEditorTab, part: EditorPartKey) => void;
   onQuickStart?: () => void;
 }) {
   const te = useTranslations("admin.pages.publicSite.editor");
@@ -171,7 +183,7 @@ export function PublicSiteContentPanel({
     summary: te("cards.contactBar.desc"),
     visible: draft.showContactBar,
     onToggleVisible: (showContactBar) => patchDraft({ showContactBar }),
-    editor: <ContactBarEditor onOpenContact={onOpenContact} />,
+    editor: <ContactBarEditor onOpenContact={() => onGoTo("settings", "contact")} />,
   };
   const chrome: PagePart = {
     key: "chrome",
@@ -274,6 +286,24 @@ export function PublicSiteContentPanel({
 
   if (newPage) return <NewPageForm onDone={() => setNewPage(false)} />;
 
+  // The "What do you want to do?" buttons belong to the first page, whose sections they open.
+  const actions: EditorActionButton[] = ownPage
+    ? []
+    : EDITOR_ACTIONS.flatMap((action) => {
+        const step = editorActionStep(action.target, {
+          sections,
+          addable: addable.map((kind) => kind.type),
+        });
+        return step ? [{ key: action.key, primary: "primary" in action, step }] : [];
+      });
+  function runAction(step: EditorActionStep) {
+    if (step.kind === "newPage") setNewPage(true);
+    else if (step.kind === "addSection") addSection(step.type);
+    else if (step.kind === "openSection") setOpenKey(step.key);
+    else if (step.tab === "content") setOpenKey(step.part);
+    else onGoTo(step.tab, step.part);
+  }
+
   return (
     <>
       <PageSwitcher onNewPage={() => setNewPage(true)} />
@@ -284,6 +314,8 @@ export function PublicSiteContentPanel({
           <span>{te("quickStart.openHint")}</span>
         </button>
       ) : null}
+
+      {actions.length > 0 ? <PublicSiteActions actions={actions} onRun={runAction} /> : null}
 
       <p className="pub-editor-lead">{ownPage ? tp("panelLead") : te("contentLead")}</p>
 

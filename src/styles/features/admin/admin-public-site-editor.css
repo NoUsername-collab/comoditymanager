@@ -896,6 +896,94 @@
   color: var(--admin-text-muted, #52525b);
 }
 
+/* "What do you want to do?": big buttons for the common jobs, above the outline. */
+.pub-actions {
+  margin: 0 0 1rem;
+  /* Columns follow the editor column, not the window: it is narrower beside the preview. */
+  container-type: inline-size;
+}
+
+.pub-actions__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--admin-text, #18181b);
+}
+
+.pub-actions__grid {
+  display: grid;
+  /* Two or three across, so the six first buttons fill whole rows. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 34rem) {
+  .pub-actions__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pub-actions__grid > li {
+  display: flex;
+}
+
+.pub-actions__btn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 0.75rem;
+  background: var(--admin-panel-bg, #fff);
+  color: var(--admin-text, #18181b);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.pub-actions__btn:hover {
+  border-color: color-mix(in srgb, var(--admin-accent, #059669) 55%, transparent);
+  background: color-mix(in srgb, var(--admin-accent, #059669) 6%, var(--admin-panel-bg, #fff));
+}
+
+.pub-actions__btn:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
+.pub-actions__btn strong {
+  font-size: 0.875rem;
+}
+
+.pub-actions__btn span {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-actions__more {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--admin-accent, #059669);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pub-actions__more:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
 /* Quick start replaces the editor column; the live preview stays beside it. */
 .pub-quickstart {
   scroll-margin-top: 1rem;

@@ -1729,6 +1729,63 @@
       },
       "publicSite": {
         "editor": {
+          "actions": {
+            "title": "Ce vrei să faci?",
+            "more": "Mai multe",
+            "fewer": "Mai puține",
+            "photo": {
+              "name": "Schimbă poza mare",
+              "desc": "Prima poză pe care o văd oaspeții, cu titlul de sus."
+            },
+            "photos": {
+              "name": "Adaugă poze",
+              "desc": "Camerele, curtea, împrejurimile: galeria site-ului."
+            },
+            "rooms": {
+              "name": "Arată camerele",
+              "desc": "Camerele apar singure din lista ta de camere."
+            },
+            "contact": {
+              "name": "Telefon și adresă",
+              "desc": "Cum te sună și cum te găsesc oaspeții."
+            },
+            "look": {
+              "name": "Schimbă culorile",
+              "desc": "Culorile, literele și aranjarea site-ului."
+            },
+            "booking": {
+              "name": "Rezervări online",
+              "desc": "Pornește sau oprește cererile de rezervare de pe site."
+            },
+            "notice": {
+              "name": "Mesaj la rezervare",
+              "desc": "Ce citesc oaspeții înainte să rezerve: avans, ora sosirii."
+            },
+            "map": {
+              "name": "Arată unde ești",
+              "desc": "Adresa și harta, din datele pensiunii."
+            },
+            "reviews": {
+              "name": "Păreri de la oaspeți",
+              "desc": "Ce au spus cei care au stat la tine."
+            },
+            "menu": {
+              "name": "Schimbă meniul",
+              "desc": "Linkurile din capul paginii."
+            },
+            "google": {
+              "name": "Cum apari pe Google",
+              "desc": "Titlul și descrierea din rezultatele căutării."
+            },
+            "languages": {
+              "name": "Alte limbi",
+              "desc": "Site-ul și în alte limbi, pentru oaspeții străini."
+            },
+            "newPage": {
+              "name": "Pagină nouă",
+              "desc": "O pagină a ta, de exemplu Restaurant sau Evenimente."
+            }
+          },
           "publishButton": "Publică site-ul",
           "unpublishButton": "Ascunde site-ul",
           "publishing": "Se salvează…",

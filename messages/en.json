@@ -1744,6 +1744,63 @@
       },
       "publicSite": {
         "editor": {
+          "actions": {
+            "title": "What do you want to do?",
+            "more": "More",
+            "fewer": "Fewer",
+            "photo": {
+              "name": "Change the big photo",
+              "desc": "The first photo guests see, with the title on top."
+            },
+            "photos": {
+              "name": "Add photos",
+              "desc": "Rooms, garden, surroundings: the site's gallery."
+            },
+            "rooms": {
+              "name": "Show the rooms",
+              "desc": "Rooms appear on their own from your room list."
+            },
+            "contact": {
+              "name": "Phone and address",
+              "desc": "How guests call you and find you."
+            },
+            "look": {
+              "name": "Change the colours",
+              "desc": "The site's colours, lettering and layout."
+            },
+            "booking": {
+              "name": "Online booking",
+              "desc": "Turn booking requests from the site on or off."
+            },
+            "notice": {
+              "name": "Booking message",
+              "desc": "What guests read before they book: deposit, arrival time."
+            },
+            "map": {
+              "name": "Show where you are",
+              "desc": "Address and map, from your guesthouse details."
+            },
+            "reviews": {
+              "name": "Guest reviews",
+              "desc": "What people who stayed with you said."
+            },
+            "menu": {
+              "name": "Change the menu",
+              "desc": "The links at the top of the page."
+            },
+            "google": {
+              "name": "How you look on Google",
+              "desc": "The title and description in search results."
+            },
+            "languages": {
+              "name": "Other languages",
+              "desc": "The site in more languages, for guests from abroad."
+            },
+            "newPage": {
+              "name": "New page",
+              "desc": "A page of your own, such as Restaurant or Events."
+            }
+          },
           "publishButton": "Publish the site",
           "unpublishButton": "Hide the site",
           "publishing": "Saving…",

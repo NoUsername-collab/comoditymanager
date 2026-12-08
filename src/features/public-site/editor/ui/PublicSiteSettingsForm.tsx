@@ -400,7 +400,7 @@ export function PublicSiteSettingsForm({
                     openKey={nav.openKey}
                     onOpenKeyChange={nav.setOpenKey}
                     scrollSeq={nav.scrollSeq}
-                    onOpenContact={() => goTo("settings", "contact")}
+                    onGoTo={goTo}
                     onQuickStart={quickStartOffered ? quickStart.start : undefined}
                   />
                 ) : null}
