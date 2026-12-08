@@ -1,26 +1,31 @@
 "use client";
 
 import type { MediaAsset } from "@/domain/media/types";
-import { publicMediaPhoto } from "@/features/public-site/domain/gallery";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type {
   PublicLocale,
   PublicSiteConfig,
   PublicStockCopy,
 } from "@/features/public-site/domain/types";
-import { PUBLIC_LOCALES } from "@/features/public-site/domain/types";
 import type { PensionContact } from "@/domain/settings/pension-identity";
-import { buildPublicSiteConfigFromInput } from "@/domain/public-site/resolve-config";
-import { savePublicSiteSettingsAction } from "@/features/settings/actions/public-site";
 import { AdminSubmitButton } from "@/components/admin/feedback/AdminSubmitButton";
 import { SettingsAlerts, type SettingsAlert } from "@/components/admin/settings/SettingsAlerts";
 import { useSettingsUnsavedWarning } from "@/hooks/useSettingsUnsavedWarning";
-import { PublicSitePreview } from "@/features/public-site/editor/ui/PublicSitePreview";
 import { PublicSiteStudio } from "@/features/public-site/editor/ui/PublicSiteStudio";
-import { PublicSiteLocaleTabs } from "@/features/public-site/editor/ui/PublicSiteLocaleTabs";
-import { useDraftHistory } from "@/features/public-site/editor/ui/use-draft-history";
+import {
+  useDraftHistory,
+  useUndoShortcuts,
+} from "@/features/public-site/editor/ui/use-draft-history";
+import {
+  keepEditLocale,
+  useDraftPersistence,
+} from "@/features/public-site/editor/ui/use-draft-persistence";
+import { usePreviewFocusScroll } from "@/features/public-site/editor/ui/use-preview-focus-scroll";
+import { useQuickStart } from "@/features/public-site/editor/ui/use-quick-start";
+import { useStudioNavigation } from "@/features/public-site/editor/ui/use-studio-navigation";
+import { useStudioPreview } from "@/features/public-site/editor/ui/use-studio-preview";
+import { useStudioSave } from "@/features/public-site/editor/ui/use-studio-save";
 import {
   PublicSiteEditorProvider,
   type PublicSiteEditorApi,
@@ -32,38 +37,28 @@ import {
 } from "@/features/public-site/editor/model/site-templates";
 import { PublicSiteContentPanel } from "@/features/public-site/editor/ui/PublicSiteContentPanel";
 import { PublicSiteTranslatePanel } from "@/features/public-site/editor/ui/PublicSiteTranslatePanel";
-import {
-  PublicSiteSettingsPanel,
-  type SettingsPartKey,
-} from "@/features/public-site/editor/ui/PublicSiteSettingsPanel";
+import { PublicSiteSettingsPanel } from "@/features/public-site/editor/ui/PublicSiteSettingsPanel";
 import { PublicSitePublishControl } from "@/features/public-site/editor/ui/PublicSitePublishControl";
 import { PublicSiteQuickStart } from "@/features/public-site/editor/ui/PublicSiteQuickStart";
 import {
-  applyQuickStart,
-  editKeyFromPreviewTarget,
-  fillStudioLocaleFrom,
-  isFreshPublicSite,
-  previewFocusFor,
   quickStartAnswersFrom,
-  firstErrorTab,
   PUBLIC_SITE_EDITOR_TABS,
-  publicSiteReadiness,
-  studioLocaleProgress,
-  type PublicSiteEditorTab,
-  type QuickStartAnswers,
 } from "@/features/public-site/editor/model/editor-model";
+import { tabsWithErrors } from "@/features/public-site/editor/model/editor-parts";
 import {
   buildPublicSiteStudioDraft,
-  mergeStudioDrafts,
-  mergeStudioToInput,
   patchStudioCopy,
-  sectionsOf,
   switchStudioLocale,
   type LocaleCopy,
   type PublicSiteStudioDraft,
 } from "@/features/public-site/editor/model/studio-draft";
 import "@/styles/features/admin/admin-public-site-editor.css";
 
+/**
+ * The site editor: wires the draft (with undo), where the operator is, the
+ * preview, the save and the safety nets around it into the studio. Each of
+ * those lives in its own `use-*` hook next to this file.
+ */
 export function PublicSiteSettingsForm({
   config,
   locale,
@@ -89,25 +84,11 @@ export function PublicSiteSettingsForm({
 }) {
   const t = useTranslations("admin.pages.publicSite");
   const te = useTranslations("admin.pages.publicSite.editor");
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [conflict, setConflict] = useState(false);
-  // Version this editor last loaded or saved; a save from an older one is refused.
-  const versionRef = useRef(config.version);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<PublicSiteEditorTab>("content");
-  const formRef = useRef<HTMLFormElement>(null);
-  // Null shows the page outline; a key opens that part on its own screen.
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  // The page shown on the Page tab and in the preview: null for the first page.
-  const [activePageState, setActivePageState] = useState<string | null>(null);
-  const [settingsKey, setSettingsKey] = useState<SettingsPartKey | null>(null);
-  const [scrollSeq, setScrollSeq] = useState(0);
-  const [quickStartOpen, setQuickStartOpen] = useState(false);
+  const [library, setLibrary] = useState(initialLibrary);
   // A site template shown in the preview before it is applied.
   const [templatePreview, setTemplatePreview] = useState<string | null>(null);
-  const [quickStartAnswers, setQuickStartAnswers] = useState<QuickStartAnswers | null>(null);
+  // The language picked on the languages tab; the first other one when none is.
+  const [translatePick, setTranslatePick] = useState<PublicLocale | null>(null);
 
   const {
     draft,
@@ -116,416 +97,161 @@ export function PublicSiteSettingsForm({
     redo,
     canUndo,
     canRedo,
-  } = useDraftHistory(() => buildPublicSiteStudioDraft(config, locale), keepEditLocale);
-  // The saved version this draft started from; a conflict merges against it.
-  const baseDraftRef = useRef(draft);
-  const [mergedAfterConflict, setMergedAfterConflict] = useState(false);
-  const [reloadingWithEdits, setReloadingWithEdits] = useState(false);
-  const conflictKey = `${CONFLICT_DRAFT_KEY}:${config.id || "new"}`;
-  const copy = draft.copies[draft.editLocale];
-
-  // Typing updates `draft` at once; everything derived from the whole draft (the
-  // save payload, the preview, progress, the checklist) follows on this deferred
-  // copy, so React can render it in the background without slowing keystrokes.
+  } = useDraftHistory(() => buildPublicSiteStudioDraft(config), keepEditLocale);
+  useUndoShortcuts(!readOnly, undo, redo);
+  // Typing updates `draft` at once; everything derived from the whole draft
+  // follows on this deferred copy, so keystrokes stay quick.
   const settledDraft = useDeferredValue(draft);
-  const draftInput = useMemo(
-    () => mergeStudioToInput({ config, draft: settledDraft }),
-    [config, settledDraft],
-  );
-  const draftInputJson = useMemo(() => JSON.stringify(draftInput), [draftInput]);
-  const [library, setLibrary] = useState(initialLibrary);
-  const configWithLibrary = useMemo(
-    () => ({ ...config, media: library.map(publicMediaPhoto) }),
-    [config, library],
-  );
-  const previewConfig = useMemo(
-    () => buildPublicSiteConfigFromInput(configWithLibrary, draftInput, primaryContact),
-    [configWithLibrary, draftInput, primaryContact],
-  );
-  // A page taken away (or never saved, after a reload) falls back to the first page.
-  const activePage =
-    activePageState && settledDraft.pages.some((page) => page.key === activePageState)
-      ? activePageState
-      : null;
-  const pageSections = useMemo(
-    () => ({
-      sections: sectionsOf(settledDraft, activePage),
-      showContactBar: settledDraft.showContactBar,
-    }),
-    [settledDraft, activePage],
-  );
-  // The part being edited: the preview scrolls to it, marks it, and shows it if hidden.
-  const previewFocus = useMemo(
-    () => previewFocusFor(tab === "content" ? openKey : null, pageSections),
-    [tab, openKey, pageSections],
-  );
-  const focusedPreviewConfig = useMemo(() => {
-    const index = previewFocus?.hidden ? previewFocus.sectionIndex : undefined;
-    if (index === undefined) {
-      return previewFocus?.hidden && openKey === "contactBar"
-        ? { ...previewConfig, chrome: { ...previewConfig.chrome, showContactBar: true } }
-        : previewConfig;
+
+  const nav = useStudioNavigation(draft, settledDraft);
+  const { tab, goTo } = nav;
+  const quickStart = useQuickStart({
+    draft,
+    photoCount: library.length,
+    readOnly,
+    onFinish: (apply) => {
+      setDraftState(apply);
+      nav.setTab("content");
+    },
+  });
+
+  const copy = draft.copies[draft.editLocale];
+  const translations = draft.locales.filter((loc) => loc !== draft.primaryLocale);
+  const translateTarget =
+    translatePick && translations.includes(translatePick)
+      ? translatePick
+      : (translations[0] ?? null);
+  // Every screen writes in the main language; the languages tab writes, and the
+  // preview shows, the language being translated into.
+  const wantedLocale =
+    tab === "translate" && translateTarget ? translateTarget : draft.primaryLocale;
+  useEffect(() => {
+    if (draft.editLocale !== wantedLocale) {
+      setDraftState((d) => switchStudioLocale(d, wantedLocale), { record: false });
     }
-    // Sections keep the editor's order in the preview (sortOrder = position × 10).
-    const shown = <T extends { sortOrder: number; visible: boolean }>(section: T): T =>
-      section.sortOrder === index * 10 ? { ...section, visible: true } : section;
-    if (activePage) {
-      return {
-        ...previewConfig,
-        sitePages: previewConfig.sitePages.map((page) =>
-          page.id === activePage
-            ? { ...page, visible: true, sections: page.sections.map(shown) }
-            : page,
-        ),
-      };
-    }
-    return { ...previewConfig, sections: previewConfig.sections.map(shown) };
-  }, [previewConfig, previewFocus, openKey, activePage]);
-  // While the quick start is open the preview shows its answers before they are applied;
-  // a site template being looked at shows the site with it applied.
+  }, [draft.editLocale, wantedLocale, setDraftState]);
+
   const previewTemplate =
     tab === "design" && templatePreview ? siteTemplate(templatePreview) : undefined;
-  const studioPreviewConfig = useMemo(() => {
-    let shown: PublicSiteStudioDraft | null = null;
-    if (quickStartOpen && quickStartAnswers)
-      shown = applyQuickStart(settledDraft, quickStartAnswers);
-    else if (previewTemplate) {
-      let n = 0;
-      shown = applySiteTemplate(settledDraft, previewTemplate, () => `template-preview-${++n}`);
-    }
-    if (!shown) return focusedPreviewConfig;
-    const input = mergeStudioToInput({ config: configWithLibrary, draft: shown });
-    return buildPublicSiteConfigFromInput(configWithLibrary, input, primaryContact);
-  }, [
-    quickStartOpen,
-    quickStartAnswers,
-    previewTemplate,
-    focusedPreviewConfig,
-    settledDraft,
-    configWithLibrary,
-    primaryContact,
-  ]);
-  const progress = useMemo(
-    () => studioLocaleProgress(settledDraft, stockCopy),
-    [settledDraft, stockCopy],
-  );
-  const readiness = useMemo(
-    () => publicSiteReadiness(settledDraft, previewConfig, stockCopy),
-    [settledDraft, previewConfig, stockCopy],
-  );
-  const preview = useMemo(
-    () => (
-      <PublicSitePreview
-        config={studioPreviewConfig}
-        locale={settledDraft.editLocale}
-        pageKey={quickStartOpen || previewTemplate ? null : activePage}
-      />
-    ),
-    [studioPreviewConfig, settledDraft.editLocale, activePage, quickStartOpen, previewTemplate],
-  );
+  const { draftInputJson, configWithLibrary, previewConfig, focus, preview, progress, readiness } =
+    useStudioPreview({
+      config,
+      settledDraft,
+      library,
+      primaryContact,
+      stockCopy,
+      openKey: tab === "content" ? nav.openKey : null,
+      activePage: nav.activePage,
+      quickStart: { open: quickStart.open, answers: quickStart.answers },
+      templatePreview: previewTemplate,
+    });
+  usePreviewFocusScroll(focus, preview, te("hiddenInPreview"));
 
   const initialSnapshot = useRef<string | null>(null);
   initialSnapshot.current ??= draftInputJson;
   // A keystroke the deferred copy has not caught up with yet still counts as unsaved.
   const dirty = draft !== settledDraft || draftInputJson !== initialSnapshot.current;
-  // Not while reloading to keep the edits: they come back after the reload.
-  useSettingsUnsavedWarning(!readOnly && dirty && !reloadingWithEdits);
-  useEffect(() => {
-    if (reloadingWithEdits) window.location.reload();
-  }, [reloadingWithEdits]);
 
-  function fieldError(...paths: string[]): string | undefined {
-    for (const path of paths) {
-      if (fieldErrors[path]) return fieldErrors[path];
-    }
-    const key = Object.keys(fieldErrors).find((candidate) =>
-      paths.some((path) => candidate.startsWith(`${path}.`)),
-    );
-    return key ? fieldErrors[key] : undefined;
-  }
-
-  const api: PublicSiteEditorApi = {
-    config: configWithLibrary,
-    library,
-    setLibrary,
-    roomTypes,
-    primaryContact,
+  const kept = useDraftPersistence({
+    siteId: config.id,
+    version: config.version,
     draft,
-    copy,
+    dirty,
     readOnly,
-    setDraft: (update) => setDraftState(update),
-    patchDraft: (partial) => setDraftState((d) => ({ ...d, ...partial })),
-    patchCopy: (partial: Partial<LocaleCopy>) => setDraftState((d) => patchStudioCopy(d, partial)),
-    fieldError,
-    templatePreview,
-    setTemplatePreview,
-    applyTemplate: (id) => {
-      const template = siteTemplate(id);
-      if (template) setDraftState((d) => applySiteTemplate(d, template, () => crypto.randomUUID()));
-      setTemplatePreview(null);
-      setActivePageState(null);
+    setDraft: setDraftState,
+  });
+  // Not while reloading to keep the edits: they come back after the reload.
+  useSettingsUnsavedWarning(!readOnly && dirty && !kept.reloadingWithEdits);
+
+  const saving = useStudioSave({
+    config,
+    versionRef: kept.versionRef,
+    onSaved: ({ payload, draft: saved, version }) => {
+      initialSnapshot.current = JSON.stringify(payload);
+      kept.markSaved(saved, version);
     },
-    activePage,
-    setActivePage: (key) => {
-      setActivePageState(key);
-      setOpenKey(null);
-    },
-  };
+    onRefused: (target) => goTo(target.tab, target.part),
+  });
 
-  /** Switch tab, and open a part there: "hero", a section type, or a Settings part. */
-  function goTo(next: PublicSiteEditorTab, part?: string) {
-    setTab(next);
-    if (next === "settings") setSettingsKey((part as SettingsPartKey | undefined) ?? null);
-    if (next === "content" && part) {
-      const section = draft.sections.find((row) => row.type === part);
-      // Parts named here (the hero, a section kind) are on the first page.
-      setActivePageState(null);
-      setOpenKey(part === "hero" ? "hero" : (section?.key ?? null));
-    }
-    formRef.current?.closest(".pub-site-studio__form")?.scrollTo({ top: 0 });
-  }
+  // Kept the same object until something in it changes, so the editors do not
+  // all redraw when only the studio around them does (saving, the guide, a banner).
+  const { openPage, activePage } = nav;
+  const api = useMemo<PublicSiteEditorApi>(
+    () => ({
+      config: configWithLibrary,
+      library,
+      setLibrary,
+      roomTypes,
+      primaryContact,
+      draft,
+      copy,
+      readOnly,
+      setDraft: (update) => setDraftState(update),
+      patchDraft: (partial) => setDraftState((d) => ({ ...d, ...partial })),
+      patchCopy: (partial: Partial<LocaleCopy>) =>
+        setDraftState((d) => patchStudioCopy(d, partial)),
+      fieldError: saving.fieldError,
+      templatePreview,
+      setTemplatePreview,
+      applyTemplate: (id) => {
+        const template = siteTemplate(id);
+        if (template) {
+          setDraftState((d) => applySiteTemplate(d, template, () => crypto.randomUUID()));
+        }
+        setTemplatePreview(null);
+        openPage(null);
+      },
+      activePage,
+      setActivePage: openPage,
+    }),
+    [
+      configWithLibrary,
+      library,
+      roomTypes,
+      primaryContact,
+      draft,
+      copy,
+      readOnly,
+      setDraftState,
+      saving.fieldError,
+      templatePreview,
+      openPage,
+      activePage,
+    ],
+  );
 
-  // Bring the edited part into view in the preview and mark it there. The
-  // preview renders a moment after the draft (deferred), so look for it a few
-  // times (timers, not animation frames: those stop in a background tab); scroll only when another part is opened, not on every keystroke.
-  const scrolledToRef = useRef<string | null>(null);
-  useEffect(() => {
-    let frame = 0;
-    let tries = 0;
-    const find = () => {
-      const doc = document.querySelector<HTMLIFrameElement>(
-        ".pub-site-studio__frame iframe",
-      )?.contentDocument;
-      const root = doc?.querySelector(".pub-site-studio__doc");
-      if (!doc || !root) {
-        if (tries++ < 30) frame = window.setTimeout(find, 30);
-        return;
-      }
-      for (const marked of root.querySelectorAll("[data-pub-focus]")) {
-        marked.removeAttribute("data-pub-focus");
-        marked.removeAttribute("data-pub-hidden-label");
-      }
-      if (!previewFocus) {
-        scrolledToRef.current = null;
-        return;
-      }
-      const target = root.querySelector(previewFocus.selector);
-      if (!target) {
-        if (tries++ < 30) frame = window.setTimeout(find, 30);
-        return;
-      }
-      target.setAttribute("data-pub-focus", "1");
-      if (previewFocus.hidden) target.setAttribute("data-pub-hidden-label", te("hiddenInPreview"));
-      if (scrolledToRef.current === previewFocus.selector) return;
-      scrolledToRef.current = previewFocus.selector;
-      const win = doc.defaultView;
-      if (!win) return;
-      // A background tab never finishes a smooth scroll; jump instead.
-      const reduce =
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        document.visibilityState !== "visible";
-      win.scrollTo({
-        top: Math.max(0, target.getBoundingClientRect().top + win.scrollY - 16),
-        behavior: reduce ? "auto" : "smooth",
-      });
-    };
-    frame = window.setTimeout(find, 30);
-    return () => window.clearTimeout(frame);
-  }, [previewFocus, preview, te]);
-
-  // Back from "reload and keep my changes": lay them over the colleague's version.
-  const conflictMergedRef = useRef(false);
-  useEffect(() => {
-    const kept = takeConflictDraft(conflictKey);
-    if (!kept || readOnly) return;
-    conflictMergedRef.current = true;
-    setDraftState((theirs) => mergeStudioDrafts(kept.base, kept.mine, theirs), { record: false });
-    setMergedAfterConflict(true);
-    // Once, on the load that follows the reload.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Unsaved work is kept in this browser, so a reload or a closed tab loses
-  // nothing; the next visit offers it back.
-  const localDraftKey = `${LOCAL_DRAFT_KEY}:${config.id || "new"}`;
-  const [restorable, setRestorable] = useState<LocalDraft | null>(null);
-  useEffect(() => {
-    if (readOnly || conflictMergedRef.current) return;
-    const stored = readLocalDraft(localDraftKey);
-    if (!stored) return;
-    if (sameContent(stored.mine, draft)) {
-      removeLocalDraft(localDraftKey);
-      return;
-    }
-    setRestorable(stored);
-    // Once, when the studio opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    // While the old draft is on offer, the fresh one must not overwrite it.
-    if (readOnly || restorable || !dirty) return;
-    const timer = window.setTimeout(() => {
-      writeLocalDraft(localDraftKey, {
-        version: versionRef.current,
-        base: baseDraftRef.current,
-        mine: draft,
-        savedAt: Date.now(),
-      });
-    }, 800);
-    return () => window.clearTimeout(timer);
-  }, [draft, dirty, readOnly, restorable, localDraftKey]);
-
-  function restoreLocalDraft() {
-    const stored = restorable;
-    if (!stored) return;
-    setRestorable(null);
-    // Same version: take it as it was. A colleague saved since: lay it over theirs.
-    setDraftState((current) =>
-      stored.version === config.version
-        ? keepEditLocale(current, stored.mine)
-        : mergeStudioDrafts(stored.base, stored.mine, current),
-    );
-  }
-
-  function discardLocalDraft() {
-    setRestorable(null);
-    removeLocalDraft(localDraftKey);
-  }
-
-  useEffect(() => {
-    if (readOnly || !isFreshPublicSite(draft, library.length) || quickStartDismissed()) return;
-    setQuickStartOpen(true);
-    // Only on first render: a fresh site opens the guide once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function closeQuickStart() {
-    rememberQuickStartDismissed();
-    setQuickStartOpen(false);
-    setQuickStartAnswers(null);
-  }
-
-  function finishQuickStart(answers: QuickStartAnswers) {
-    setDraftState((d) => applyQuickStart(d, answers));
-    closeQuickStart();
-    setTab("content");
-  }
-
-  /** Language names mid-sentence: lower-case except in English („în română”). */
+  /** Language names mid-sentence: lower-case except in English. */
   function languageName(loc: PublicLocale): string {
     const name = t(`localeTab_${loc}`);
     return locale === "en" ? name : name.toLocaleLowerCase(locale);
   }
 
-  function pickFromPreview(target: Element): boolean {
-    const key = editKeyFromPreviewTarget(target, { sections: sectionsOf(draft, activePage) });
-    if (!key) return false;
-    setTab("content");
-    setOpenKey(key);
-    setScrollSeq((n) => n + 1);
-    return true;
-  }
-
-  function setEditLocale(next: PublicLocale) {
-    setDraftState((d) => switchStudioLocale(d, next), { record: false });
-  }
-
-  const copySource = PUBLIC_LOCALES.filter((loc) => loc !== settledDraft.editLocale).sort(
-    (a, b) => progress[b] - progress[a],
-  )[0];
-  // Offered while the best-filled language still has text for an empty field here.
-  const hasCopyGaps = useMemo(
-    () =>
-      copySource !== undefined &&
-      fillStudioLocaleFrom(settledDraft, copySource, settledDraft.editLocale) !== settledDraft,
-    [settledDraft, copySource],
-  );
-  const canCopy = !readOnly && hasCopyGaps;
   // The guide is for setting a site up; once it is online it is only noise.
   const quickStartOffered = !readOnly && !config.published;
 
-  function save(next: PublicSiteStudioDraft, onFail?: () => void) {
-    setError(null);
-    setConflict(false);
-    setFieldErrors({});
-    const payload = mergeStudioToInput({ config, draft: next });
-    startTransition(async () => {
-      const result = await savePublicSiteSettingsAction(payload, versionRef.current);
-      if (!result.ok) {
-        onFail?.();
-        setError(result.error);
-        setConflict(result.conflict === true);
-        const errors = result.fieldErrors ?? {};
-        setFieldErrors(errors);
-        const errorTab = firstErrorTab(errors);
-        if (errorTab) goTo(errorTab);
-      } else {
-        initialSnapshot.current = JSON.stringify(payload);
-        removeLocalDraft(localDraftKey);
-        baseDraftRef.current = next;
-        setMergedAfterConflict(false);
-        versionRef.current = result.version;
-        router.push(result.redirectTo);
-        router.refresh();
-      }
-    });
-  }
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    save(draft);
-  }
-
-  useEffect(() => {
-    if (readOnly) return;
-    function onKey(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey) {
-        event.preventDefault();
-        undo();
-      } else if ((key === "z" && event.shiftKey) || key === "y") {
-        event.preventDefault();
-        redo();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [readOnly, undo, redo]);
-
   /** Publish or hide in one gesture: flips the switch and saves everything. */
   function setPublished(published: boolean) {
-    const next = { ...draft, published };
+    const next: PublicSiteStudioDraft = { ...draft, published };
     setDraftState(next);
-    save(next, () => setDraftState((d) => ({ ...d, published: !published })));
+    saving.save(next, () => setDraftState((d) => ({ ...d, published: !published })));
   }
 
-  const errorTabs = new Set(Object.keys(fieldErrors).map((path) => firstErrorTab({ [path]: "x" })));
+  const errorTabs = tabsWithErrors(saving.fieldErrors);
 
   return (
     <PublicSiteStudio
-      editLocale={draft.editLocale}
+      editLocale={draft.editLocale !== draft.primaryLocale ? draft.editLocale : undefined}
       dirty={dirty}
-      onPreviewPick={quickStartOpen ? undefined : pickFromPreview}
-      wideForm={quickStartOpen}
+      onPreviewPick={quickStart.open ? undefined : nav.pickFromPreview}
+      wideForm={quickStart.open}
       preview={preview}
-      localeTabs={
-        <PublicSiteLocaleTabs
-          variant="chrome"
-          value={draft.editLocale}
-          onChange={setEditLocale}
-          disabled={readOnly}
-          progress={progress}
-        />
-      }
       publishControl={
-        quickStartOpen ? null : (
+        quickStart.open ? null : (
           <PublicSitePublishControl
             readiness={readiness}
             onGoTo={goTo}
             onPublish={setPublished}
-            pending={pending}
+            pending={saving.pending}
             dirty={dirty}
             published={draft.published}
             live={config.published}
@@ -536,7 +262,7 @@ export function PublicSiteSettingsForm({
         )
       }
       saveControl={
-        readOnly || quickStartOpen ? null : (
+        readOnly || quickStart.open ? null : (
           <>
             <span className="pub-site-studio__history">
               <button
@@ -565,9 +291,9 @@ export function PublicSiteSettingsForm({
               type="submit"
               variant="primary"
               size="sm"
-              disabled={pending}
+              disabled={saving.pending}
             >
-              {pending ? t("saving") : t("save")}
+              {saving.pending ? t("saving") : t("save")}
             </AdminSubmitButton>
           </>
         )
@@ -575,43 +301,37 @@ export function PublicSiteSettingsForm({
       banner={
         <>
           <SettingsAlerts alerts={alerts} />
-          {restorable ? (
+          {kept.restorable ? (
             <div className="settings-unsaved-banner pub-site-studio__restore" role="status">
               <span>
                 {te("localDraftFound", {
-                  when: new Date(restorable.savedAt).toLocaleString(locale, {
+                  when: new Date(kept.restorable.savedAt).toLocaleString(locale, {
                     dateStyle: "short",
                     timeStyle: "short",
                   }),
                 })}
               </span>
-              <button type="button" onClick={restoreLocalDraft}>
+              <button type="button" onClick={kept.restore}>
                 {te("localDraftRestore")}
               </button>
-              <button type="button" onClick={discardLocalDraft}>
+              <button type="button" onClick={kept.discard}>
                 {te("localDraftDiscard")}
               </button>
             </div>
           ) : null}
-          {mergedAfterConflict ? (
+          {kept.mergedAfterConflict ? (
             <p className="settings-unsaved-banner" role="status">
               {te("conflictMerged")}
             </p>
           ) : null}
-          {error ? (
+          {saving.error ? (
             <div className="settings-alerts">
               <p className="settings-alerts__item settings-alerts__item--error" role="alert">
-                {error}
-                {conflict ? (
+                {saving.error}
+                {saving.conflict ? (
                   <>
                     {" "}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        keepConflictDraft(conflictKey, baseDraftRef.current, draft);
-                        setReloadingWithEdits(true);
-                      }}
-                    >
+                    <button type="button" onClick={kept.reloadKeepingEdits}>
                       {te("conflictReload")}
                     </button>
                   </>
@@ -622,7 +342,7 @@ export function PublicSiteSettingsForm({
         </>
       }
       form={
-        quickStartOpen ? (
+        quickStart.open ? (
           <PublicSiteQuickStart
             initial={quickStartAnswersFrom(draft, library.length)}
             library={library}
@@ -630,19 +350,19 @@ export function PublicSiteSettingsForm({
             onLibraryChange={setLibrary}
             contact={previewConfig.contact}
             displayName={config.displayName}
-            language={languageName(draft.editLocale)}
-            otherLanguages={PUBLIC_LOCALES.filter((loc) => loc !== draft.editLocale).map(
-              languageName,
-            )}
-            onChange={setQuickStartAnswers}
-            onFinish={finishQuickStart}
-            onClose={closeQuickStart}
+            language={languageName(draft.primaryLocale)}
+            otherLanguages={translations.map(languageName)}
+            onChange={quickStart.setAnswers}
+            onFinish={quickStart.finish}
+            onClose={quickStart.close}
           />
         ) : (
           <form
-            ref={formRef}
             id="public-site-studio-form"
-            onSubmit={handleSubmit}
+            onSubmit={(event) => {
+              event.preventDefault();
+              saving.save(draft);
+            }}
             className="pub-editor"
           >
             <nav className="pub-editor-tabs" role="tablist" aria-label={te("tabsAria")}>
@@ -663,23 +383,6 @@ export function PublicSiteSettingsForm({
               ))}
             </nav>
 
-            {tab !== "design" ? (
-              <div className="pub-editor-locale" role="status">
-                <span>{te("editingLocale", { language: t(`localeTab_${draft.editLocale}`) })}</span>
-                {canCopy && copySource ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraftState((d) => fillStudioLocaleFrom(d, copySource, d.editLocale))
-                    }
-                    title={te("copyFromHint", { locale: copySource.toUpperCase() })}
-                  >
-                    {te("copyFrom", { locale: copySource.toUpperCase() })}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-
             <fieldset
               disabled={readOnly}
               id="pub-editor-panel"
@@ -694,18 +397,26 @@ export function PublicSiteSettingsForm({
                 {tab === "design" ? <PublicSiteDesignPanel /> : null}
                 {tab === "content" ? (
                   <PublicSiteContentPanel
-                    openKey={openKey}
-                    onOpenKeyChange={setOpenKey}
-                    scrollSeq={scrollSeq}
+                    openKey={nav.openKey}
+                    onOpenKeyChange={nav.setOpenKey}
+                    scrollSeq={nav.scrollSeq}
                     onOpenContact={() => goTo("settings", "contact")}
-                    onQuickStart={quickStartOffered ? () => setQuickStartOpen(true) : undefined}
+                    onQuickStart={quickStartOffered ? quickStart.start : undefined}
                   />
                 ) : null}
                 {tab === "settings" ? (
-                  <PublicSiteSettingsPanel openKey={settingsKey} onOpenKeyChange={setSettingsKey} />
+                  <PublicSiteSettingsPanel
+                    openKey={nav.settingsKey}
+                    onOpenKeyChange={nav.setSettingsKey}
+                  />
                 ) : null}
                 {tab === "translate" ? (
-                  <PublicSiteTranslatePanel stock={stockCopy} progress={progress} />
+                  <PublicSiteTranslatePanel
+                    stock={stockCopy}
+                    progress={progress}
+                    target={translateTarget}
+                    onTargetChange={setTranslatePick}
+                  />
                 ) : null}
               </PublicSiteEditorProvider>
             </fieldset>
@@ -714,101 +425,4 @@ export function PublicSiteSettingsForm({
       }
     />
   );
-}
-
-/** Undo and redo step through the content; the language being edited stays put. */
-function keepEditLocale(
-  from: PublicSiteStudioDraft,
-  to: PublicSiteStudioDraft,
-): PublicSiteStudioDraft {
-  return to.editLocale === from.editLocale ? to : switchStudioLocale(to, from.editLocale);
-}
-
-const LOCAL_DRAFT_KEY = "pub-site-local-draft";
-
-/** Unsaved editor work kept in this browser. */
-type LocalDraft = {
-  /** The saved version the work started from. */
-  version: number | null;
-  base: PublicSiteStudioDraft;
-  mine: PublicSiteStudioDraft;
-  savedAt: number;
-};
-
-function readLocalDraft(key: string): LocalDraft | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as LocalDraft;
-    return value?.mine && value.base ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalDraft(key: string, value: LocalDraft): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage full or blocked: the unsaved-changes warning still guards a reload */
-  }
-}
-
-function removeLocalDraft(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    /* blocked storage */
-  }
-}
-
-/** Same work, whatever language each was being edited in. */
-function sameContent(a: PublicSiteStudioDraft, b: PublicSiteStudioDraft): boolean {
-  return JSON.stringify({ ...a, editLocale: "" }) === JSON.stringify({ ...b, editLocale: "" });
-}
-
-const CONFLICT_DRAFT_KEY = "pub-site-conflict-draft";
-
-/** Carries the operator's edits across the reload that fetches a colleague's version. */
-function keepConflictDraft(
-  key: string,
-  base: PublicSiteStudioDraft,
-  mine: PublicSiteStudioDraft,
-): void {
-  try {
-    sessionStorage.setItem(key, JSON.stringify({ base, mine }));
-  } catch {
-    /* storage blocked: the reload then shows their version only */
-  }
-}
-
-function takeConflictDraft(
-  key: string,
-): { base: PublicSiteStudioDraft; mine: PublicSiteStudioDraft } | null {
-  try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    sessionStorage.removeItem(key);
-    return JSON.parse(raw) as { base: PublicSiteStudioDraft; mine: PublicSiteStudioDraft };
-  } catch {
-    return null;
-  }
-}
-
-const QUICK_START_DISMISSED_KEY = "pub-site-quickstart-dismissed";
-
-function quickStartDismissed(): boolean {
-  try {
-    return localStorage.getItem(QUICK_START_DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function rememberQuickStartDismissed(): void {
-  try {
-    localStorage.setItem(QUICK_START_DISMISSED_KEY, "1");
-  } catch {
-    /* private mode */
-  }
 }

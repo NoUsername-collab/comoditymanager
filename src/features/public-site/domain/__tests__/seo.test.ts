@@ -14,7 +14,7 @@ import {
 
 const BASE = "https://casa.zalmox.app";
 
-function site(published: boolean) {
+function site(published: boolean, locales: ("ro" | "en" | "bg")[] = ["ro", "en", "bg"]) {
   return {
     ...buildDefaultPublicSiteConfig({
       displayName: "Casa",
@@ -25,6 +25,7 @@ function site(published: boolean) {
       pages: seedPublicPages(),
     }),
     published,
+    locales,
   };
 }
 
@@ -62,6 +63,12 @@ describe("public site sitemap", () => {
     ]);
   });
 
+  it("lists only the languages the site is offered in", () => {
+    const urls = publicSiteSitemap(site(true, ["ro", "en"]), BASE).map((entry) => entry.url);
+    expect(urls.filter((url) => url.includes("/bg"))).toEqual([]);
+    expect(urls).toContain(`${BASE}/en/calendar`);
+  });
+
   it("leaves out the booking page when booking is off", () => {
     const urls = publicSiteSitemap({ ...site(true), bookingEnabled: false }, BASE).map(
       (e) => e.url,
@@ -92,5 +99,17 @@ describe("a page's address and its languages", () => {
     });
     expect(publicPageAlternates(BASE, "/", "ro").canonical).toBe(`${BASE}/`);
     expect(publicPageAlternates(BASE, "/", "bg").canonical).toBe(`${BASE}/bg`);
+  });
+
+  it("names only the site's languages, the main one for anyone else", () => {
+    const site = { primaryLocale: "en" as const, locales: ["ro", "en"] as ("ro" | "en" | "bg")[] };
+    expect(publicPageAlternates(BASE, "/calendar", "bg", site)).toEqual({
+      canonical: `${BASE}/en/calendar`,
+      languages: {
+        ro: `${BASE}/calendar`,
+        en: `${BASE}/en/calendar`,
+        "x-default": `${BASE}/en/calendar`,
+      },
+    });
   });
 });

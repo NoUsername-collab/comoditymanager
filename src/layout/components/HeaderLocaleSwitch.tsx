@@ -11,10 +11,14 @@ type HeaderLocaleSlot = "nav" | "drawer";
 export function HeaderLocaleSwitch({
   slot,
   suppressHydrationWarning,
+  locales,
 }: {
   slot: HeaderLocaleSlot;
   suppressHydrationWarning?: boolean;
+  /** The languages offered, when fewer than the app's; one hides the switch. */
+  locales?: readonly string[];
 }) {
+  if (locales && locales.length < 2) return null;
   return (
     <div
       className={[
@@ -23,7 +27,7 @@ export function HeaderLocaleSwitch({
       ].join(" ")}
       suppressHydrationWarning={suppressHydrationWarning}
     >
-      <LanguageSwitcher variant={slot === "drawer" ? "inline" : "dropdown"} />
+      <LanguageSwitcher variant={slot === "drawer" ? "inline" : "dropdown"} locales={locales} />
     </div>
   );
 }

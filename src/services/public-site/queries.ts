@@ -53,7 +53,7 @@ async function getPublicSiteConfigUncached(tenantId: string): Promise<PublicSite
     supabase
       .from("public_site_settings")
       .select(
-        "id, version, template_id, theme_id, published, booking_enabled, booking_nav_position, use_primary_contact, hero, contact, seo, booking_notice, chrome, pages, untranslated_copy",
+        "id, version, template_id, theme_id, published, booking_enabled, booking_nav_position, use_primary_contact, hero, contact, seo, booking_notice, chrome, pages, untranslated_copy, primary_locale, locales",
       )
       .eq("tenant_id", tenantId)
       .maybeSingle(),

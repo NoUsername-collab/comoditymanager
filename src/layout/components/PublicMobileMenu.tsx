@@ -13,8 +13,11 @@ export function PublicMobileMenu({
   items,
   themeClassName,
   themeStyle,
+  locales,
 }: {
   items: PublicNavItem[];
+  /** The languages the site is offered in. */
+  locales: readonly string[];
   /**
    * The site's theme: the drawer is drawn on the page's body, outside the
    * element that carries the site's colours, so it takes them along.
@@ -128,9 +131,11 @@ export function PublicMobileMenu({
                   )}
                 </div>
               ))}
-              <div className="ml-drawer__locale">
-                <HeaderLocaleSwitch slot="drawer" />
-              </div>
+              {locales.length > 1 ? (
+                <div className="ml-drawer__locale">
+                  <HeaderLocaleSwitch slot="drawer" locales={locales} />
+                </div>
+              ) : null}
             </nav>
           </div>
         </div>

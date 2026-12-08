@@ -10,58 +10,24 @@ import type {
   PublicStockCopy,
 } from "@/features/public-site/domain/types";
 import { PUBLIC_LOCALES } from "@/features/public-site/domain/types";
-import { HOMEPAGE_COPY_KEYS } from "@/features/public-site/editor/model/copy-fields";
 import {
   findSectionDraft,
   orderSectionsForTemplate,
   sectionField,
   sectionKeyForRendered,
   sectionProgressSlots,
-  sectionTextSlots,
   setSectionField,
-  setSectionSlot,
 } from "@/features/public-site/editor/model/section-draft";
-import {
-  mapAllSections,
-  type LocaleCopy,
-  type PublicSiteStudioDraft,
+import type {
+  LocaleCopy,
+  PublicSiteStudioDraft,
 } from "@/features/public-site/editor/model/studio-draft";
 import { menuTextSlots } from "@/features/public-site/editor/model/menu-draft";
-import {
-  PAGE_TEXT_FIELDS,
-  pageProgressSlots,
-  setPageText,
-} from "@/features/public-site/editor/model/site-page-draft";
+import { pageProgressSlots } from "@/features/public-site/editor/model/site-page-draft";
 
 /** Editor tabs: the page itself, how it looks, everything around it, and its languages side by side. */
 export const PUBLIC_SITE_EDITOR_TABS = ["content", "design", "settings", "translate"] as const;
 export type PublicSiteEditorTab = (typeof PUBLIC_SITE_EDITOR_TABS)[number];
-
-/** Which tab owns a server field error path (`hero.title`, `contact.email`, …). */
-export function tabForFieldPath(path: string): PublicSiteEditorTab {
-  if (
-    path.startsWith("contact") ||
-    path.startsWith("bookingNotice") ||
-    path.startsWith("seo") ||
-    path.startsWith("pages")
-  ) {
-    return "settings";
-  }
-  if (
-    path.startsWith("templateId") ||
-    path.startsWith("themeId") ||
-    path.startsWith("chrome.fontId") ||
-    path.startsWith("chrome.accentColor")
-  ) {
-    return "design";
-  }
-  return "content";
-}
-
-export function firstErrorTab(fieldErrors: Record<string, string>): PublicSiteEditorTab | null {
-  const first = Object.keys(fieldErrors)[0];
-  return first ? tabForFieldPath(first) : null;
-}
 
 /** Destinations a button can point at without typing a URL. */
 export const PUBLIC_LINK_PRESETS = [
@@ -151,62 +117,6 @@ export function studioLocaleProgress(
   return progress;
 }
 
-/**
- * Fill only the empty homepage fields of `to` with the text from `from`, so the
- * operator can translate in place instead of starting from a blank page. What
- * was copied is remembered, so it keeps counting as untranslated. Returns
- * `draft` itself when there is nothing to fill.
- */
-export function fillStudioLocaleFrom(
-  draft: PublicSiteStudioDraft,
-  from: PublicLocale,
-  to: PublicLocale,
-): PublicSiteStudioDraft {
-  if (from === to) return draft;
-  const source = draft.copies[from];
-  const target = draft.copies[to];
-  const copied = new Set(draft.copiedText[to] ?? []);
-  let changed = false;
-
-  function fill(current: string, value: string): string {
-    if (current.trim() || !value.trim()) return current;
-    copied.add(value);
-    changed = true;
-    return value;
-  }
-
-  const next: LocaleCopy = { ...target };
-  for (const key of HOMEPAGE_COPY_KEYS) next[key] = fill(target[key], source[key]);
-
-  const withSections = mapAllSections(draft, (section) => {
-    const sourceSlots = new Map(
-      sectionTextSlots(section, from).map((slot) => [slot.path, slot.value]),
-    );
-    let updated = section;
-    for (const slot of sectionTextSlots(section, to)) {
-      const value = fill(slot.value, sourceSlots.get(slot.path) ?? "");
-      if (value !== slot.value) updated = setSectionSlot(updated, to, slot.path, value);
-    }
-    return updated;
-  });
-  const pages = withSections.pages.map((page) => {
-    let updated = page;
-    for (const field of PAGE_TEXT_FIELDS) {
-      const value = fill(page.copy[to][field], page.copy[from][field]);
-      if (value !== page.copy[to][field]) updated = setPageText(updated, to, field, value);
-    }
-    return updated;
-  });
-
-  if (!changed) return draft;
-  return {
-    ...withSections,
-    pages,
-    copies: { ...draft.copies, [to]: next },
-    copiedText: { ...draft.copiedText, [to]: [...copied] },
-  };
-}
-
 type PublicSiteReadinessId =
   | "heroImage"
   | "heroTitle"
@@ -239,7 +149,8 @@ export function publicSiteReadiness(
   config: Pick<PublicSiteConfig, "contact" | "stayOffers" | "media">,
   stock?: PublicStockCopy,
 ): PublicSiteReadinessItem[] {
-  const copy = draft.copies[draft.editLocale];
+  // What the site says in its main language; the others show it until translated.
+  const copy = draft.copies[draft.primaryLocale];
   const gallery = findSectionDraft(draft.sections, "gallery");
   // A gallery shows albums of the photo library: it is ready once they hold a photo.
   const hasPhoto =
@@ -250,6 +161,7 @@ export function publicSiteReadiness(
     ).length > 0;
   const contact = config.contact;
   const progress = studioLocaleProgress(draft, stock);
+  const translations = draft.locales.filter((locale) => locale !== draft.primaryLocale);
   const lands = (href: string) => {
     const target = anchoredSectionType(href);
     return !target || Boolean(findSectionDraft(draft.sections, target)?.visible);
@@ -262,7 +174,7 @@ export function publicSiteReadiness(
       id: "description",
       done:
         copy.heroSubtitle.trim().length > 0 ||
-        sectionField(findSectionDraft(draft.sections, "intro"), draft.editLocale, "lead").trim()
+        sectionField(findSectionDraft(draft.sections, "intro"), draft.primaryLocale, "lead").trim()
           .length > 0,
       tab: "content",
       part: "hero",
@@ -277,12 +189,10 @@ export function publicSiteReadiness(
       part: "google",
       optional: true,
     },
-    // Every language: a page without it has no booking button at the top.
+    // Without it the page has no booking button at the top, in any language.
     {
       id: "heroButton",
-      done:
-        !draft.bookingEnabled ||
-        PUBLIC_LOCALES.every((locale) => draft.copies[locale].heroCtaPrimary.trim()),
+      done: !draft.bookingEnabled || copy.heroCtaPrimary.trim().length > 0,
       tab: "content",
       part: "hero",
     },
@@ -310,12 +220,17 @@ export function publicSiteReadiness(
     ...(gallery?.visible
       ? [{ id: "gallery" as const, done: hasPhoto, tab: "content" as const, part: "gallery" }]
       : []),
-    {
-      id: "locales",
-      done: PUBLIC_LOCALES.every((locale) => progress[locale] === 100),
-      tab: "content",
-      optional: true,
-    },
+    // Only for a site offered in other languages too: each of them translated.
+    ...(translations.length > 0
+      ? [
+          {
+            id: "locales" as const,
+            done: translations.every((locale) => progress[locale] === 100),
+            tab: "translate" as const,
+            optional: true,
+          },
+        ]
+      : []),
   ];
 }
 

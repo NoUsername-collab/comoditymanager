@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Changes this close together are one step: typing a word is undone at once. */
 const GROUP_MS = 700;
@@ -74,4 +74,24 @@ export function useDraftHistory<T>(initial: () => T, carry: (from: T, to: T) => 
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
   };
+}
+
+/** Ctrl/⌘+Z undoes; Ctrl/⌘+Shift+Z and Ctrl/⌘+Y redo. */
+export function useUndoShortcuts(enabled: boolean, undo: () => void, redo: () => void): void {
+  useEffect(() => {
+    if (!enabled) return;
+    function onKey(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return;
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if ((key === "z" && event.shiftKey) || key === "y") {
+        event.preventDefault();
+        redo();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [enabled, undo, redo]);
 }

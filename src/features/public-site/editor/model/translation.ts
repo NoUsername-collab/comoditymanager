@@ -18,9 +18,9 @@ import {
 import { sectionKind } from "@/features/public-site/sections/kinds";
 
 /*
- * Translating side by side: every text of the site as a row, the language
- * translated from beside the one being written. Rows are the editor's own
- * fields, so a translation is the same edit as typing it in its own screen.
+ * Translating side by side: every text of the site as a row, the main language
+ * beside the one being translated into. Rows are the editor's own fields, so a
+ * translation is the same edit as typing it in its own screen.
  */
 
 /** Parts outside the homepage sections, in the order the screen lists them. */
@@ -71,7 +71,7 @@ const FLAT_GROUPS: { id: TranslationPart; keys: FlatCopyKey[] }[] = [
   },
 ];
 
-export type TranslationPart = "hero" | "chrome" | "menu" | "pages" | "google";
+export type TranslationPart = "hero" | "chrome" | "menu" | "notice" | "pages" | "google";
 
 export type TranslationRow = {
   /** `copy.<key>` for site-wide texts, the section slot's path otherwise. */
@@ -214,8 +214,42 @@ export function translationGroups(
       .filter(worthShowing),
   };
 
+  // The booking page's "good to know" panel, row by row as the operator wrote it.
+  const sourceNotice = draft.copies[from].noticeDraft;
+  const targetNotice = draft.copies[to].noticeDraft;
+  const sourceItems = new Map(sourceNotice.items.map((item) => [item.id, item]));
+  const notice: TranslationGroup = {
+    id: "notice",
+    part: "notice",
+    rows: targetNotice.enabled
+      ? [
+          row("notice.title", "noticeTitle", sourceNotice.title, targetNotice.title),
+          ...targetNotice.items.flatMap((item, index) => {
+            const source = sourceItems.get(item.id);
+            return [
+              row(
+                `notice.items.${item.id}.title`,
+                "noticeItemTitle",
+                source?.title ?? "",
+                item.title,
+                index + 1,
+              ),
+              row(
+                `notice.items.${item.id}.text`,
+                "noticeItemText",
+                source?.text ?? "",
+                item.text,
+                index + 1,
+              ),
+            ];
+          }),
+          row("notice.footer", "noticeFooter", sourceNotice.footer, targetNotice.footer),
+        ].filter(worthShowing)
+      : [],
+  };
+
   const [hero, chrome, ...rest] = FLAT_GROUPS.map((group) => flat(group.id, group.keys));
-  return [hero!, ...sectionGroups(draft.sections), ...pages, chrome!, menu, ...rest].filter(
+  return [hero!, ...sectionGroups(draft.sections), ...pages, chrome!, menu, notice, ...rest].filter(
     (group) => group.rows.length > 0,
   );
 }
@@ -230,6 +264,23 @@ export function setTranslation(
   if (path.startsWith("copy.")) {
     const key = path.slice("copy.".length) as FlatCopyKey;
     return { ...draft, copies: { ...draft.copies, [to]: { ...draft.copies[to], [key]: value } } };
+  }
+  if (path.startsWith("notice.")) {
+    const copy = draft.copies[to];
+    const notice = copy.noticeDraft;
+    const [, part, itemId, field] = path.split(".");
+    const next =
+      part === "items" && itemId && (field === "title" || field === "text")
+        ? {
+            ...notice,
+            items: notice.items.map((item) =>
+              item.id === itemId ? { ...item, [field]: value } : item,
+            ),
+          }
+        : part === "title" || part === "footer"
+          ? { ...notice, [part]: value }
+          : notice;
+    return { ...draft, copies: { ...draft.copies, [to]: { ...copy, noticeDraft: next } } };
   }
   if (path.startsWith("menu.")) {
     return { ...draft, menu: setMenuLabel(draft.menu, path.slice("menu.".length), to, value) };

@@ -27,7 +27,6 @@ export function PublicSiteStudio({
   preview,
   publishControl,
   editLocale,
-  localeTabs,
   saveControl,
   dirty,
   banner,
@@ -38,8 +37,8 @@ export function PublicSiteStudio({
   preview: ReactNode;
   /** "Publish" with what is still missing; sits beside Save. */
   publishControl?: ReactNode;
+  /** The language the preview shows when it is not the site's main one. */
   editLocale?: "ro" | "en" | "bg";
-  localeTabs?: ReactNode;
   saveControl?: ReactNode;
   dirty?: boolean;
   banner?: ReactNode;
@@ -116,8 +115,6 @@ export function PublicSiteStudio({
         <button type="button" className="pub-site-studio__back-settings" onClick={leaveStudio}>
           ← {t("studioBackSettings")}
         </button>
-
-        {localeTabs}
 
         <div
           className="pub-site-studio__devices"

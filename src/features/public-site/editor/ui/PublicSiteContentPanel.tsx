@@ -42,6 +42,10 @@ import {
 import { SECTION_KINDS, sectionKind } from "@/features/public-site/sections/kinds";
 import { sectionEditor } from "@/features/public-site/sections/editor-registry";
 import { SectionStyleEditor } from "@/features/public-site/editor/ui/SectionStyleEditor";
+import {
+  editorPartsIn,
+  type EditorPartKeyIn,
+} from "@/features/public-site/editor/model/editor-parts";
 
 /** What a row or an opened part needs: its name, its line, its switch and its editor. */
 type PagePart = {
@@ -212,7 +216,14 @@ export function PublicSiteContentPanel({
     .filter((section) => sectionKind(section.type).pinnedLast)
     .map(sectionPart);
   const top = pageSettings ?? hero;
-  const all = [top, ...movable, ...pinnedLast, menu, contactBar, chrome];
+  // What every page shares, in the order `editor-parts.ts` gives.
+  const siteParts: Record<EditorPartKeyIn<"content", "site">, PagePart> = {
+    menu,
+    contactBar,
+    chrome,
+  };
+  const shared = editorPartsIn("content", "site").map((key) => siteParts[key]);
+  const all = [top, ...movable, ...pinnedLast, ...shared];
 
   const opened = openKey ? all.find((part) => part.key === openKey) : undefined;
   if (opened) {
@@ -318,11 +329,7 @@ export function PublicSiteContentPanel({
         {pinnedLast.map((part) => row(part, { pinned: "bottom" }))}
       </OutlineGroup>
 
-      <OutlineGroup title={te("outlineSite")}>
-        {row(menu)}
-        {row(contactBar)}
-        {row(chrome)}
-      </OutlineGroup>
+      <OutlineGroup title={te("outlineSite")}>{shared.map((part) => row(part))}</OutlineGroup>
     </>
   );
 }

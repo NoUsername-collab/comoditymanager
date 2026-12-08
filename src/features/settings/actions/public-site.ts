@@ -24,7 +24,7 @@ export async function savePublicSiteSettingsAction(
   input: unknown,
   expectedVersion: number | null,
 ): Promise<
-  | { ok: true; redirectTo: string; version: number }
+  | { ok: true; version: number }
   | { ok: false; error: string; fieldErrors?: Record<string, string>; conflict?: true }
 > {
   try {
@@ -58,7 +58,7 @@ export async function savePublicSiteSettingsAction(
     updateTag(tenantTag(tenant.id, CACHE_TAGS.publicSite));
     revalidatePath("/");
     revalidatePath("/calendar");
-    revalidatePath("/admin/settings/public-site");
+    // One fresh render of the editor page, in this response; the editor shows its own "saved".
     refresh();
 
     const visibilityChanged = wasPublished !== parsed.data.published;
@@ -77,7 +77,7 @@ export async function savePublicSiteSettingsAction(
       },
     });
 
-    return { ok: true, redirectTo: "/admin/settings/public-site?saved=1", version };
+    return { ok: true, version };
   } catch (error) {
     const t = await getTranslations("admin.serverActions");
     if (error instanceof PublicSiteVersionConflictError) {

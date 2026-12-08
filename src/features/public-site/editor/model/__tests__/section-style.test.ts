@@ -35,6 +35,8 @@ const config: PublicSiteConfig = {
   chrome: {},
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro",
+  locales: ["ro", "en", "bg"],
   sections: [
     {
       id: "intro-1",
@@ -71,7 +73,7 @@ function saveAndReload(draft: PublicSiteStudioDraft, from: PublicSiteConfig = co
   const parsed = parsePublicSiteSettingsInput(input);
   expect(parsed.ok).toBe(true);
   const saved = buildPublicSiteConfigFromInput(from, input, EMPTY_PENSION_CONTACT);
-  return { input, saved, reloaded: buildPublicSiteStudioDraft(saved, "ro") };
+  return { input, saved, reloaded: buildPublicSiteStudioDraft(saved) };
 }
 
 const introPayload = (input: ReturnType<typeof mergeStudioToInput>) =>
@@ -117,7 +119,7 @@ describe("section style", () => {
   });
 
   it("is saved, passes the schema and comes back after a reload", () => {
-    const draft = setStyle(buildPublicSiteStudioDraft(config, "ro"), {
+    const draft = setStyle(buildPublicSiteStudioDraft(config), {
       look: "editorial",
       background: "soft",
       width: "narrow",
@@ -140,7 +142,7 @@ describe("section style", () => {
 
   it("drops the stored style when every choice goes back to the page", () => {
     const styled = saveAndReload(
-      setStyle(buildPublicSiteStudioDraft(config, "ro"), { background: "accent" }),
+      setStyle(buildPublicSiteStudioDraft(config), { background: "accent" }),
     );
     const reset = setStyle(styled.reloaded, { background: "auto" });
     const { input } = saveAndReload(reset, styled.saved);
@@ -148,7 +150,7 @@ describe("section style", () => {
   });
 
   it("is refused by the schema when a value is unknown", () => {
-    const input = mergeStudioToInput({ config, draft: buildPublicSiteStudioDraft(config, "ro") });
+    const input = mergeStudioToInput({ config, draft: buildPublicSiteStudioDraft(config) });
     const intro = input.sections.find((row) => row.sectionType === "intro")!;
     (intro.payload as Record<string, unknown>).style = { background: "neon" };
     expect(parsePublicSiteSettingsInput(input).ok).toBe(false);

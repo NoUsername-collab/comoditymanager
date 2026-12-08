@@ -19,12 +19,15 @@ import {
   OtherPagesEditor,
 } from "@/features/public-site/editor/ui/PublicSitePagesPanel";
 import { usePublicSiteEditor } from "@/features/public-site/editor/ui/PublicSiteEditorKit";
+import {
+  editorPartsIn,
+  type EditorPartKeyIn,
+} from "@/features/public-site/editor/model/editor-parts";
 
 /** Parts of the Settings tab, as the checklist and links address them. */
-export type SettingsPartKey = "contact" | "booking" | "notice" | "legal" | "google" | "pages";
+export type SettingsPartKey = EditorPartKeyIn<"settings", string>;
 
 type SettingsPart = {
-  key: SettingsPartKey;
   name: string;
   description: string;
   summary: string;
@@ -33,7 +36,8 @@ type SettingsPart = {
 
 /**
  * The Settings tab, built like the Page tab: an outline of what the site needs
- * around the homepage, each part opened on its own screen.
+ * around the homepage, each part opened on its own screen. Which parts there
+ * are, and in what order, comes from `editor-parts.ts`.
  */
 export function PublicSiteSettingsPanel({
   openKey,
@@ -56,57 +60,54 @@ export function PublicSiteSettingsPanel({
     hidden: te("bookingPosHidden"),
   } as const;
 
-  const contact: SettingsPart = {
-    key: "contact",
-    name: te("contactTitle"),
-    description: te("contactDesc"),
-    summary: [phone, email].filter(Boolean).join(" · ") || te("contactMissing"),
-    editor: <ContactSettingsEditor />,
-  };
-  const booking: SettingsPart = {
-    key: "booking",
-    name: te("bookingTitle"),
-    description: te("bookingDesc"),
-    summary: draft.bookingEnabled ? bookingPositions[draft.bookingNavPosition] : te("bookingOff"),
-    editor: <BookingSettingsEditor />,
-  };
-  const notice: SettingsPart = {
-    key: "notice",
-    name: te("noticeTitle"),
-    description: te("noticeDesc"),
-    summary: te("noticeDesc"),
-    editor: <BookingNoticeSettingsEditor />,
-  };
-  const legal: SettingsPart = {
-    key: "legal",
-    name: te("legalTitle"),
-    description: te("legalDesc"),
-    summary: copy.privacyBody.trim() ? te("legalSummary") : te("privacyMissing"),
-    editor: <LegalPagesEditor />,
-  };
-  const google: SettingsPart = {
-    key: "google",
-    name: te("googleTitle"),
-    description: te("googleDesc"),
-    summary: titleWithName(
-      copy.seoTitle.trim() || copy.heroTitle.trim() || config.displayName,
-      config.displayName,
-    ),
-    editor: <GoogleEditor />,
-  };
-  const pages: SettingsPart = {
-    key: "pages",
-    name: te("otherPagesTitle"),
-    description: te("otherPagesDesc"),
-    summary: te("otherPagesDesc"),
-    editor: <OtherPagesEditor />,
+  const parts: Record<SettingsPartKey, SettingsPart> = {
+    contact: {
+      name: te("contactTitle"),
+      description: te("contactDesc"),
+      summary: [phone, email].filter(Boolean).join(" · ") || te("contactMissing"),
+      editor: <ContactSettingsEditor />,
+    },
+    booking: {
+      name: te("bookingTitle"),
+      description: te("bookingDesc"),
+      summary: draft.bookingEnabled ? bookingPositions[draft.bookingNavPosition] : te("bookingOff"),
+      editor: <BookingSettingsEditor />,
+    },
+    notice: {
+      name: te("noticeTitle"),
+      description: te("noticeDesc"),
+      summary: te("noticeDesc"),
+      editor: <BookingNoticeSettingsEditor />,
+    },
+    legal: {
+      name: te("legalTitle"),
+      description: te("legalDesc"),
+      summary: copy.privacyBody.trim() ? te("legalSummary") : te("privacyMissing"),
+      editor: <LegalPagesEditor />,
+    },
+    google: {
+      name: te("googleTitle"),
+      description: te("googleDesc"),
+      summary: titleWithName(
+        copy.seoTitle.trim() || copy.heroTitle.trim() || config.displayName,
+        config.displayName,
+      ),
+      editor: <GoogleEditor />,
+    },
+    pages: {
+      name: te("otherPagesTitle"),
+      description: te("otherPagesDesc"),
+      summary: te("otherPagesDesc"),
+      editor: <OtherPagesEditor />,
+    },
   };
 
   // "What to know" only matters while guests can send requests.
-  const bookingParts = draft.bookingEnabled ? [contact, booking, notice] : [contact, booking];
-  const pageParts = [legal, google, pages];
+  const shown = (key: SettingsPartKey) => key !== "notice" || draft.bookingEnabled;
+  const bookingParts = editorPartsIn("settings", "booking").filter(shown);
+  const pageParts = editorPartsIn("settings", "pages").filter(shown);
 
-  const opened = [...bookingParts, ...pageParts].find((part) => part.key === openKey);
+  const opened = openKey && shown(openKey) ? parts[openKey] : undefined;
   if (opened) {
     return (
       <OutlineDetail
@@ -119,13 +120,13 @@ export function PublicSiteSettingsPanel({
     );
   }
 
-  const row = (part: SettingsPart) => (
+  const row = (key: SettingsPartKey) => (
     <OutlineRow
-      key={part.key}
-      rowKey={part.key}
-      name={part.name}
-      summary={part.summary}
-      onOpen={() => setOpenKey(part.key)}
+      key={key}
+      rowKey={key}
+      name={parts[key].name}
+      summary={parts[key].summary}
+      onOpen={() => setOpenKey(key)}
     />
   );
 

@@ -1805,25 +1805,21 @@
             "back": "Înapoi",
             "next": "Mai departe",
             "finish": "Gata — arată-mi site-ul",
-            "languageNote": "Textele de acum sunt în {language}. Vizitatorii care aleg {others} le văd tot în {language} până le traduci — limbile care mai au lipsuri apar cu procent sus, lângă RO / EN / BG."
+            "languageNote": "Textele de acum sunt în {language}. Vizitatorii care aleg {others} le văd tot în {language} până le traduci în fila Limbi."
           },
           "tabsAria": "Pașii editorului",
           "tabs": {
             "content": "Pagina",
             "design": "Aspect",
             "settings": "Setări",
-            "translate": "Traduceri"
+            "translate": "Limbi"
           },
           "tabHints": {
             "content": "Ce scrie pe pagină, de sus în jos. Apasă pe o secțiune ca s-o completezi.",
             "design": "Cum arată site-ul: așezarea pozelor și culorile. Poți schimba oricând.",
             "settings": "Contact, rezervări și paginile din jurul paginii principale: legale, Google, „în curând”.",
-            "translate": "Toate textele site-ului, cu limba din care traduci alături. Ce scrii aici apare și în ecranul fiecărei secțiuni."
+            "translate": "Alege în ce limbi e site-ul și tradu-l. Pe celelalte file scrii doar în limba principală."
           },
-          "editingLocale": "Scrii în: {language}",
-          "copyFrom": "Copiază din {locale} ce lipsește",
-          "copyFromHint": "Completează câmpurile goale de pe prima pagină cu textul din {locale}, ca să-l traduci apoi pe loc. Se socotește tradus abia după ce îl schimbi.",
-          "localeProgress": "{percent}% completat",
           "advanced": "Setări avansate",
           "advancedHint": "Opțional — site-ul arată bine și fără ele.",
           "sectionStyle": {
@@ -2009,21 +2005,29 @@
           "contentLead": "Pagina ta, de sus în jos. Apasă pe o parte ca s-o scrii, trage de ⋮⋮ ca s-o muți, iar ochiul o ascunde.",
           "dragHandle": "Trage ca să muți „{name}” (sau săgețile sus/jos)",
           "translate": {
-            "from": "Traduci din",
             "pageGroup": "Pagina „{name}”",
-            "into": "în {language}",
             "onlyMissing": "Doar ce mai e de tradus ({count})",
             "allDone": "Totul e tradus în {language}.",
             "nothing": "Niciun text de arătat.",
-            "copied": "copiat, netradus",
-            "same": "la fel ca originalul",
-            "stock": "text implicit, netradus",
             "emptySource": "(gol în această limbă)",
             "inItem": "{label} · rândul {index}",
+            "languagesAria": "Limbile site-ului",
+            "primary": "limba principală",
+            "primaryLabel": "Limba în care scrii site-ul:",
+            "complete": "tradus",
+            "percent": "{percent}% tradus",
+            "add": "+ Adaugă {language}",
+            "remove": "Scoate {language} de pe site",
+            "removeHint": "Vizitatorii nu o mai pot alege. Traducerea rămâne păstrată dacă o adaugi din nou.",
+            "onlyPrimary": "Site-ul e doar în {language}. Adaugă o limbă ca oaspeții din alte țări să-l citească în limba lor.",
+            "fallbackHint": "Ce nu e tradus încă le apare vizitatorilor în limba principală ({language}).",
+            "direction": "{from} → {to}",
+            "todo": "De tradus",
             "parts": {
               "hero": "Partea de sus",
               "chrome": "Antet, subsol și meniu",
               "menu": "Meniul de sus",
+              "notice": "Panoul „Ce trebuie să știi”",
               "pages": "Celelalte pagini",
               "google": "Google și linkuri distribuite"
             },
@@ -2034,6 +2038,10 @@
                 "seoDescription": "Descriere pentru Google"
               },
               "menuLabel": "Link din meniu",
+              "noticeTitle": "Titlul panoului",
+              "noticeItemTitle": "Titlu",
+              "noticeItemText": "Text",
+              "noticeFooter": "Notă de subsol",
               "heroBadge": "Etichetă deasupra titlului",
               "heroTitle": "Titlul mare",
               "heroSubtitle": "Descriere scurtă",
@@ -2322,14 +2330,14 @@
             "heroImage": "Ai pus o poză principală",
             "heroTitle": "Ai scris titlul mare",
             "description": "Ai scris o descriere scurtă",
-            "heroButton": "Butonul de rezervare din partea de sus are text în fiecare limbă",
+            "heroButton": "Butonul de rezervare din partea de sus are text",
             "heroLinks": "Butoanele de sus duc spre secțiuni afișate",
             "rooms": "Pagina de rezervare are camere de ales",
             "searchText": "Descrierea pentru Google e o frază întreagă (cel puțin 50 de caractere)",
             "contact": "Oaspeții au un telefon sau e-mail",
             "privacy": "Ai o politică de confidențialitate",
             "gallery": "Galeria are cel puțin o poză",
-            "locales": "Traducerile în engleză și bulgară (opțional — până atunci, în acele limbi pagina arată doar ce e tradus)"
+            "locales": "Site-ul e tradus în toate limbile alese (opțional — până atunci, ce lipsește apare în limba principală)"
           },
           "checkFix": "Completează",
           "publishedOn": "Site-ul e online",

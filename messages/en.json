@@ -1820,25 +1820,21 @@
             "back": "Back",
             "next": "Next",
             "finish": "Done — show me the site",
-            "languageNote": "These texts are in {language}. Visitors who choose {others} see them in {language} until you translate them — languages with gaps show a percentage at the top, next to RO / EN / BG."
+            "languageNote": "These texts are in {language}. Visitors who choose {others} see them in {language} until you translate them on the Languages tab."
           },
           "tabsAria": "Editor steps",
           "tabs": {
             "content": "Page",
             "design": "Look",
             "settings": "Settings",
-            "translate": "Translations"
+            "translate": "Languages"
           },
           "tabHints": {
             "content": "What the page says, top to bottom. Tap a section to fill it in.",
             "design": "How the site looks: photo layout and colours. You can change it any time.",
             "settings": "Contact, bookings and the pages around the homepage: legal, Google, coming soon.",
-            "translate": "Every text on the site, with the language you translate from beside it. What you write here also shows in each section's own screen."
+            "translate": "Choose which languages the site is in and translate it. The other tabs write in the main language only."
           },
-          "editingLocale": "Writing in: {language}",
-          "copyFrom": "Copy missing text from {locale}",
-          "copyFromHint": "Fills empty homepage fields with the {locale} text so you can translate it in place. It counts as translated only once you change it.",
-          "localeProgress": "{percent}% complete",
           "advanced": "Advanced settings",
           "advancedHint": "Optional — the site looks fine without them.",
           "sectionStyle": {
@@ -2024,21 +2020,29 @@
           "contentLead": "Your page, top to bottom. Tap a part to write it, drag ⋮⋮ to move it, and the eye hides it.",
           "dragHandle": "Drag to move “{name}” (or use the up/down arrows)",
           "translate": {
-            "from": "Translating from",
             "pageGroup": "Page “{name}”",
-            "into": "into {language}",
             "onlyMissing": "Only what is left to translate ({count})",
             "allDone": "Everything is translated into {language}.",
             "nothing": "No texts to show.",
-            "copied": "copied, not translated",
-            "same": "same as the original",
-            "stock": "default text, not translated",
             "emptySource": "(empty in this language)",
             "inItem": "{label} · row {index}",
+            "languagesAria": "The site's languages",
+            "primary": "main language",
+            "primaryLabel": "Language you write the site in:",
+            "complete": "translated",
+            "percent": "{percent}% translated",
+            "add": "+ Add {language}",
+            "remove": "Remove {language} from the site",
+            "removeHint": "Visitors can no longer choose it. The translation is kept if you add it back.",
+            "onlyPrimary": "The site is in {language} only. Add a language so guests from other countries can read it in theirs.",
+            "fallbackHint": "Anything not translated yet shows to visitors in the main language ({language}).",
+            "direction": "{from} → {to}",
+            "todo": "To translate",
             "parts": {
               "hero": "Top of the page",
               "chrome": "Header, footer and menu",
               "menu": "Header menu",
+              "notice": "The “Good to know” panel",
               "pages": "The other pages",
               "google": "Google and shared links"
             },
@@ -2049,6 +2053,10 @@
                 "seoDescription": "Description for Google"
               },
               "menuLabel": "Menu link",
+              "noticeTitle": "Panel title",
+              "noticeItemTitle": "Title",
+              "noticeItemText": "Text",
+              "noticeFooter": "Footnote",
               "heroBadge": "Label above the title",
               "heroTitle": "Big title",
               "heroSubtitle": "Short description",
@@ -2337,14 +2345,14 @@
             "heroImage": "You added a main photo",
             "heroTitle": "You wrote the big title",
             "description": "You wrote a short description",
-            "heroButton": "The booking button at the top has a label in every language",
+            "heroButton": "The booking button at the top has a label",
             "heroLinks": "The buttons at the top lead to sections that are shown",
             "rooms": "The booking page has rooms to choose from",
             "searchText": "The description for Google is a full sentence (at least 50 characters)",
             "contact": "Guests have a phone or email",
             "privacy": "You have a privacy policy",
             "gallery": "The gallery has at least one photo",
-            "locales": "Translations into the other languages (optional — until then, pages in those languages show only what is translated)"
+            "locales": "The site is translated into every language you chose (optional — until then, what is missing shows in the main language)"
           },
           "checkFix": "Fill in",
           "publishedOn": "The site is online",
