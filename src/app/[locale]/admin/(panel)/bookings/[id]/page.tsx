@@ -266,7 +266,7 @@ export default async function BookingDetailPage({
             </div>
           )}
 
-          <GuestReceptionRequests bookingId={booking.id} requests={receptionRequests} />
+          <GuestReceptionRequests requests={receptionRequests} />
 
           {/* Guest feedback */}
           {guestFeedback && (

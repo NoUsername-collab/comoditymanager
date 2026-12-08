@@ -27,6 +27,7 @@ export async function updateEmailSettingsAction(
     "email_notify_confirmation",
     "email_notify_cancellation",
     "email_notify_daily_summary",
+    "email_notify_guest_request",
   ];
   for (const key of boolKeys) {
     if (formData.has(key)) {

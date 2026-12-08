@@ -5,7 +5,10 @@ import type { PublicMediaPhoto } from "@/features/public-site/domain/types";
 import { findSection } from "@/features/public-site/domain/order-sections";
 import type { PublicBenefitItem, PublicSiteConfig } from "@/features/public-site/domain/types";
 import type { GuestPrecheckinPrefill } from "@/domain/guest-app/precheckin-prefill";
-import type { GuestReceptionRequestSnapshot } from "@/domain/guest-app/reception-request";
+import {
+  guestRequestFromRow,
+  type GuestReceptionRequestSnapshot,
+} from "@/domain/guest-app/reception-request";
 import type {
   GuestAccessBookingSnapshot,
   GuestAppContent,
@@ -127,7 +130,7 @@ async function loadGuestLiveState(bookingId: string): Promise<{
         .maybeSingle(),
       supabase
         .from("guest_reception_requests")
-        .select("id, message, status, created_at")
+        .select("id, kind, message, status, created_at, handled_at")
         .eq("tenant_id", tenantId)
         .eq("booking_id", bookingId)
         .order("created_at", { ascending: false })
@@ -138,12 +141,7 @@ async function loadGuestLiveState(bookingId: string): Promise<{
     const greenStayPendingDates = greenRows.data?.map((row) => String(row.skip_date)) ?? [];
     const feedbackSubmitted = Boolean(feedback.data);
     const receptionRequests: GuestReceptionRequestSnapshot[] = (receptionRows.data ?? []).map(
-      (row) => ({
-        id: String(row.id),
-        message: String(row.message),
-        status: row.status === "seen" ? "seen" : "pending",
-        createdAt: String(row.created_at),
-      }),
+      (row) => guestRequestFromRow(row as Record<string, unknown>),
     );
 
     return { precheckinSubmitted, greenStayPendingDates, feedbackSubmitted, receptionRequests };

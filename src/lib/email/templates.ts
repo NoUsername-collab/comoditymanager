@@ -126,6 +126,54 @@ export function newBookingRequestToOwner(data: {
   };
 }
 
+// ─── Template: Guest request from the guest app (to staff) ───────
+export function guestRequestToStaff(data: {
+  pensionName: string;
+  guestName: string;
+  roomLabels: string[];
+  kindLabel: string;
+  message: string;
+  requestsUrl: string;
+}): EmailContent {
+  const rooms = data.roomLabels.join(", ");
+  const where = rooms ? ` · ${rooms}` : "";
+  return {
+    subject: sanitizeEmailSubject(`Cerere de la oaspete: ${data.kindLabel}${where}`),
+    html: wrap(
+      data.pensionName,
+      `
+      ${h2(`Cerere de la oaspete: ${data.kindLabel}`)}
+      ${p(`<strong>${escapeHtml(data.guestName)}</strong> a trimis o cerere din aplicația oaspeților.`)}
+      ${infoTable(`
+        ${infoRow("Oaspete", data.guestName)}
+        ${rooms ? infoRow("Camera", rooms) : ""}
+        ${infoRow("Cerere", data.kindLabel)}
+        ${data.message ? infoRow("Mesaj", data.message) : ""}
+      `)}
+      <div style="text-align:center;margin:24px 0">
+        <a href="${safeEmailHref(data.requestsUrl)}" style="display:inline-block;padding:12px 28px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600">
+          Vezi cererile
+        </a>
+      </div>
+    `,
+    ),
+    text: `Cerere de la oaspete: ${data.kindLabel}
+Oaspete: ${data.guestName}${
+      rooms
+        ? `
+Camera: ${rooms}`
+        : ""
+    }${
+      data.message
+        ? `
+Mesaj: ${data.message}`
+        : ""
+    }
+
+Vezi cererile: ${data.requestsUrl}`,
+  };
+}
+
 // ─── Template: Booking confirmed (to guest) ──────────────────────
 export function bookingConfirmedToGuest(data: {
   pensionName: string;

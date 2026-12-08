@@ -36,6 +36,7 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
       email_enabled: settings.email_enabled,
       email_notify_new_request: settings.email_notify_new_request,
       email_notify_daily_summary: settings.email_notify_daily_summary,
+      email_notify_guest_request: settings.email_notify_guest_request,
       email_notify_confirmation: settings.email_notify_confirmation,
       email_notify_cancellation: settings.email_notify_cancellation,
       email_from_name: settings.email_from_name ?? "",
@@ -143,6 +144,18 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
               checked={view.email_notify_new_request}
               disabled={disabled}
               onChange={(e) => text.set("email_notify_new_request", e.target.checked)}
+            />
+            <span className="checkin-toggle__slider" />
+          </label>
+        </SettingRow>
+
+        <SettingRow label={t("notifyGuestRequest")} description={t("notifyGuestRequestDesc")}>
+          <label className="checkin-toggle">
+            <input
+              type="checkbox"
+              checked={view.email_notify_guest_request}
+              disabled={disabled}
+              onChange={(e) => text.set("email_notify_guest_request", e.target.checked)}
             />
             <span className="checkin-toggle__slider" />
           </label>

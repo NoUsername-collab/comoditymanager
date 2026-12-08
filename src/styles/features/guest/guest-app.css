@@ -620,6 +620,75 @@
   color: var(--guest-muted);
 }
 
+.guest-app__request-item__kind {
+  font-weight: 600;
+}
+
+.guest-app__request-item__status {
+  font-weight: 600;
+}
+
+.guest-app__request-item--seen .guest-app__request-item__status {
+  color: var(--guest-accent);
+}
+
+.guest-app__request-item--done {
+  opacity: 0.7;
+}
+
+/* Quick requests: two across on a phone, more on wider screens. */
+.guest-app__quick-requests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guest-app__quick-requests legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.guest-app__quick-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-md);
+  background: var(--guest-card);
+  color: inherit;
+  font: inherit;
+  font-size: var(--guest-text-sm, 0.875rem);
+  text-align: left;
+  cursor: pointer;
+}
+
+.guest-app__quick-request[aria-pressed="true"] {
+  border-color: var(--guest-accent);
+  background: color-mix(in srgb, var(--guest-accent) 12%, var(--guest-card));
+  box-shadow: inset 0 0 0 1px var(--guest-accent);
+}
+
+.guest-app__quick-request:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.guest-app__quick-request__icon {
+  font-size: 1.15rem;
+}
+
+.guest-app__quick-request__note {
+  width: 100%;
+  font-size: var(--guest-text-xs);
+  color: var(--guest-muted);
+}
+
 .guest-app__phase-banner {
   border-radius: var(--guest-radius-lg);
   border: 1px solid var(--guest-border);

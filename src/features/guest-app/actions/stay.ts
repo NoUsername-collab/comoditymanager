@@ -1,6 +1,10 @@
 "use server";
 
+import { after } from "next/server";
+import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
+import type { GuestRequestKind } from "@/domain/guest-app/reception-request";
 import { resolveGuestAccessByCode } from "@/services/guest-app/access";
 import {
   addGuestReceptionRequest,
@@ -145,6 +149,7 @@ export async function submitGuestGreenStayAction(input: {
 
 export async function submitGuestReceptionRequestAction(input: {
   accessCode: string;
+  kind?: GuestRequestKind;
   message: string;
 }): Promise<GuestStayActionResult> {
   const rateLimited = await assertGuestStayActionRateLimit();
@@ -157,12 +162,24 @@ export async function submitGuestReceptionRequestAction(input: {
   if (!gate.ok) return { ok: false, error: gate.error };
 
   try {
-    const result = await addGuestReceptionRequest(gate.session.booking.id, parsed.data.message);
+    const { kind, message } = parsed.data;
+    const booking = gate.session.booking;
+    const result = await addGuestReceptionRequest(booking.id, kind, message);
     if (result !== "ok") return failed(result);
 
     revalidatePath(`/stay/${gate.session.accessCode}`);
     revalidatePath(`/stay/${gate.session.accessCode}/services`);
-    revalidatePath(`/admin/bookings/${gate.session.booking.id}`);
+    revalidatePath(`/admin/bookings/${booking.id}`);
+    revalidatePath("/admin/cereri");
+    // Staff hear of it by email once the guest has their answer; a failed email changes nothing.
+    after(() =>
+      notifyStaffOfGuestRequest({
+        guestName: booking.guestName,
+        roomLabels: booking.roomLabels,
+        kind,
+        message,
+      }).catch(() => undefined),
+    );
     return { ok: true };
   } catch {
     return { ok: false, error: "generic" };
@@ -194,4 +211,44 @@ export async function submitGuestFeedbackAction(input: {
   } catch {
     return { ok: false, error: "generic" };
   }
+}
+
+async function notifyStaffOfGuestRequest(request: {
+  guestName: string;
+  roomLabels: string[];
+  kind: GuestRequestKind;
+  message: string;
+}): Promise<void> {
+  const [{ requireTenantIdForData }, tenants, { getEmailSettings }, { notifyStaffGuestRequest }] =
+    await Promise.all([
+      import("@/lib/tenant/guards"),
+      import("@/services/tenants"),
+      import("@/services/email-settings"),
+      import("@/lib/email/notify"),
+    ]);
+  const tenantId = await requireTenantIdForData();
+  const [emails, pensionName, emailSettings, t] = await Promise.all([
+    tenants.getTenantNotificationEmails(tenantId),
+    tenants.getTenantDisplayName(tenantId),
+    getEmailSettings().catch(() => null),
+    getTranslations({ locale: "ro", namespace: "admin.pages.guestRequests.kind" }),
+  ]);
+  if (emails.length === 0) return;
+  const { platformSiteUrl } = await import("@/lib/platform/branding");
+  const h = await headers();
+  const baseUrl = platformSiteUrl(h.get("x-forwarded-host") ?? h.get("host"));
+  await Promise.all(
+    emails.map((staffEmail) =>
+      notifyStaffGuestRequest({
+        staffEmail,
+        pensionName,
+        guestName: request.guestName,
+        roomLabels: request.roomLabels,
+        kindLabel: t(request.kind),
+        message: request.message,
+        requestsUrl: `${baseUrl}/admin/cereri`,
+        emailSettings: emailSettings ?? undefined,
+      }),
+    ),
+  );
 }

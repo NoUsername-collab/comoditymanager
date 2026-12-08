@@ -6,6 +6,7 @@ import {
   bookingCancelledToGuest,
   guestAppLinkToGuest,
   dailySummaryToOwner,
+  guestRequestToStaff,
 } from "@/lib/email/templates";
 import type { EmailSettings } from "@/services/email-settings";
 import { getEmailSettings } from "@/services/email-settings";
@@ -24,7 +25,8 @@ type EmailNotifyFlag =
   | "email_notify_new_request"
   | "email_notify_confirmation"
   | "email_notify_cancellation"
-  | "email_notify_daily_summary";
+  | "email_notify_daily_summary"
+  | "email_notify_guest_request";
 
 /** Load tenant email settings; null when load fails (callers still send — legacy behavior). */
 export async function loadEmailSettingsSafe(): Promise<EmailSettings | null> {
@@ -310,5 +312,44 @@ export async function notifyOwnerDailySummary(data: {
     logEmailResult("notifyOwnerDailySummary", result);
   } catch (error) {
     console.error("[EMAIL-CRASH] notifyOwnerDailySummary:", error);
+  }
+}
+
+/** Tells staff a guest sent a request from the guest app (unless the property turned it off). */
+export async function notifyStaffGuestRequest(data: {
+  staffEmail: string;
+  pensionName: string;
+  guestName: string;
+  roomLabels: string[];
+  kindLabel: string;
+  message: string;
+  requestsUrl: string;
+  emailSettings?: EmailSettings;
+}): Promise<void> {
+  if (!shouldSendEmailNotification(data.emailSettings, "email_notify_guest_request")) return;
+  try {
+    const identity = await loadIdentity();
+    const template = guestRequestToStaff({
+      pensionName: data.pensionName,
+      guestName: data.guestName,
+      roomLabels: data.roomLabels,
+      kindLabel: data.kindLabel,
+      message: data.message,
+      requestsUrl: data.requestsUrl,
+    });
+    const result = await sendForCurrentTenant(
+      {
+        from: identity.fromAddress,
+        to: data.staffEmail,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+        replyTo: pickReplyTo(identity, data.emailSettings?.email_reply_to),
+      },
+      "staff",
+    );
+    logEmailResult("notifyStaffGuestRequest", result);
+  } catch (error) {
+    console.error("[EMAIL-CRASH] notifyStaffGuestRequest:", error);
   }
 }

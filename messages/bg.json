@@ -463,22 +463,45 @@
       "receptionNote": "Остатъкът се плаща на рецепция."
     },
     "receptionRequest": {
-      "title": "Пишете на рецепцията",
-      "lead": "Кратко съобщение. Рецепцията го вижда във фиша на престоя.",
+      "title": "Поискайте от рецепцията",
+      "lead": "Натиснете каквото ви трябва или напишете съобщение. Рецепцията го получава веднага, а тук виждате кога е поето.",
       "message": "Съобщение",
       "placeholder": "Кърпи, паркинг, по-късно напускане…",
       "submit": "Изпрати съобщението",
       "submitting": "Изпращане…",
       "sentToast": "Съобщението е изпратено",
-      "pending": "Изпратено",
-      "seen": "Видяно от рецепцията",
       "errors": {
         "validation": "Напишете поне два знака.",
         "tooMany": "Вече има достатъчно съобщения. Обадете се, ако е спешно.",
         "migration": "Съобщенията не са налични в тази среда.",
         "rateLimited": "Твърде много опити. Изчакайте и опитайте отново.",
-        "generic": "Неуспешно изпращане. Опитайте отново."
-      }
+        "generic": "Неуспешно изпращане. Опитайте отново.",
+        "alreadyOpen": "Вече сте поискали това; рецепцията се занимава."
+      },
+      "quickTitle": "Бързи заявки",
+      "details": "Подробности (по желание)",
+      "detailsPlaceholder": {
+        "towels": "Колко? За колко души?",
+        "toiletries": "Какво ви липсва?",
+        "bedding": "Възглавница, одеяло, спално бельо…",
+        "cleaning": "Кога би ви било удобно?",
+        "maintenance": "Какво не работи?",
+        "late_checkout": "В колко часа бихте искали да тръгнете?",
+        "taxi": "Накъде и в колко часа?"
+      },
+      "submitKind": "Поискай: {kind}",
+      "requestedToast": "Заявката стигна до рецепцията",
+      "alreadyAsked": "Вече поискано",
+      "kind": {
+        "towels": "Чисти кърпи",
+        "toiletries": "Тоалетни принадлежности",
+        "bedding": "Още възглавница или одеяло",
+        "cleaning": "Почистване на стаята",
+        "maintenance": "Нещо не работи",
+        "late_checkout": "По-късно напускане",
+        "taxi": "Такси"
+      },
+      "status": { "pending": "Изпратена", "seen": "Поета от рецепцията", "done": "Изпълнена" }
     },
     "greenStay": {
       "success": "Заявката е записана. Рецепцията ще я потвърди.",
@@ -919,7 +942,8 @@
       "setupIssuesAria": "{count, plural, one {Още — # проблем с настройката} other {Още — # проблеми с настройката}}",
       "drawerGroupOperations": "Операции",
       "drawerGroupConfig": "Настройки",
-      "drawerGroupOther": "Други"
+      "drawerGroupOther": "Други",
+      "guestRequests": "Заявки от гости"
     },
     "devlog": {
       "paginationPrev": "← Предишна",
@@ -931,7 +955,8 @@
       "title": "Админ панел",
       "publicSite": "Публичен сайт",
       "settings": "Настройки",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Заявки от гости"
     },
     "setupIssues": {
       "mfaNotEnabled": "Двустепенната автентикация не е активна на този акаунт",
@@ -1099,7 +1124,9 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# new request} other {# new requests}}",
-      "pendingSuffix": "to process"
+      "pendingSuffix": "to process",
+      "guestRequestCount": "{count, plural, one {# заявка от гост} other {# заявки от гости}}",
+      "guestRequestSuffix": "за поемане"
     },
     "pages": {
       "bookings": {
@@ -1476,7 +1503,9 @@
           "providerNotConfigured": "Изпращането на имейли още не е активно за вашия акаунт. Свържете се с поддръжката на Zalmox — тук няма какво да променяте.",
           "providerFrom": "Ще се изпраща от: {from}",
           "saved": "Запазено",
-          "saveError": "Грешка при запис"
+          "saveError": "Грешка при запис",
+          "notifyGuestRequest": "Заявки от приложението за гости",
+          "notifyGuestRequestDesc": "Имейл за всяка нова заявка: кърпи, почистване, съобщение."
         },
         "teamPermissions": {
           "intro": "Собственикът винаги има пълен достъп. Настройте правата на админ и рецепционист.",
@@ -2760,7 +2789,9 @@
         "nightsForPerk": "Нощувки до благодарято",
         "nightsForPerkHint": "0 = само картата и Резервирай отново, без цел за нощувки.",
         "perkTitle": "Заглавие на благодарято (по избор)",
-        "perkDescription": "Подробности (по избор)"
+        "perkDescription": "Подробности (по избор)",
+        "quickRequests": "Бързи заявки",
+        "quickRequestsHint": "Бутоните, които гостите натискат за най-честите неща. Свободно съобщение могат да пишат винаги."
       },
       "guests": {
         "filterReturning": "Завръщащи се",
@@ -3099,9 +3130,7 @@
         "night": "нощ",
         "nights": "нощи",
         "guestFeedback": "Отзив на гост",
-        "guestRequests": "Съобщения от госта",
-        "guestRequestSeen": "Видях",
-        "guestRequestAlreadySeen": "Видяно"
+        "guestRequests": "Заявки от госта"
       },
       "roomsNew": {
         "title": "New room — Zalmox",
@@ -3279,6 +3308,37 @@
       "availability": {
         "description": "Heat map, KPI, свободни уикенди, филтър сграда, Shift+click интервал, live обновяване.",
         "title": "Наличност — Zalmox"
+      },
+      "guestRequests": {
+        "title": "Заявки от гости",
+        "description": "Какво искат гостите от приложението. Поемете заявката, за да види гостът, че някой се занимава, после я отбележете като изпълнена. Страницата се обновява сама.",
+        "loadError": "Заявките не можаха да се заредят. Презаредете страницата.",
+        "empty": "Няма отворени заявки. Когато гост поиска нещо от приложението, тя се появява тук.",
+        "take": "Поемам",
+        "done": "Изпълнена",
+        "reopen": "Отвори отново",
+        "noRoom": "Без стая",
+        "guestFallback": "Гост",
+        "justNow": "току-що",
+        "ago": "преди {minutes} мин",
+        "agoHours": "преди {hours} ч",
+        "doneAt": "изпълнена в {time}",
+        "group": {
+          "pending": "Нови · {count}",
+          "seen": "Поети · {count}",
+          "done": "Изпълнени през последния ден · {count}"
+        },
+        "kind": {
+          "message": "Съобщение",
+          "towels": "Чисти кърпи",
+          "toiletries": "Тоалетни принадлежности",
+          "bedding": "Още възглавница или одеяло",
+          "cleaning": "Почистване на стаята",
+          "maintenance": "Нещо не работи",
+          "late_checkout": "По-късно напускане",
+          "taxi": "Такси"
+        },
+        "status": { "pending": "Нова", "seen": "Поета", "done": "Изпълнена" }
       }
     },
     "common": {

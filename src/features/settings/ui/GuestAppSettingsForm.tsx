@@ -28,6 +28,10 @@ import {
   type GuestAppStudioDraft,
 } from "@/features/settings/ui/guest-app-preview-model";
 import { useSettingsUnsavedWarning } from "@/hooks/useSettingsUnsavedWarning";
+import {
+  GUEST_QUICK_REQUEST_KINDS,
+  GUEST_REQUEST_ICONS,
+} from "@/domain/guest-app/reception-request";
 
 function FormSection({
   title,
@@ -74,6 +78,7 @@ export function GuestAppSettingsForm({
   const tCommon = useTranslations("admin.common");
   const tThemes = useTranslations("admin.pages.publicSite.themes");
   const tSettings = useTranslations("admin.pages.settings");
+  const tRequests = useTranslations("admin.pages.guestRequests");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -325,6 +330,34 @@ export function GuestAppSettingsForm({
                     onChange={(e) => patchDraft({ servicesText: e.target.value })}
                   />
                 </label>
+              </div>
+            </FormSection>
+
+            <FormSection
+              title={t("quickRequests")}
+              description={t("quickRequestsHint")}
+              defaultOpen={false}
+            >
+              <div className="admin-settings-fields">
+                {GUEST_QUICK_REQUEST_KINDS.map((kind) => (
+                  <label key={kind} className="pub-settings-section-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.requestKinds.includes(kind)}
+                      onChange={(e) =>
+                        patchDraft({
+                          requestKinds: e.target.checked
+                            ? [...draft.requestKinds, kind]
+                            : draft.requestKinds.filter((k) => k !== kind),
+                        })
+                      }
+                    />
+                    <span>
+                      <span aria-hidden="true">{GUEST_REQUEST_ICONS[kind]}</span>{" "}
+                      {tRequests(`kind.${kind}`)}
+                    </span>
+                  </label>
+                ))}
               </div>
             </FormSection>
 

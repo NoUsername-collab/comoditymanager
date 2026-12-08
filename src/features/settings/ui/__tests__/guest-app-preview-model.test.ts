@@ -29,6 +29,7 @@ const draft: GuestAppStudioDraft = {
   greenEnabled: false,
   facilitiesText: "Garden | Shared yard",
   servicesText: "",
+  requestKinds: ["taxi", "towels"],
   loyaltyEnabled: false,
   nightsForPerk: 5,
   perkTitle: "",
@@ -59,5 +60,12 @@ describe("guest app settings preview model", () => {
       perkTitle: "Late checkout",
       perkDescription: "Until 13:00",
     });
+  });
+});
+
+describe("guest app quick requests", () => {
+  it("keeps the quick requests the owner picked, in the order guests see them", () => {
+    const settings = studioDraftToGuestAppSettings(draft);
+    expect(settings.content.requests).toEqual({ kinds: ["towels", "taxi"] });
   });
 });

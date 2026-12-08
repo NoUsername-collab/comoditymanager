@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { GUEST_RECEPTION_REQUEST_MAX } from "@/domain/guest-app/reception-request";
+import {
+  GUEST_QUICK_REQUEST_KINDS,
+  GUEST_RECEPTION_REQUEST_MAX,
+} from "@/domain/guest-app/reception-request";
 
 const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_date");
 
@@ -23,10 +26,15 @@ export const guestGreenStayInputSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
-export const guestReceptionRequestInputSchema = z.object({
-  accessCode: z.string().min(8).max(32),
-  message: z.string().trim().min(2).max(GUEST_RECEPTION_REQUEST_MAX),
-});
+export const guestReceptionRequestInputSchema = z
+  .object({
+    accessCode: z.string().min(8).max(32),
+    kind: z.enum(["message", ...GUEST_QUICK_REQUEST_KINDS]).default("message"),
+    message: z.string().trim().max(GUEST_RECEPTION_REQUEST_MAX),
+  })
+  .refine((input) => input.kind !== "message" || input.message.length >= 2, {
+    path: ["message"],
+  });
 
 export const guestFeedbackInputSchema = z.object({
   accessCode: z.string().min(8).max(32),

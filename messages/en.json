@@ -463,22 +463,45 @@
       "receptionNote": "Pay the balance at reception."
     },
     "receptionRequest": {
-      "title": "Message reception",
-      "lead": "A short note. Reception sees it on your stay file.",
+      "title": "Ask reception",
+      "lead": "Tap what you need or write a message. Reception gets it at once, and you see here when they take it.",
       "message": "Message",
       "placeholder": "Towels, parking, a later departure…",
       "submit": "Send message",
       "submitting": "Sending…",
       "sentToast": "Message sent to reception",
-      "pending": "Sent",
-      "seen": "Seen by reception",
       "errors": {
         "validation": "Write at least two characters.",
         "tooMany": "You have sent enough messages. Call reception if it is urgent.",
         "migration": "Messages are not available in this environment.",
         "rateLimited": "Too many attempts. Wait a moment and try again.",
-        "generic": "Could not send. Please try again."
-      }
+        "generic": "Could not send. Please try again.",
+        "alreadyOpen": "You already asked for this; reception is on it."
+      },
+      "quickTitle": "Quick requests",
+      "details": "Details (optional)",
+      "detailsPlaceholder": {
+        "towels": "How many? For how many people?",
+        "toiletries": "What are you missing?",
+        "bedding": "A pillow, a blanket, sheets…",
+        "cleaning": "When would suit you?",
+        "maintenance": "What isn't working?",
+        "late_checkout": "What time would you like to leave?",
+        "taxi": "Where to, and when?"
+      },
+      "submitKind": "Ask for: {kind}",
+      "requestedToast": "Your request reached reception",
+      "alreadyAsked": "Already asked",
+      "kind": {
+        "towels": "Fresh towels",
+        "toiletries": "Toiletries",
+        "bedding": "Extra pillow or blanket",
+        "cleaning": "Room cleaning",
+        "maintenance": "Something isn't working",
+        "late_checkout": "Late check-out",
+        "taxi": "Taxi"
+      },
+      "status": { "pending": "Sent", "seen": "Taken by reception", "done": "Done" }
     },
     "greenStay": {
       "success": "Your request has been recorded. Reception will confirm it.",
@@ -883,7 +906,8 @@
       "setupIssuesAria": "{count, plural, one {More — # setup issue} other {More — # setup issues}}",
       "drawerGroupOperations": "Operations",
       "drawerGroupConfig": "Configuration",
-      "drawerGroupOther": "Other"
+      "drawerGroupOther": "Other",
+      "guestRequests": "Guest requests"
     },
     "devlog": {
       "paginationPrev": "← Previous",
@@ -895,7 +919,8 @@
       "title": "Admin dashboard",
       "publicSite": "Public site",
       "settings": "Settings",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Guest requests"
     },
     "setupIssues": {
       "mfaNotEnabled": "Two-factor authentication is not active on this account",
@@ -1226,7 +1251,9 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# new request} other {# new requests}}",
-      "pendingSuffix": "to process"
+      "pendingSuffix": "to process",
+      "guestRequestCount": "{count, plural, one {# guest request} other {# guest requests}}",
+      "guestRequestSuffix": "to take"
     },
     "pages": {
       "bookings": {
@@ -1604,7 +1631,9 @@
           "providerNotConfigured": "Email sending isn't active for your account yet. Contact Zalmox support — there's nothing to change here.",
           "providerFrom": "Will send from: {from}",
           "saved": "Saved",
-          "saveError": "Save error"
+          "saveError": "Save error",
+          "notifyGuestRequest": "Guest app requests",
+          "notifyGuestRequestDesc": "An email for each new request: towels, cleaning, a message."
         },
         "teamPermissions": {
           "intro": "Owner always has full access. Adjust what employed admin and receptionist can do.",
@@ -2888,7 +2917,9 @@
           "enabledAndRegenerated": "Guest app enabled — new link generated.",
           "sendEmail": "Send by email",
           "emailSent": "Email sent to guest."
-        }
+        },
+        "quickRequests": "Quick requests",
+        "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too."
       },
       "guests": {
         "title": "Guests — Zalmox",
@@ -3223,9 +3254,7 @@
         "night": "night",
         "nights": "nights",
         "guestFeedback": "Guest feedback",
-        "guestRequests": "Messages from the guest",
-        "guestRequestSeen": "Mark seen",
-        "guestRequestAlreadySeen": "Seen"
+        "guestRequests": "Guest requests"
       },
       "roomsNew": {
         "title": "New room — Zalmox",
@@ -3403,6 +3432,37 @@
         "inviteSuccess": "Invitation sent!",
         "passwordsTitle": "Team passwords",
         "passwordsSubtitle": "Set or change the passwords of this property's team accounts."
+      },
+      "guestRequests": {
+        "title": "Guest requests",
+        "description": "What guests ask for in the guest app. Take a request so the guest sees someone is on it, then mark it done. The page refreshes by itself.",
+        "loadError": "The requests could not be loaded. Reload the page.",
+        "empty": "No open requests. When a guest asks for something in the app, it shows here.",
+        "take": "Take",
+        "done": "Done",
+        "reopen": "Reopen",
+        "noRoom": "No room",
+        "guestFallback": "Guest",
+        "justNow": "just now",
+        "ago": "{minutes} min ago",
+        "agoHours": "{hours} h ago",
+        "doneAt": "done at {time}",
+        "group": {
+          "pending": "New · {count}",
+          "seen": "Taken · {count}",
+          "done": "Done in the last day · {count}"
+        },
+        "kind": {
+          "message": "Message",
+          "towels": "Fresh towels",
+          "toiletries": "Toiletries",
+          "bedding": "Extra pillow or blanket",
+          "cleaning": "Room cleaning",
+          "maintenance": "Something isn't working",
+          "late_checkout": "Late check-out",
+          "taxi": "Taxi"
+        },
+        "status": { "pending": "New", "seen": "Taken", "done": "Done" }
       }
     },
     "common": {

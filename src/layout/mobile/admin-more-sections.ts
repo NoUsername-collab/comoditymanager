@@ -12,7 +12,7 @@ const ADMIN_MORE_SECTIONS: AdminMoreSection[] = [
   {
     id: "operations",
     labelKey: "drawerGroupOperations",
-    linkLabelKeys: ["reception", "availability", "statistics"],
+    linkLabelKeys: ["reception", "guestRequests", "availability", "statistics"],
   },
   {
     id: "config",

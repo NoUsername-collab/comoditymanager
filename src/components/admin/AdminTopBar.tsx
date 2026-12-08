@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { AdminDayNightSwitch } from "@/components/admin/AdminDayNightSwitch";
 import { AdminPlanBadge } from "@/components/admin/AdminPlanBadge";
-import { HudIconGear, HudIconGlobe } from "@/components/admin/AdminHudIcons";
+import { AdminHudIcon, HudIconGear, HudIconGlobe } from "@/components/admin/AdminHudIcons";
 import { LogoutButton } from "@/features/auth/ui/LogoutButton";
 import { LanguageSwitcher } from "@/components/public/LanguageSwitcher";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -56,6 +56,14 @@ export async function AdminTopBar({
             >
               <HudIconGear className="admin-gear__item-icon" />
               <span>{t("settings")}</span>
+            </Link>
+            <Link
+              href="/admin/cereri"
+              className="admin-gear__item admin-gear__item--link"
+              role="menuitem"
+            >
+              <AdminHudIcon name="inbox" className="admin-gear__item-icon" />
+              <span>{t("guestRequests")}</span>
             </Link>
             <Link
               href="/calendar"

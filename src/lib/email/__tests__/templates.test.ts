@@ -9,6 +9,7 @@ import {
   bookingConfirmedToGuest,
   bookingCancelledToGuest,
   dailySummaryToOwner,
+  guestRequestToStaff,
 } from "@/lib/email/templates";
 
 // ---------------------------------------------------------------------------
@@ -225,5 +226,37 @@ describe("dailySummaryToOwner", () => {
       checkOutsToday: [],
     });
     expect(result.html).toContain("0"); // Check-in count
+  });
+});
+
+describe("guestRequestToStaff", () => {
+  it("names the request, room and guest, and escapes what the guest wrote", () => {
+    const mail = guestRequestToStaff({
+      pensionName: "Casa",
+      guestName: "Ana <b>Pop</b>",
+      roomLabels: ["Camera 1"],
+      kindLabel: "Prosoape curate",
+      message: "<script>x</script> două, vă rog",
+      requestsUrl: "https://casa.example/admin/cereri",
+    });
+    expect(mail.subject).toBe("Cerere de la oaspete: Prosoape curate · Camera 1");
+    expect(mail.html).toContain("Ana &lt;b&gt;Pop&lt;/b&gt;");
+    expect(mail.html).not.toContain("<script>");
+    expect(mail.html).toContain("https://casa.example/admin/cereri");
+    expect(mail.text).toContain("Mesaj: <script>x</script> două, vă rog");
+  });
+
+  it("leaves out the message and room lines when there are none", () => {
+    const mail = guestRequestToStaff({
+      pensionName: "Casa",
+      guestName: "Ana",
+      roomLabels: [],
+      kindLabel: "Taxi",
+      message: "",
+      requestsUrl: "https://casa.example/admin/cereri",
+    });
+    expect(mail.subject).toBe("Cerere de la oaspete: Taxi");
+    expect(mail.text).not.toContain("Mesaj:");
+    expect(mail.text).not.toContain("Camera:");
   });
 });

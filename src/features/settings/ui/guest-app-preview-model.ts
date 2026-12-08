@@ -1,3 +1,7 @@
+import {
+  offeredQuickRequests,
+  type GuestQuickRequestKind,
+} from "@/domain/guest-app/reception-request";
 import { DEFAULT_GUEST_APP_FEATURES } from "@/domain/guest-app/defaults";
 import type {
   GuestAppFeatureDef,
@@ -28,6 +32,8 @@ export type GuestAppStudioDraft = {
   greenEnabled: boolean;
   facilitiesText: string;
   servicesText: string;
+  /** The quick requests guests may send (towels, cleaning…). */
+  requestKinds: GuestQuickRequestKind[];
   loyaltyEnabled: boolean;
   nightsForPerk: number;
   perkTitle: string;
@@ -88,6 +94,7 @@ export function buildGuestAppStudioDraft(settings: GuestAppSettings): GuestAppSt
     greenEnabled: green.enabled ?? true,
     facilitiesText: listItemsToLines(settings.content.facilities),
     servicesText: listItemsToLines(settings.content.services),
+    requestKinds: offeredQuickRequests(settings.content.requests?.kinds),
     loyaltyEnabled: settings.loyalty?.enabled === true,
     nightsForPerk: settings.loyalty?.nightsForPerk ?? 5,
     perkTitle: settings.loyalty?.perkTitle ?? "",
@@ -127,6 +134,7 @@ export function studioDraftToGuestAppSettings(draft: GuestAppStudioDraft): Guest
         enabled: draft.greenEnabled,
         description: draft.greenDescription.trim() || undefined,
       },
+      requests: { kinds: offeredQuickRequests(draft.requestKinds) },
     },
     loyalty: {
       enabled: draft.loyaltyEnabled,

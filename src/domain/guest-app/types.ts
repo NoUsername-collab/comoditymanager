@@ -1,3 +1,4 @@
+import type { GuestQuickRequestKind } from "./reception-request";
 /** Guest app domain — pure types, fără DB / framework. */
 
 import type { GuestAppThemeSource } from "@/design/themes/types";
@@ -60,6 +61,11 @@ type GuestAppGreenStayContent = {
   description?: string;
 };
 
+type GuestAppRequestsContent = {
+  /** The quick requests offered to guests; all when unset. */
+  kinds?: GuestQuickRequestKind[];
+};
+
 export type GuestAppContent = {
   hotel?: GuestAppHotelContent;
   wifi?: GuestAppWifiContent;
@@ -67,6 +73,7 @@ export type GuestAppContent = {
   facilities?: GuestAppListItem[];
   services?: GuestAppListItem[];
   greenStay?: GuestAppGreenStayContent;
+  requests?: GuestAppRequestsContent;
 };
 
 export type GuestAppSettings = {

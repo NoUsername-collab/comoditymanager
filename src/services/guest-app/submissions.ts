@@ -1,4 +1,9 @@
-import { GUEST_RECEPTION_REQUEST_LIMIT } from "@/domain/guest-app/reception-request";
+import {
+  GUEST_RECEPTION_REQUEST_LIMIT,
+  hasOpenRequestOfKind,
+  isGuestRequestKind,
+  type GuestRequestKind,
+} from "@/domain/guest-app/reception-request";
 import { withTenantId } from "@/lib/tenant/scope";
 import { getGuestAppPublicDb } from "./public-db";
 
@@ -8,7 +13,7 @@ import { getGuestAppPublicDb } from "./public-db";
  *
  * "migration" means the table is missing (the database is behind the code).
  */
-export type GuestSubmissionResult = "ok" | "migration" | "failed" | "tooMany";
+export type GuestSubmissionResult = "ok" | "migration" | "failed" | "tooMany" | "alreadyOpen";
 
 function outcome(error: { message: string } | null, table: string): GuestSubmissionResult {
   if (!error) return "ok";
@@ -73,23 +78,33 @@ export async function saveGuestGreenStayRequest(
 }
 
 /** A message to reception; a stay may send at most GUEST_RECEPTION_REQUEST_LIMIT. */
+/**
+ * A request from the guest app: a free message, or a quick request (towels,
+ * cleaning…) that is not sent again while the same one is still open.
+ */
 export async function addGuestReceptionRequest(
   bookingId: string,
+  kind: GuestRequestKind,
   message: string,
 ): Promise<GuestSubmissionResult> {
   const table = "guest_reception_requests";
   const { tenantId, supabase } = await getGuestAppPublicDb();
-  const { count, error: countError } = await supabase
+  const { data: sent, error: readError } = await supabase
     .from(table)
-    .select("id", { count: "exact", head: true })
+    .select("kind, status")
     .eq("tenant_id", tenantId)
     .eq("booking_id", bookingId);
-  if (countError) return outcome(countError, table);
-  if ((count ?? 0) >= GUEST_RECEPTION_REQUEST_LIMIT) return "tooMany";
+  if (readError) return outcome(readError, table);
+  const earlier = (sent ?? []).map((row) => ({
+    kind: isGuestRequestKind(row.kind) ? row.kind : ("message" as const),
+    status: row.status === "done" ? ("done" as const) : ("pending" as const),
+  }));
+  if (earlier.length >= GUEST_RECEPTION_REQUEST_LIMIT) return "tooMany";
+  if (hasOpenRequestOfKind(earlier, kind)) return "alreadyOpen";
 
   const { error } = await supabase
     .from(table)
-    .insert(withTenantId(tenantId, { booking_id: bookingId, message, status: "pending" }));
+    .insert(withTenantId(tenantId, { booking_id: bookingId, kind, message, status: "pending" }));
   return outcome(error, table);
 }
 

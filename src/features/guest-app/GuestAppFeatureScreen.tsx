@@ -11,6 +11,7 @@ import { GuestMenuPanel } from "@/features/guest-app/GuestMenuPanel";
 import { GuestOnlineCheckinSection } from "@/features/guest-app/GuestOnlineCheckinSection";
 import { GuestPaymentSummary } from "@/features/guest-app/GuestPaymentSummary";
 import { GuestReceptionRequestForm } from "@/features/guest-app/GuestReceptionRequestForm";
+import { offeredQuickRequests } from "@/domain/guest-app/reception-request";
 import { GuestWifiCopyAllButton } from "@/features/guest-app/GuestWifiCopyAllButton";
 import { GuestStayHours } from "@/features/guest-app/GuestStayHours";
 import { GuestWifiQrCode } from "@/features/guest-app/GuestWifiQrCode";
@@ -204,7 +205,11 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
 
       {featureId === "services" ? (
         <div className="space-y-4">
-          <GuestReceptionRequestForm accessCode={accessCode} requests={ctx.receptionRequests} />
+          <GuestReceptionRequestForm
+            accessCode={accessCode}
+            quickKinds={offeredQuickRequests(ctx.settings.content.requests?.kinds)}
+            requests={ctx.receptionRequests}
+          />
           {ctx.services.length > 0 ? (
             <div className="space-y-3">
               <p className="guest-app__subtle text-sm">{t("feature.servicesNote")}</p>

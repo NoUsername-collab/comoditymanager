@@ -438,22 +438,45 @@
       "receptionNote": "Restul se achită la recepție."
     },
     "receptionRequest": {
-      "title": "Scrie recepției",
-      "lead": "Un mesaj scurt. Recepția îl vede pe fișa sejurului.",
+      "title": "Cere ceva recepției",
+      "lead": "Apasă ce îți trebuie sau scrie un mesaj. Recepția îl primește pe loc, iar aici vezi când l-a preluat.",
       "message": "Mesaj",
       "placeholder": "Prosoape, parcare, ora de plecare…",
       "submit": "Trimite mesajul",
       "submitting": "Se trimite…",
       "sentToast": "Mesaj trimis recepției",
-      "pending": "Trimis",
-      "seen": "Văzut de recepție",
       "errors": {
         "validation": "Scrie cel puțin două caractere.",
         "tooMany": "Ai trimis deja suficiente mesaje. Sună recepția pentru ceva urgent.",
         "migration": "Mesajele nu sunt disponibile pe acest mediu.",
         "rateLimited": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
-        "generic": "Nu s-a putut trimite. Încearcă din nou."
-      }
+        "generic": "Nu s-a putut trimite. Încearcă din nou.",
+        "alreadyOpen": "Ai cerut deja asta; recepția se ocupă."
+      },
+      "quickTitle": "Cereri rapide",
+      "details": "Detalii (opțional)",
+      "detailsPlaceholder": {
+        "towels": "Câte? Pentru câte persoane?",
+        "toiletries": "Ce îți lipsește?",
+        "bedding": "O pernă, o pătură, lenjerie…",
+        "cleaning": "Când ți-ar conveni?",
+        "maintenance": "Ce nu funcționează?",
+        "late_checkout": "La ce oră ai vrea să pleci?",
+        "taxi": "Unde și la ce oră?"
+      },
+      "submitKind": "Cere: {kind}",
+      "requestedToast": "Cererea a ajuns la recepție",
+      "alreadyAsked": "Cerută deja",
+      "kind": {
+        "towels": "Prosoape curate",
+        "toiletries": "Articole de toaletă",
+        "bedding": "Pernă sau pătură în plus",
+        "cleaning": "Curățenie în cameră",
+        "maintenance": "Ceva nu funcționează",
+        "late_checkout": "Plecare mai târzie",
+        "taxi": "Taxi"
+      },
+      "status": { "pending": "Trimisă", "seen": "Preluată de recepție", "done": "Rezolvată" }
     },
     "greenStay": {
       "success": "Cererea a fost înregistrată. Recepția o va confirma.",
@@ -883,7 +906,8 @@
       "setupIssuesAria": "{count, plural, one {Mai mult — # problemă configurare} few {Mai mult — # probleme configurare} other {Mai mult — # probleme configurare}}",
       "drawerGroupOperations": "Operațiuni",
       "drawerGroupConfig": "Configurare",
-      "drawerGroupOther": "Altele"
+      "drawerGroupOther": "Altele",
+      "guestRequests": "Cereri oaspeți"
     },
     "devlog": {
       "paginationPrev": "← Anterior",
@@ -895,7 +919,8 @@
       "title": "Panou administrare",
       "publicSite": "Site public",
       "settings": "Setări",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Cereri oaspeți"
     },
     "setupIssues": {
       "mfaNotEnabled": "Autentificarea în doi pași nu e activă pe cont",
@@ -1226,7 +1251,9 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# cerere nouă} few {# cereri noi} other {# cereri noi}}",
-      "pendingSuffix": "de procesat"
+      "pendingSuffix": "de procesat",
+      "guestRequestCount": "{count, plural, one {# cerere de la oaspeți} few {# cereri de la oaspeți} other {# de cereri de la oaspeți}}",
+      "guestRequestSuffix": "de preluat"
     },
     "pages": {
       "bookings": {
@@ -1607,7 +1634,9 @@
           "providerNotConfigured": "Trimiterea emailurilor nu e încă activă pentru contul tău. Contactează suportul Zalmox — nu trebuie să schimbi nimic aici.",
           "providerFrom": "Se trimite de la: {from}",
           "saved": "Salvat",
-          "saveError": "Eroare la salvare"
+          "saveError": "Eroare la salvare",
+          "notifyGuestRequest": "Cereri din aplicația oaspeților",
+          "notifyGuestRequestDesc": "Un email la fiecare cerere nouă: prosoape, curățenie, un mesaj."
         },
         "teamPermissions": {
           "intro": "Proprietarul are mereu acces complet. Alege ce pot face administratorul și recepționerul.",
@@ -2872,7 +2901,9 @@
           "enabledAndRegenerated": "Aplicația e pornită — link nou creat.",
           "sendEmail": "Trimite pe email",
           "emailSent": "Email trimis clientului."
-        }
+        },
+        "quickRequests": "Cereri rapide",
+        "quickRequestsHint": "Butoanele pe care oaspeții le apasă pentru ce cer des. Un mesaj liber pot scrie oricând."
       },
       "guests": {
         "title": "Clienți — Zalmox",
@@ -3207,9 +3238,7 @@
         "night": "noapte",
         "nights": "nopți",
         "guestFeedback": "Feedback oaspete",
-        "guestRequests": "Mesaje de la oaspete",
-        "guestRequestSeen": "Am văzut",
-        "guestRequestAlreadySeen": "Văzut"
+        "guestRequests": "Cereri de la oaspete"
       },
       "roomsNew": {
         "title": "Cameră nouă — Zalmox",
@@ -3387,6 +3416,37 @@
         "inviteSuccess": "Invitația a fost trimisă!",
         "passwordsTitle": "Parole echipă",
         "passwordsSubtitle": "Setează sau schimbă parolele conturilor din echipa acestei pensiuni."
+      },
+      "guestRequests": {
+        "title": "Cereri de la oaspeți",
+        "description": "Ce cer oaspeții din aplicație. Preia cererea ca oaspetele să vadă că te ocupi, apoi marcheaz-o rezolvată. Pagina se actualizează singură.",
+        "loadError": "Cererile nu s-au putut încărca. Reîncarcă pagina.",
+        "empty": "Nicio cerere deschisă. Când un oaspete cere ceva din aplicație, apare aici.",
+        "take": "Preiau",
+        "done": "Rezolvat",
+        "reopen": "Redeschide",
+        "noRoom": "Fără cameră",
+        "guestFallback": "Oaspete",
+        "justNow": "chiar acum",
+        "ago": "acum {minutes} min",
+        "agoHours": "acum {hours} h",
+        "doneAt": "rezolvată la {time}",
+        "group": {
+          "pending": "Noi · {count}",
+          "seen": "Preluate · {count}",
+          "done": "Rezolvate în ultima zi · {count}"
+        },
+        "kind": {
+          "message": "Mesaj",
+          "towels": "Prosoape curate",
+          "toiletries": "Articole de toaletă",
+          "bedding": "Pernă sau pătură în plus",
+          "cleaning": "Curățenie în cameră",
+          "maintenance": "Ceva nu funcționează",
+          "late_checkout": "Plecare mai târzie",
+          "taxi": "Taxi"
+        },
+        "status": { "pending": "Nouă", "seen": "Preluată", "done": "Rezolvată" }
       }
     },
     "common": {
