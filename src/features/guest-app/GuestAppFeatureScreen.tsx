@@ -7,6 +7,7 @@ import { GuestEmptyReceptionAction } from "@/features/guest-app/GuestEmptyRecept
 import { GuestGalleryGrid } from "@/features/guest-app/GuestGalleryGrid";
 import { GuestGreenStayForm } from "@/features/guest-app/GuestGreenStayForm";
 import { GuestListItemsPanel } from "@/features/guest-app/GuestListItemsPanel";
+import { GuestMenuPanel } from "@/features/guest-app/GuestMenuPanel";
 import { GuestOnlineCheckinSection } from "@/features/guest-app/GuestOnlineCheckinSection";
 import { GuestPaymentSummary } from "@/features/guest-app/GuestPaymentSummary";
 import { GuestReceptionRequestForm } from "@/features/guest-app/GuestReceptionRequestForm";
@@ -198,6 +199,8 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
           />
         )
       ) : null}
+
+      {featureId === "dining" ? <GuestMenuPanel menu={ctx.menu} /> : null}
 
       {featureId === "services" ? (
         <div className="space-y-4">

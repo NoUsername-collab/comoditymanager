@@ -7,6 +7,7 @@ const FEATURE_SLUG: Record<GuestAppFeatureId, string> = {
   wifi: "wifi",
   services: "services",
   facilities: "facilities",
+  dining: "menu",
   travel_tips: "tips",
   green_stay: "green-stay",
   online_payment: "payment",

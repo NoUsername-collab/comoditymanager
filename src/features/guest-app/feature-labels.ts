@@ -17,6 +17,7 @@ const FEATURE_LABELS: Record<GuestAppFeatureId, string> = {
   online_checkin: "Check-in online",
   wifi: "Wi-Fi",
   facilities: "Facilități",
+  dining: "Meniu",
   services: "Servicii",
   travel_tips: "Sfaturi",
   green_stay: "Opțiune verde",
@@ -91,6 +92,8 @@ export function isGuestFeatureReady(
       return ctx.facilities.length > 0;
     case "services":
       return ctx.services.length > 0;
+    case "dining":
+      return ctx.menu.length > 0;
     case "online_checkin":
       return true;
     case "green_stay":

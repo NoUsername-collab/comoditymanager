@@ -14,6 +14,7 @@ function context(overrides: Partial<GuestAppResolvedContext> = {}): GuestAppReso
     travelTips: [],
     facilities: [],
     services: [],
+    menu: [],
     galleryItems: [],
     greenStay: { enabled: false },
     precheckinSubmitted: false,
@@ -44,6 +45,15 @@ describe("the sections a guest sees", () => {
         }),
       ),
     ).toEqual(["hotel_info", "online_checkin", "wifi", "travel_tips"]);
+  });
+
+  it("shows the menu once it has a dish, after the facilities", () => {
+    const menu = [{ id: "c", name: "Mic dejun", note: "", hours: "", dishes: [] }];
+    expect(ids(context({ menu, facilities: [{ title: "Piscină" }] }))).toEqual([
+      "online_checkin",
+      "facilities",
+      "dining",
+    ]);
   });
 
   it("keeps a section the property switched off out, whatever it holds", () => {

@@ -168,6 +168,19 @@ export function GuestAppPreviewFeatureBody({
         )
       ) : null}
 
+      {featureId === "dining" ? (
+        <GuestAppEmptyState
+          title={t("menu.previewTitle")}
+          description={t("menu.previewDescription")}
+          icon="🍽"
+          action={
+            <a href="/admin/settings/menu" className="guest-btn guest-btn--primary">
+              {t("menu.previewAction")}
+            </a>
+          }
+        />
+      ) : null}
+
       {featureId === "services" ? (
         services.length > 0 ? (
           <GuestListItemsPanel items={services} />

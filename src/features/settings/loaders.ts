@@ -12,6 +12,7 @@ import { loadMonthComparison } from "@/services/month-comparison";
 import { loadStatisticsReport } from "@/services/statistics";
 import { loadSiteStatistics } from "@/services/statistics-site";
 import { listMediaAssets } from "@/services/media-library";
+import { getMenuForEditing } from "@/services/menu";
 import { todayIso } from "@/lib/stay-dates";
 import {
   getPublicSiteAdminBundle,
@@ -238,4 +239,20 @@ export async function loadStatisticsReportPage() {
   return loadStatisticsReport()
     .then((value) => ({ status: "fulfilled" as const, value }))
     .catch((reason) => ({ status: "rejected" as const, reason }));
+}
+
+/** The menu as staff edit it, with the site's languages and the food photos to pick from. */
+export async function loadMenuPage() {
+  const [editing, assets, site] = await Promise.all([
+    getMenuForEditing(),
+    listMediaAssets(),
+    getPublicSiteConfigForAdmin().catch(() => null),
+  ]);
+  return {
+    menu: editing.menu,
+    currency: editing.currency,
+    photos: assets,
+    primaryLocale: site?.primaryLocale ?? "ro",
+    locales: site?.locales ?? ["ro" as const],
+  };
 }

@@ -12,6 +12,7 @@ export type GuestAppFeatureId =
   | "wifi"
   | "services"
   | "facilities"
+  | "dining"
   | "travel_tips"
   | "green_stay"
   | "online_payment";

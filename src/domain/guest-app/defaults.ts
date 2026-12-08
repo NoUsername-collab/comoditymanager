@@ -8,6 +8,7 @@ export const DEFAULT_GUEST_APP_FEATURES: GuestAppFeatureDef[] = [
   { id: "online_checkin", state: "live", sortOrder: 30 },
   { id: "wifi", state: "live", sortOrder: 40 },
   { id: "facilities", state: "live", sortOrder: 50 },
+  { id: "dining", state: "live", sortOrder: 55 },
   { id: "services", state: "live", sortOrder: 60 },
   { id: "travel_tips", state: "live", sortOrder: 70 },
   { id: "green_stay", state: "live", sortOrder: 80 },

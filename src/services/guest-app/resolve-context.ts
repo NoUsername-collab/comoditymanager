@@ -17,6 +17,8 @@ import { getPublicSiteConfig } from "@/services/public-site/queries";
 import { getPensionIdentity } from "@/services/pension-identity";
 import { resolveHotelContactWithPrimary } from "@/domain/settings/pension-identity";
 import { loadGuestPrecheckinPrefill } from "@/services/guest-app/precheckin-prefill";
+import { loadGuestMenu } from "@/services/guest-app/menu";
+import type { GuestMenuSection } from "@/domain/menu/guest-view";
 
 type GuestGalleryDisplayItem = {
   id: string;
@@ -33,6 +35,8 @@ export type GuestAppResolvedContext = {
   travelTips: string[];
   facilities: GuestAppListItem[];
   services: GuestAppListItem[];
+  /** The property's menu, in the guest's language; empty when it has none. */
+  menu: GuestMenuSection[];
   galleryItems: GuestGalleryDisplayItem[];
   greenStay: GuestAppContent["greenStay"];
   precheckinSubmitted: boolean;
@@ -164,11 +168,17 @@ export const resolveGuestAppContext = cache(async function resolveGuestAppContex
     ? getPensionIdentity().catch(() => null)
     : Promise.resolve(null);
 
-  const [publicConfig, identity, liveState, precheckinPrefill] = await Promise.all([
+  // A menu that cannot be read leaves the section out rather than the whole app.
+  const menuPromise = publicConfigPromise
+    .then((config) => loadGuestMenu(locale, config?.primaryLocale ?? "ro"))
+    .catch(() => []);
+
+  const [publicConfig, identity, liveState, precheckinPrefill, menu] = await Promise.all([
     publicConfigPromise,
     identityPromise,
     loadGuestLiveState(booking.id),
     loadGuestPrecheckinPrefill(booking),
+    menuPromise,
   ]);
   const hotelSource =
     settings.usePrimaryContact && identity
@@ -211,6 +221,7 @@ export const resolveGuestAppContext = cache(async function resolveGuestAppContex
     travelTips: settings.content.travelTips ?? [],
     facilities: listItemsOrBenefits(settings.content.facilities, benefits),
     services: listItemsOrBenefits(settings.content.services, benefits),
+    menu,
     galleryItems,
     greenStay: settings.content.greenStay,
     precheckinPrefill,

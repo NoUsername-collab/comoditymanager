@@ -3,6 +3,7 @@ import type { PermissionGroupId } from "@/domain/settings/team-permissions";
 const PENSION_SETTINGS_PREFIXES = [
   "/admin/settings/identity",
   "/admin/settings/photos",
+  "/admin/settings/menu",
   "/admin/settings/appearance",
   "/admin/settings/booking",
   "/admin/settings/fiscal",

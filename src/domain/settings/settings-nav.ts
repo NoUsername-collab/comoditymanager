@@ -76,6 +76,14 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
         matchPath: "/admin/settings/photos",
         permissionGroup: "pension_settings",
       },
+      {
+        id: "menu",
+        labelKey: "navMenu",
+        descriptionKey: "navMenuDesc",
+        href: "/admin/settings/menu",
+        matchPath: "/admin/settings/menu",
+        permissionGroup: "pension_settings",
+      },
     ],
   },
   {

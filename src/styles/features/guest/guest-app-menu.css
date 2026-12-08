@@ -1,0 +1,178 @@
+/* Guest app → Menu: categories with their hours, dishes with photo, price and marks. */
+
+.guest-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.guest-menu__jump {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 -0.25rem;
+  padding: 0.4rem 0.25rem;
+  overflow-x: auto;
+  background: var(--guest-header-bg, var(--guest-card));
+  scrollbar-width: none;
+}
+
+.guest-menu__jump-link {
+  flex: none;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-pill, 999px);
+  color: var(--guest-fg);
+  font-size: var(--guest-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guest-menu__jump-link:hover,
+.guest-menu__jump-link:focus-visible {
+  border-color: var(--guest-accent);
+}
+
+.guest-menu__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  scroll-margin-top: 3.5rem;
+}
+
+.guest-menu__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.guest-menu__title {
+  margin: 0;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-lg);
+  font-weight: 700;
+}
+
+.guest-menu__hours {
+  margin: 0;
+  color: var(--guest-accent);
+  font-size: var(--guest-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-menu__note {
+  margin: 0;
+  color: var(--guest-muted);
+  font-size: var(--guest-text-sm);
+}
+
+.guest-menu__dishes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-menu__dish {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 0.85rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-lg);
+  background: color-mix(in srgb, var(--guest-card) 88%, transparent);
+}
+
+.guest-menu__dish[data-unavailable] {
+  opacity: 0.65;
+}
+
+.guest-menu__dish-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.guest-menu__dish-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.guest-menu__dish-name {
+  margin: 0;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-base);
+  font-weight: 600;
+}
+
+.guest-menu__price {
+  flex: none;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-menu__desc {
+  margin: 0;
+  color: color-mix(in srgb, var(--guest-fg) 78%, transparent);
+  font-size: var(--guest-text-sm);
+}
+
+.guest-menu__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-menu__tag {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--guest-radius-pill, 999px);
+  background: color-mix(in srgb, var(--guest-accent) 14%, transparent);
+  color: var(--guest-fg);
+  font-size: var(--guest-text-xs);
+  font-weight: 600;
+}
+
+.guest-menu__tag[data-tone="warn"] {
+  border: 1px solid var(--guest-warn-border, currentColor);
+  background: var(--guest-warn-bg, transparent);
+}
+
+.guest-menu__allergens {
+  margin: 0;
+  color: var(--guest-muted);
+  font-size: var(--guest-text-xs);
+}
+
+.guest-menu__photo {
+  position: relative;
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  overflow: hidden;
+  border-radius: var(--guest-radius-md);
+  background: var(--guest-border);
+}
+
+.guest-menu__footer {
+  margin: 0;
+  color: var(--guest-muted);
+  font-size: var(--guest-text-sm);
+  text-align: center;
+}
