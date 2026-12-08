@@ -33,6 +33,22 @@ export const SETTINGS_SECTION_REDIRECTS: Record<string, string> = {
   history: "/admin/istoric",
 };
 
+/**
+ * Where an old settings address now lives: `/admin/settings?section=…` and
+ * `/admin/settings/statistics`. Null for any other address. The proxy sends
+ * these on before a page renders: a redirect from inside a panel page, once
+ * the panel's layout has started streaming, breaks the client router.
+ */
+export function legacySettingsRedirect(path: string, searchParams: URLSearchParams): string | null {
+  const normalized = path.replace(/\/$/, "") || "/";
+  if (normalized === "/admin/settings/statistics") return "/admin/settings/team-permissions";
+  if (normalized === "/admin/settings") {
+    const section = searchParams.get("section");
+    return section ? (SETTINGS_SECTION_REDIRECTS[section] ?? null) : null;
+  }
+  return null;
+}
+
 export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
   {
     id: "pension",

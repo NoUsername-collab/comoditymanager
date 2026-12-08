@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import "@/features/checkin/ui/import-checkin-styles";
 import { updateEmailSettingsAction, sendTestEmailAction } from "@/features/settings/actions";
@@ -8,7 +8,7 @@ import type { EmailDeliveryConfig } from "@/lib/email/provider";
 import type { TransactionalEmailIdentity } from "@/services/email-identity";
 import type { EmailSettings } from "@/services/email-settings";
 import type { PlanEmailScope } from "@/core/config/plans";
-import { settingsPartialChanged, useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
+import { useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
 import { useSettingsDraft } from "@/hooks/useSettingsDraft";
 import { SettingsDraftSaveBar } from "@/components/admin/settings/SettingsDraftSaveBar";
 import { SettingRow } from "@/components/admin/settings/SettingRow";
@@ -22,62 +22,22 @@ type Props = {
 
 export function EmailSettingsPanel({ settings: initial, delivery, identity, emailScope }: Props) {
   const t = useTranslations("admin.pages.settings.email");
-  const tSettings = useTranslations("admin.pages.settings");
   const { notifySuccess, notifyError } = useSettingsSaveFeedback();
-  const [isSaving, setIsSaving] = useState(false);
   const [settings, setSettings] = useState<EmailSettings>(initial);
   const [isSendingTest, setIsSendingTest] = useState(false);
-  const settingsRef = useRef(settings);
-  settingsRef.current = settings;
 
   useEffect(() => {
     setSettings(initial);
-    settingsRef.current = initial;
   }, [initial]);
 
-  const persist = useCallback(
-    (partial: Partial<EmailSettings>) => {
-      const current = settingsRef.current;
-      if (!settingsPartialChanged(current, partial)) return;
-
-      const updated = { ...current, ...partial };
-      settingsRef.current = updated;
-      setSettings(updated);
-
-      void (async () => {
-        setIsSaving(true);
-        try {
-          const fd = new FormData();
-          for (const [key, value] of Object.entries(partial)) {
-            if (typeof value === "boolean") {
-              fd.set(key, value ? "true" : "false");
-            } else {
-              fd.set(key, value == null ? "" : String(value));
-            }
-          }
-          const result = await updateEmailSettingsAction(fd);
-          if (result.ok) {
-            notifySuccess(t("saved"));
-          } else {
-            notifyError(t("saveError"), result.error ?? "");
-            setSettings(current);
-            settingsRef.current = current;
-          }
-        } catch (e) {
-          const message = e instanceof Error ? e.message : t("saveError");
-          notifyError(t("saveError"), message);
-          setSettings(current);
-          settingsRef.current = current;
-        } finally {
-          setIsSaving(false);
-        }
-      })();
-    },
-    [notifyError, notifySuccess, t],
-  );
-
+  /** Switches and texts alike wait in one draft, saved with the bottom bar. */
   const text = useSettingsDraft(
     {
+      email_enabled: settings.email_enabled,
+      email_notify_new_request: settings.email_notify_new_request,
+      email_notify_daily_summary: settings.email_notify_daily_summary,
+      email_notify_confirmation: settings.email_notify_confirmation,
+      email_notify_cancellation: settings.email_notify_cancellation,
       email_from_name: settings.email_from_name ?? "",
       email_reply_to: settings.email_reply_to ?? "",
       email_from_address: settings.email_from_address ?? "",
@@ -85,20 +45,31 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
     },
     async (_values, changed) => {
       const fd = new FormData();
-      const partial: Partial<EmailSettings> = {};
+      const partial: Record<string, string | boolean | null> = {};
       for (const [key, value] of Object.entries(changed)) {
-        const clean = String(value ?? "").trim() || null;
-        fd.set(key, clean ?? "");
-        (partial as Record<string, string | null>)[key] = clean;
+        if (typeof value === "boolean") {
+          fd.set(key, value ? "true" : "false");
+          partial[key] = value;
+        } else {
+          const clean = String(value ?? "").trim() || null;
+          fd.set(key, clean ?? "");
+          partial[key] = clean;
+        }
       }
-      const result = await updateEmailSettingsAction(fd);
-      if (result.ok) {
-        const updated = { ...settingsRef.current, ...partial };
-        settingsRef.current = updated;
-        setSettings(updated);
-        notifySuccess(t("saved"));
+      try {
+        const result = await updateEmailSettingsAction(fd);
+        if (result.ok) {
+          setSettings((current) => ({ ...current, ...(partial as Partial<EmailSettings>) }));
+          notifySuccess(t("saved"));
+        } else {
+          notifyError(t("saveError"), result.error ?? "");
+        }
+        return result;
+      } catch (e) {
+        const message = e instanceof Error ? e.message : t("saveError");
+        notifyError(t("saveError"), message);
+        return { ok: false, error: message };
       }
-      return result;
     },
   );
   const fromName = text.values.email_from_name;
@@ -120,13 +91,11 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
     }
   }
 
-  const disabled = !settings.email_enabled;
+  const view = text.values;
+  const disabled = !view.email_enabled;
 
   return (
     <div className="checkin-settings">
-      <p className="checkin-settings__autosave" role="note">
-        {tSettings("saveModelHint")}
-      </p>
       {!delivery.configured ? (
         <p className="settings-alerts__item settings-alerts__item--warning" role="status">
           {t("providerNotConfigured")}
@@ -153,8 +122,8 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.email_enabled}
-              onChange={(e) => persist({ email_enabled: e.target.checked })}
+              checked={view.email_enabled}
+              onChange={(e) => text.set("email_enabled", e.target.checked)}
             />
             <span className="checkin-toggle__slider" />
           </label>
@@ -171,9 +140,9 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.email_notify_new_request}
+              checked={view.email_notify_new_request}
               disabled={disabled}
-              onChange={(e) => persist({ email_notify_new_request: e.target.checked })}
+              onChange={(e) => text.set("email_notify_new_request", e.target.checked)}
             />
             <span className="checkin-toggle__slider" />
           </label>
@@ -184,9 +153,9 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
             <label className="checkin-toggle">
               <input
                 type="checkbox"
-                checked={settings.email_notify_daily_summary}
+                checked={view.email_notify_daily_summary}
                 disabled={disabled}
-                onChange={(e) => persist({ email_notify_daily_summary: e.target.checked })}
+                onChange={(e) => text.set("email_notify_daily_summary", e.target.checked)}
               />
               <span className="checkin-toggle__slider" />
             </label>
@@ -208,9 +177,9 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
               <label className="checkin-toggle">
                 <input
                   type="checkbox"
-                  checked={settings.email_notify_confirmation}
+                  checked={view.email_notify_confirmation}
                   disabled={disabled}
-                  onChange={(e) => persist({ email_notify_confirmation: e.target.checked })}
+                  onChange={(e) => text.set("email_notify_confirmation", e.target.checked)}
                 />
                 <span className="checkin-toggle__slider" />
               </label>
@@ -221,9 +190,9 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
                 <label className="checkin-toggle">
                   <input
                     type="checkbox"
-                    checked={settings.email_notify_cancellation}
+                    checked={view.email_notify_cancellation}
                     disabled={disabled}
-                    onChange={(e) => persist({ email_notify_cancellation: e.target.checked })}
+                    onChange={(e) => text.set("email_notify_cancellation", e.target.checked)}
                   />
                   <span className="checkin-toggle__slider" />
                 </label>
@@ -263,7 +232,7 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
               />
             </SettingRow>
 
-            {!settings.email_reply_to && identity.defaultReplyTo ? (
+            {!view.email_reply_to && identity.defaultReplyTo ? (
               <p className="checkin-sheet-save__hint">{t("replyToFallbackHint")}</p>
             ) : null}
           </div>
@@ -283,7 +252,7 @@ export function EmailSettingsPanel({ settings: initial, delivery, identity, emai
               <button
                 type="button"
                 className="checkin-sheet-save__btn"
-                disabled={!delivery.configured || isSendingTest || isSaving}
+                disabled={!delivery.configured || isSendingTest || text.saving}
                 onClick={handleSendTest}
               >
                 {isSendingTest ? t("testSending") : t("testSend")}

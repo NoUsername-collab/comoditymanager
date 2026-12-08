@@ -1286,8 +1286,7 @@
         },
         "overviewEyebrow": "Pensiune",
         "overviewTagline": "Configurează panoul, operațiunile și canalele oaspeților",
-        "overviewIntro": "Alege o secțiune din meniu sau de mai jos.",
-        "overviewEmpty": "Nu ai secțiuni disponibile pentru rolul tău.",
+        "overviewIntro": "Ce mai e de făcut și starea pe scurt. Toate secțiunile sunt în meniu.",
         "completionPublicDraft": "Site public: nepublicat",
         "livePreview": "Previzualizare live",
         "livePreviewAria": "Previzualizare setări",
@@ -1323,7 +1322,6 @@
         "navSearchEmpty": "Nicio secțiune nu corespunde căutării.",
         "quickJumpAria": "Salt rapid între secțiuni de setări",
         "allSaved": "Toate modificările sunt salvate.",
-        "saveModelHint": "Comutatoarele și alegerile se salvează imediat. Ce scrii (texte, sume, procente) salvezi cu butonul de jos.",
         "saveBarSave": "Salvează",
         "saveBarSaving": "Se salvează…",
         "saveBarDiscard": "Renunță",
@@ -1370,8 +1368,8 @@
         "navLocation": "Clădiri și camere",
         "navLocationDesc": "Clădiri, etaje, camere și tipuri de camere",
         "loading": "Se încarcă…",
-        "descriptionOperator": "Sunet și culori pentru recepție.",
-        "descriptionAdmin": "Sunet și culori pentru panou.",
+        "descriptionOperator": "Ce poți schimba pentru pensiune, după rolul tău.",
+        "descriptionAdmin": "Pensiunea, camerele, rezervările, canalele și echipa.",
         "saved": "Tema a fost salvată.",
         "locationLocked": "Administrarea clădirilor și camerelor e închisă.",
         "locationForbidden": "Secțiunea trebuie mai întâi deschisă cu parola proprietarului.",
@@ -1409,8 +1407,6 @@
         "displayLayoutProfile_compact-laptop": "laptop compact",
         "displayLayoutProfile_narrow": "îngust",
         "saveTheme": "Salvează tema",
-        "emailTitle": "Notificări email",
-        "emailSubtitle": "Configurează ce emailuri se trimit automat",
         "email": {
           "advancedTitle": "Setări avansate",
           "advancedHint": "Adresa ta de expeditor și textul de la final. De obicei nu trebuie schimbate.",
@@ -1686,10 +1682,6 @@
         },
         "fiscal": {
           "legalDetails": "Detalii legale (autoritate, ordine, TVA)",
-          "pageTitle": "Fiscal & facturare",
-          "pageDesc": "TVA, serie facturi și date pentru fișa turist / ANAF",
-          "title": "Fiscal & facturare",
-          "subtitle": "Datele de pe factură și de pe fișa turistului. Apasă „Editează” ca să le completezi sau să le schimbi.",
           "saved": "Setări fiscale salvate",
           "saveError": "Nu s-a putut salva",
           "saveMissingRow": "Setările pensiunii nu sunt încă create. Contactează suportul Zalmox.",
@@ -1730,8 +1722,6 @@
             "prod": "Real"
           }
         },
-        "bookingTitle": "Rezervări & prețuri",
-        "bookingSubtitle": "Politici anulare, prețuri și fiscal pe țara pensiunii",
         "genericError": "Eroare",
         "domainsTitle": "Domenii și adresa site-ului",
         "statisticsAclTitle": "Acces echipă",
@@ -2863,7 +2853,7 @@
         "exportDownload": "Descarcă CSV"
       },
       "location": {
-        "title": "Administrare locație — Zalmox",
+        "title": "Clădiri și camere — Zalmox",
         "operational": "Operațional",
         "operationalSubtitle": "{name} · ore și paturi extra",
         "displayName": "Nume afișat",
@@ -3036,9 +3026,9 @@
           "modularTitle": "2. Tipuri de camere",
           "modularHeadline": "Tipuri, dotări și camere noi.",
           "modularBody": "Tipuri de camere (ex. Dublă), dotări (aer condiționat, frigider) și adăugarea mai multor camere deodată.",
-          "staffTitle": "3. Staff",
-          "staffHeadline": "Parole și acces operațional.",
-          "staffBody": "Operatorul folosește aplicația, adminul configurează din acest hub."
+          "staffTitle": "3. Echipa",
+          "staffHeadline": "Parole și acces.",
+          "staffBody": "Recepționerii folosesc aplicația, administratorii configurează de aici."
         },
         "extraBeds": {
           "title": "Paturi suplimentare și pătuțuri",
@@ -3393,7 +3383,7 @@
       "summary": "Summary",
       "submitting": "Submitting…",
       "submit": "Submit",
-      "unlockLocation": "Unlock location admin",
+      "unlockLocation": "Deschide accesul la Clădiri și camere",
       "locationPassword": "Admin password",
       "paletteHint": "variants Day and Night on the same",
       "defaultCode": "default",
@@ -3425,8 +3415,8 @@
         "descriptionSuffix": "Zi și Noapte, aceeași așezare.",
         "previewDefault": "Previzualizare temă"
       },
-      "locationUnlocked": "Location admin unlocked",
-      "locationLocked": "Location admin locked",
+      "locationUnlocked": "Acces deschis la Clădiri și camere",
+      "locationLocked": "Acces închis la Clădiri și camere",
       "loginFailed": "Invalid credentials",
       "staffOnly": "Staff access only",
       "requiredField": "Required field",
@@ -3451,7 +3441,7 @@
       "catalogTitle": "Room catalog",
       "catalogSubtitle": "Room types, options (AC, fridge…) — policies per building",
       "staffPasswordSubtitle": "Change Admin or Operator password",
-      "locationAdminTitle": "Location administration — Zalmox",
+      "locationAdminTitle": "Clădiri și camere — Zalmox",
       "noRoomsConfigured": "Încă nu ai camere configurate",
       "achievements": "Realizări",
       "homeEyebrow": "Acasă · panou recepție",
@@ -3831,7 +3821,7 @@
       "saveRoom": "Salvează camera"
     },
     "roomOptionFields": {
-      "noOptionsInCatalog": "Nici o opțiune în catalog — adaugă din Administrare locație.",
+      "noOptionsInCatalog": "Nicio dotare în catalog. Adaug-o din Clădiri și camere → Tipuri de camere și dotări.",
       "allRoomsInBuilding": "· toate camerele clădirii",
       "unavailableInBuilding": "· indisponibil în clădire",
       "defaultFromType": "· implicit din tip",
@@ -3878,8 +3868,8 @@
     "locationStructure": {
       "pageTitle": "Structură locație",
       "pageDescription": "Organizează clădirile, etajele și camerele — modular, pentru orice tip de pensiune sau complex.",
-      "backToLocationHub": "← Hub administrare locație",
-      "workflowHint": "Flux: 1) clădire · 2) etaje · 3) camere. Tipuri și opțiuni modulare: Administrare locație → Creează clădiri, camere și opțiuni modulare.",
+      "backToLocationHub": "← Înapoi la Clădiri și camere",
+      "workflowHint": "Ordinea: 1) clădire · 2) etaje · 3) camere. Tipurile de camere și dotările sunt în Clădiri și camere → Tipuri de camere și dotări.",
       "emptyBuilding": "Niciun etaj încă. Adaugă primul etaj mai jos, apoi camerele.",
       "noRoomsOnFloor": "Nicio cameră pe acest etaj.",
       "withoutFloorSection": "Camere fără etaj atribuit",
@@ -4111,8 +4101,8 @@
       "checkInNotRecorded": "Check-in nu este înregistrat.",
       "adminPasswordIncorrect": "Parolă admin incorectă",
       "ownerPasswordIncorrect": "Parola proprietarului este incorectă",
-      "locationAdminUnlocked": "Administrare locație deblocată",
-      "locationAdminLocked": "Administrare locație închisă",
+      "locationAdminUnlocked": "Acces deschis la Clădiri și camere",
+      "locationAdminLocked": "Acces închis la Clădiri și camere",
       "settingsNotConfigured": "Setările pensiunii nu sunt configurate",
       "settingsMissing": "Setări lipsă",
       "passwordsDoNotMatch": "Parolele nu coincid",
@@ -4898,8 +4888,8 @@
         "public_site_hidden": "Pagina publică ascunsă"
       },
       "location_admin": {
-        "unlocked": "Administrare locație deblocată",
-        "locked": "Administrare locație închisă"
+        "unlocked": "Acces deschis la Clădiri și camere",
+        "locked": "Acces închis la Clădiri și camere"
       },
       "staff": {
         "password_changed": "Parolă staff schimbată"
@@ -5020,7 +5010,6 @@
         "retentionLabel": "Datele din acte se șterg după",
         "retentionMonths": "{count, plural, one {o lună} few {# luni} other {# de luni}} de la ultimul sejur",
         "retentionHint": "CNP-ul, numerele actelor, data și locul nașterii și adresa se șterg automat, în fiecare noapte, după această perioadă. Numele și contactul rămân, pentru rezervări viitoare. Alegeți perioada potrivit obligațiilor legale ale pensiunii.",
-        "retentionSaved": "Perioada a fost salvată.",
         "errors": {
           "owner_only": "Doar proprietarul poate face asta.",
           "confirm_mismatch": "Scrieți exact ȘTERGE pentru a confirma.",

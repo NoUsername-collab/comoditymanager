@@ -31,7 +31,7 @@ export default async function SettingsEmailPage({
 
   return (
     <SettingsPageLayout alerts={alerts} title={t("navEmail")} description={t("navEmailDesc")}>
-      <SettingsSection title={t("emailTitle")} description={t("emailSubtitle")}>
+      <SettingsSection>
         {emailIdentity ? (
           <EmailSettingsPanel
             settings={emailSettings}

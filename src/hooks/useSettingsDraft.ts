@@ -20,9 +20,10 @@ export type SettingsDraft<T extends Record<string, unknown>> = {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The settings save model: toggles and pickers save on change; typed values
- * (text, numbers, lists like seasons) wait here as a draft until the owner
- * presses Save in the bottom bar, or discards them.
+ * The settings save model, the same on every page: every change, a switch as
+ * much as a typed value, waits here as a draft until the owner presses Save in
+ * the bottom bar (SettingsDraftSaveBar), or discards it. Leaving with unsaved
+ * changes asks first.
  */
 export function useSettingsDraft<T extends Record<string, unknown>>(
   initial: T,

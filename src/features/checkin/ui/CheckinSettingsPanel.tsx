@@ -53,9 +53,7 @@ function appendFormValue(fd: FormData, key: string, value: unknown) {
 
 export function CheckinSettingsPanel({ settings: initial }: Props) {
   const t = useTranslations("admin.pages.settings.checkin");
-  const tSettings = useTranslations("admin.pages.settings");
   const { notifySuccess, notifyError } = useSettingsSaveFeedback();
-  const [isSaving, setIsSaving] = useState(false);
   const [settings, setSettings] = useState<CheckinSettings>(initial);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -103,38 +101,23 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
     [notifyError, notifySuccess, t],
   );
 
-  const persist = useCallback(
-    (partial: Partial<CheckinSettings>) => {
-      void (async () => {
-        setIsSaving(true);
-        try {
-          await savePartial(partial);
-        } finally {
-          setIsSaving(false);
-        }
-      })();
-    },
-    [savePartial],
-  );
-
-  /** Amounts and percentages wait for the Save button in the bottom bar. */
+  /**
+   * Every rule on the page waits in one draft, choices and amounts alike, and
+   * is saved with the bottom bar, as on every settings page.
+   */
   const draft = useSettingsDraft(
-    {
-      checkin_min_payment_pct: settings.checkin_min_payment_pct,
-      checkin_deposit_amount: settings.checkin_deposit_amount,
-      early_checkin_fee: settings.early_checkin_fee,
-      early_checkout_fee: settings.early_checkout_fee,
-      late_checkout_fee: settings.late_checkout_fee,
-    },
-    (_values, changed) => savePartial(changed),
+    settings as CheckinSettings & Record<string, unknown>,
+    (_values, changed) => savePartial(changed as Partial<CheckinSettings>),
   );
+  const view = draft.values;
+  const change = (partial: Partial<CheckinSettings>) => {
+    for (const [key, value] of Object.entries(partial)) {
+      draft.set(key as keyof typeof view, value as never);
+    }
+  };
 
   return (
     <div className="checkin-settings">
-      <p className="checkin-settings__autosave" role="note">
-        {tSettings("saveModelHint")}
-      </p>
-
       {/* ── Identitate & documente ──────────────────────────── */}
       <div className="checkin-settings__section">
         <div className="checkin-settings__section-header">
@@ -145,9 +128,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("docRule")} description={t("docRuleDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_doc_rule}
+            value={view.checkin_doc_rule}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_doc_rule: e.target.value as CheckinSettings["checkin_doc_rule"],
               })
             }
@@ -161,9 +144,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("cnpRule")} description={t("cnpRuleDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_cnp_rule}
+            value={view.checkin_cnp_rule}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_cnp_rule: e.target.value as CheckinSettings["checkin_cnp_rule"],
               })
             }
@@ -177,9 +160,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("phoneRule")} description={t("phoneRuleDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_phone_rule}
+            value={view.checkin_phone_rule}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_phone_rule: e.target.value as CheckinSettings["checkin_phone_rule"],
               })
             }
@@ -201,9 +184,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("paymentRule")} description={t("paymentRuleDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_payment_rule}
+            value={view.checkin_payment_rule}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_payment_rule: e.target.value as CheckinSettings["checkin_payment_rule"],
               })
             }
@@ -214,12 +197,12 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           </select>
         </SettingRow>
 
-        {settings.checkin_payment_rule === "partial" && (
+        {view.checkin_payment_rule === "partial" && (
           <SettingRow label={t("minPaymentPct")}>
             <NumberSetting
               min={1}
               max={100}
-              value={draft.values.checkin_min_payment_pct}
+              value={view.checkin_min_payment_pct}
               onChange={(v) => draft.set("checkin_min_payment_pct", v)}
             />
           </SettingRow>
@@ -229,8 +212,8 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.checkout_block_unpaid}
-              onChange={(e) => persist({ checkout_block_unpaid: e.target.checked })}
+              checked={view.checkout_block_unpaid}
+              onChange={(e) => change({ checkout_block_unpaid: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
@@ -240,18 +223,18 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.checkin_deposit}
-              onChange={(e) => persist({ checkin_deposit: e.target.checked })}
+              checked={view.checkin_deposit}
+              onChange={(e) => change({ checkin_deposit: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
         </SettingRow>
 
-        {settings.checkin_deposit && (
+        {view.checkin_deposit && (
           <SettingRow label={t("depositAmount")}>
             <NumberSetting
               min={0}
-              value={draft.values.checkin_deposit_amount}
+              value={view.checkin_deposit_amount}
               onChange={(v) => draft.set("checkin_deposit_amount", v)}
             />
           </SettingRow>
@@ -269,8 +252,8 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.walkin_allowed}
-              onChange={(e) => persist({ walkin_allowed: e.target.checked })}
+              checked={view.walkin_allowed}
+              onChange={(e) => change({ walkin_allowed: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
@@ -280,18 +263,18 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.early_checkin_allowed}
-              onChange={(e) => persist({ early_checkin_allowed: e.target.checked })}
+              checked={view.early_checkin_allowed}
+              onChange={(e) => change({ early_checkin_allowed: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
         </SettingRow>
 
-        {settings.early_checkin_allowed && (
+        {view.early_checkin_allowed && (
           <SettingRow label={t("earlyCheckinFee")} description={t("policyFeeHint")}>
             <NumberSetting
               min={0}
-              value={draft.values.early_checkin_fee}
+              value={view.early_checkin_fee}
               onChange={(v) => draft.set("early_checkin_fee", v)}
             />
           </SettingRow>
@@ -301,18 +284,18 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.early_checkout_allowed}
-              onChange={(e) => persist({ early_checkout_allowed: e.target.checked })}
+              checked={view.early_checkout_allowed}
+              onChange={(e) => change({ early_checkout_allowed: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
         </SettingRow>
 
-        {settings.early_checkout_allowed && (
+        {view.early_checkout_allowed && (
           <SettingRow label={t("earlyCheckoutFee")} description={t("policyFeeHint")}>
             <NumberSetting
               min={0}
-              value={draft.values.early_checkout_fee}
+              value={view.early_checkout_fee}
               onChange={(v) => draft.set("early_checkout_fee", v)}
             />
           </SettingRow>
@@ -322,18 +305,18 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.late_checkout_allowed}
-              onChange={(e) => persist({ late_checkout_allowed: e.target.checked })}
+              checked={view.late_checkout_allowed}
+              onChange={(e) => change({ late_checkout_allowed: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
         </SettingRow>
 
-        {settings.late_checkout_allowed && (
+        {view.late_checkout_allowed && (
           <SettingRow label={t("lateCheckoutFee")} description={t("policyFeeHint")}>
             <NumberSetting
               min={0}
-              value={draft.values.late_checkout_fee}
+              value={view.late_checkout_fee}
               onChange={(v) => draft.set("late_checkout_fee", v)}
             />
           </SettingRow>
@@ -350,9 +333,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("keyRule")} description={t("keyRuleDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_key_rule}
+            value={view.checkin_key_rule}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_key_rule: e.target.value as CheckinSettings["checkin_key_rule"],
               })
             }
@@ -366,9 +349,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("groupMode")} description={t("groupModeDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.group_checkin_mode}
+            value={view.group_checkin_mode}
             onChange={(e) =>
-              persist({
+              change({
                 group_checkin_mode: e.target.value as CheckinSettings["group_checkin_mode"],
               })
             }
@@ -383,9 +366,9 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
         <SettingRow label={t("idsPerRoom")} description={t("idsPerRoomDesc")}>
           <select
             className="checkin-field__input"
-            value={settings.checkin_ids_per_room}
+            value={view.checkin_ids_per_room}
             onChange={(e) =>
-              persist({
+              change({
                 checkin_ids_per_room: e.target.value as CheckinSettings["checkin_ids_per_room"],
               })
             }
@@ -402,8 +385,8 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           <label className="checkin-toggle">
             <input
               type="checkbox"
-              checked={settings.allow_post_checkout_edits}
-              onChange={(e) => persist({ allow_post_checkout_edits: e.target.checked })}
+              checked={view.allow_post_checkout_edits}
+              onChange={(e) => change({ allow_post_checkout_edits: e.target.checked })}
             />
             <span className="checkin-toggle__slider" />
           </label>
