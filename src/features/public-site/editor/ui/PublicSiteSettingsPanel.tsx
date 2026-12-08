@@ -21,6 +21,7 @@ import {
 import { usePublicSiteEditor } from "@/features/public-site/editor/ui/PublicSiteEditorKit";
 import {
   editorPartsIn,
+  isAdvancedPart,
   type EditorPartKeyIn,
 } from "@/features/public-site/editor/model/editor-parts";
 
@@ -47,7 +48,7 @@ export function PublicSiteSettingsPanel({
   onOpenKeyChange: (key: SettingsPartKey | null) => void;
 }) {
   const te = useTranslations("admin.pages.publicSite.editor");
-  const { config, draft, copy, primaryContact } = usePublicSiteEditor();
+  const { config, draft, copy, primaryContact, advanced } = usePublicSiteEditor();
 
   const phone =
     draft.contactPhone.trim() || (draft.usePrimaryContact ? primaryContact.phone : null);
@@ -104,8 +105,10 @@ export function PublicSiteSettingsPanel({
 
   // "What to know" only matters while guests can send requests.
   const shown = (key: SettingsPartKey) => key !== "notice" || draft.bookingEnabled;
-  const bookingParts = editorPartsIn("settings", "booking").filter(shown);
-  const pageParts = editorPartsIn("settings", "pages").filter(shown);
+  // Simple mode lists fewer rows; a part opened from elsewhere still opens.
+  const listed = (key: SettingsPartKey) => shown(key) && (advanced || !isAdvancedPart(key));
+  const bookingParts = editorPartsIn("settings", "booking").filter(listed);
+  const pageParts = editorPartsIn("settings", "pages").filter(listed);
 
   const opened = openKey && shown(openKey) ? parts[openKey] : undefined;
   if (opened) {
@@ -133,7 +136,9 @@ export function PublicSiteSettingsPanel({
   return (
     <>
       <OutlineGroup title={te("settingsGroupBooking")}>{bookingParts.map(row)}</OutlineGroup>
-      <OutlineGroup title={te("settingsGroupPages")}>{pageParts.map(row)}</OutlineGroup>
+      {pageParts.length > 0 ? (
+        <OutlineGroup title={te("settingsGroupPages")}>{pageParts.map(row)}</OutlineGroup>
+      ) : null}
     </>
   );
 }

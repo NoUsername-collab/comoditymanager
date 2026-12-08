@@ -26,6 +26,7 @@ import { useQuickStart } from "@/features/public-site/editor/ui/use-quick-start"
 import { useStudioNavigation } from "@/features/public-site/editor/ui/use-studio-navigation";
 import { useStudioPreview } from "@/features/public-site/editor/ui/use-studio-preview";
 import { useStudioSave } from "@/features/public-site/editor/ui/use-studio-save";
+import { useEditorMode, type EditorMode } from "@/features/public-site/editor/ui/use-editor-mode";
 import {
   PublicSiteEditorProvider,
   type PublicSiteEditorApi,
@@ -103,6 +104,8 @@ export function PublicSiteSettingsForm({
   // follows on this deferred copy, so keystrokes stay quick.
   const settledDraft = useDeferredValue(draft);
 
+  const [mode, setMode] = useEditorMode();
+  const advanced = mode === "advanced";
   const nav = useStudioNavigation(draft, settledDraft);
   const { tab, goTo } = nav;
   const quickStart = useQuickStart({
@@ -170,7 +173,11 @@ export function PublicSiteSettingsForm({
       initialSnapshot.current = JSON.stringify(payload);
       kept.markSaved(saved, version);
     },
-    onRefused: (target) => goTo(target.tab, target.part),
+    onRefused: (target) => {
+      // The refused field may sit in a drawer simple mode leaves out: show everything.
+      setMode("advanced");
+      goTo(target.tab, target.part);
+    },
   });
 
   // Kept the same object until something in it changes, so the editors do not
@@ -203,6 +210,7 @@ export function PublicSiteSettingsForm({
       },
       activePage,
       setActivePage: openPage,
+      advanced,
     }),
     [
       configWithLibrary,
@@ -217,6 +225,7 @@ export function PublicSiteSettingsForm({
       templatePreview,
       openPage,
       activePage,
+      advanced,
     ],
   );
 
@@ -365,6 +374,24 @@ export function PublicSiteSettingsForm({
             }}
             className="pub-editor"
           >
+            <div className="pub-editor-modebar">
+              <p className="pub-editor-modebar__hint">{te(`mode.${mode}Hint`)}</p>
+              <div className="pub-editor-mode" role="radiogroup" aria-label={te("mode.aria")}>
+                {(["simple", "advanced"] as const satisfies readonly EditorMode[]).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === option}
+                    className="pub-editor-mode__option"
+                    onClick={() => setMode(option)}
+                  >
+                    {te(`mode.${option}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <nav className="pub-editor-tabs" role="tablist" aria-label={te("tabsAria")}>
               {PUBLIC_SITE_EDITOR_TABS.map((key) => (
                 <button

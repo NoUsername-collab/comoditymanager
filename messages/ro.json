@@ -1729,6 +1729,13 @@
       },
       "publicSite": {
         "editor": {
+          "mode": {
+            "aria": "Cât din editor vezi",
+            "simple": "Simplu",
+            "advanced": "Avansat",
+            "simpleHint": "Doar ce trebuie pentru un site bun.",
+            "advancedHint": "Toate opțiunile: aranjare, fonturi, meniu, Google, stiluri."
+          },
           "actions": {
             "title": "Ce vrei să faci?",
             "more": "Mai multe",

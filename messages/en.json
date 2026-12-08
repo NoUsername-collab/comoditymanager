@@ -1744,6 +1744,13 @@
       },
       "publicSite": {
         "editor": {
+          "mode": {
+            "aria": "How much of the editor shows",
+            "simple": "Simple",
+            "advanced": "Advanced",
+            "simpleHint": "Only what a good site needs.",
+            "advancedHint": "Every option: layout, fonts, menu, Google, styles."
+          },
           "actions": {
             "title": "What do you want to do?",
             "more": "More",

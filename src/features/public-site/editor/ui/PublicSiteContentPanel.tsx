@@ -44,6 +44,7 @@ import { sectionEditor } from "@/features/public-site/sections/editor-registry";
 import { SectionStyleEditor } from "@/features/public-site/editor/ui/SectionStyleEditor";
 import {
   editorPartsIn,
+  isAdvancedPart,
   type EditorPartKey,
   type EditorPartKeyIn,
 } from "@/features/public-site/editor/model/editor-parts";
@@ -97,7 +98,7 @@ export function PublicSiteContentPanel({
 }) {
   const te = useTranslations("admin.pages.publicSite.editor");
   const tp = useTranslations("admin.pages.publicSite.editor.sitePages");
-  const { draft, copy, setDraft, patchDraft, library, activePage, setActivePage } =
+  const { draft, copy, setDraft, patchDraft, library, activePage, setActivePage, advanced } =
     usePublicSiteEditor();
   const [adding, setAdding] = useState(false);
   const [newPage, setNewPage] = useState(false);
@@ -234,8 +235,12 @@ export function PublicSiteContentPanel({
     contactBar,
     chrome,
   };
-  const shared = editorPartsIn("content", "site").map((key) => siteParts[key]);
-  const all = [top, ...movable, ...pinnedLast, ...shared];
+  const sharedKeys = editorPartsIn("content", "site");
+  const all = [top, ...movable, ...pinnedLast, ...sharedKeys.map((key) => siteParts[key])];
+  // Simple mode lists only what a good site needs; the rest still opens from a button.
+  const shared = sharedKeys
+    .filter((key) => advanced || !isAdvancedPart(key))
+    .map((key) => siteParts[key]);
 
   const opened = openKey ? all.find((part) => part.key === openKey) : undefined;
   if (opened) {
@@ -286,16 +291,18 @@ export function PublicSiteContentPanel({
 
   if (newPage) return <NewPageForm onDone={() => setNewPage(false)} />;
 
-  // The "What do you want to do?" buttons belong to the first page, whose sections they open.
-  const actions: EditorActionButton[] = ownPage
-    ? []
-    : EDITOR_ACTIONS.flatMap((action) => {
-        const step = editorActionStep(action.target, {
-          sections,
-          addable: addable.map((kind) => kind.type),
+  // The "What do you want to do?" buttons belong to the first page, whose sections
+  // they open, in simple mode; advanced mode works from the outline.
+  const actions: EditorActionButton[] =
+    ownPage || advanced
+      ? []
+      : EDITOR_ACTIONS.flatMap((action) => {
+          const step = editorActionStep(action.target, {
+            sections,
+            addable: addable.map((kind) => kind.type),
+          });
+          return step ? [{ key: action.key, primary: "primary" in action, step }] : [];
         });
-        return step ? [{ key: action.key, primary: "primary" in action, step }] : [];
-      });
   function runAction(step: EditorActionStep) {
     if (step.kind === "newPage") setNewPage(true);
     else if (step.kind === "addSection") addSection(step.type);
@@ -306,7 +313,10 @@ export function PublicSiteContentPanel({
 
   return (
     <>
-      <PageSwitcher onNewPage={() => setNewPage(true)} />
+      {/* Own pages are advanced; a site that has some keeps the way to them. */}
+      {advanced || draft.pages.length > 0 ? (
+        <PageSwitcher onNewPage={() => setNewPage(true)} />
+      ) : null}
 
       {onQuickStart && !ownPage ? (
         <button type="button" className="pub-editor-quickstart-btn" onClick={onQuickStart}>
@@ -361,7 +371,9 @@ export function PublicSiteContentPanel({
         {pinnedLast.map((part) => row(part, { pinned: "bottom" }))}
       </OutlineGroup>
 
-      <OutlineGroup title={te("outlineSite")}>{shared.map((part) => row(part))}</OutlineGroup>
+      {shared.length > 0 ? (
+        <OutlineGroup title={te("outlineSite")}>{shared.map((part) => row(part))}</OutlineGroup>
+      ) : null}
     </>
   );
 }

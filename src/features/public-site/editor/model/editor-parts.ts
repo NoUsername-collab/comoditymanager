@@ -17,14 +17,25 @@ type EditorPartSpec = {
    * `chrome.fontId`). A field error goes to the part with the longest match.
    */
   fields: readonly string[];
+  /**
+   * Listed only in the editor's advanced mode. Still opens from a button, the
+   * publish checklist or a refused field in simple mode.
+   */
+  advanced?: true;
 };
 
 export const EDITOR_PARTS = [
   // The page tab: the top of the first page, then what every page shares.
   { key: "hero", tab: "content", group: "page", fields: ["hero"] },
-  { key: "menu", tab: "content", group: "site", fields: ["chrome.menu"] },
-  { key: "contactBar", tab: "content", group: "site", fields: ["chrome.showContactBar"] },
-  { key: "chrome", tab: "content", group: "site", fields: ["chrome"] },
+  { key: "menu", tab: "content", group: "site", fields: ["chrome.menu"], advanced: true },
+  {
+    key: "contactBar",
+    tab: "content",
+    group: "site",
+    fields: ["chrome.showContactBar"],
+    advanced: true,
+  },
+  { key: "chrome", tab: "content", group: "site", fields: ["chrome"], advanced: true },
 
   {
     key: "design",
@@ -55,8 +66,14 @@ export const EDITOR_PARTS = [
       "pages.termsBody",
     ],
   },
-  { key: "google", tab: "settings", group: "pages", fields: ["seo", "pages.ogImageUrl"] },
-  { key: "pages", tab: "settings", group: "pages", fields: ["pages"] },
+  {
+    key: "google",
+    tab: "settings",
+    group: "pages",
+    fields: ["seo", "pages.ogImageUrl"],
+    advanced: true,
+  },
+  { key: "pages", tab: "settings", group: "pages", fields: ["pages"], advanced: true },
 
   {
     key: "languages",
@@ -82,6 +99,11 @@ export function editorPartsIn<Tab extends PublicSiteEditorTab, Group extends str
   return EDITOR_PARTS.filter((part) => part.tab === tab && part.group === group).map(
     (part) => part.key as EditorPartKeyIn<Tab, Group>,
   );
+}
+
+/** Whether a part is listed only in the editor's advanced mode. */
+export function isAdvancedPart(key: EditorPartKey): boolean {
+  return EDITOR_PARTS.some((part) => part.key === key && "advanced" in part);
 }
 
 export function isEditorPartKey(key: string): key is EditorPartKey {

@@ -896,6 +896,53 @@
   color: var(--admin-text-muted, #52525b);
 }
 
+/* Simple / Advanced: how much of the editor shows, with a line on what that means. */
+.pub-editor-modebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.pub-editor-modebar__hint {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-editor-mode {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.15rem;
+  padding: 0.15rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 999px;
+  background: var(--admin-panel-bg, #fff);
+}
+
+.pub-editor-mode__option {
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--admin-text-muted, #52525b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pub-editor-mode__option[aria-checked="true"] {
+  background: var(--admin-accent, #059669);
+  color: var(--admin-accent-fg, #fff);
+}
+
+.pub-editor-mode__option:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
 /* "What do you want to do?": big buttons for the common jobs, above the outline. */
 .pub-actions {
   margin: 0 0 1rem;

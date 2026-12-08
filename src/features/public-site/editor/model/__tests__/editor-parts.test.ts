@@ -5,10 +5,28 @@ import {
   editorPartsIn,
   fieldErrorTarget,
   firstErrorTarget,
+  isAdvancedPart,
   tabsWithErrors,
 } from "@/features/public-site/editor/model/editor-parts";
 
 describe("site editor parts", () => {
+  it("keeps what a good site needs in simple mode", () => {
+    for (const key of [
+      "hero",
+      "design",
+      "contact",
+      "booking",
+      "notice",
+      "legal",
+      "languages",
+    ] as const) {
+      expect(isAdvancedPart(key)).toBe(false);
+    }
+    for (const key of ["menu", "chrome", "google", "pages"] as const) {
+      expect(isAdvancedPart(key)).toBe(true);
+    }
+  });
+
   it("names each part once", () => {
     const keys = EDITOR_PARTS.map((part) => part.key);
     expect(new Set(keys).size).toBe(keys.length);
