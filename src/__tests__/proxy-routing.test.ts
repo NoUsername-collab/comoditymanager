@@ -138,6 +138,16 @@ describe("tenant host", () => {
     expect(location(r)).toContain("/admin/login?error=unauthorized");
   });
 
+  it("sends old settings addresses on before any page renders, in the same language", async () => {
+    getUser.mockResolvedValue({ data: { user: STAFF } });
+    expect(location(await proxy(tenant("/en/admin/settings/statistics")))).toBe(
+      "https://casaemil.zalmox.app/en/admin/settings/team-permissions",
+    );
+    expect(location(await proxy(tenant("/admin/settings?section=email&x=1")))).toBe(
+      "https://casaemil.zalmox.app/admin/settings/email?x=1",
+    );
+  });
+
   it("keeps owner-only settings from other roles", async () => {
     getUser.mockResolvedValue({ data: { user: STAFF } });
     const r = await proxy(tenant("/admin/settings/team-permissions"));

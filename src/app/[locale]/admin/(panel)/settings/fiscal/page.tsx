@@ -50,7 +50,7 @@ export default async function SettingsFiscalPage({
 
   return (
     <SettingsPageLayout alerts={alerts} title={t("navFiscal")} description={t("navFiscalDesc")}>
-      <SettingsSection title={t("fiscal.pageTitle")} description={t("fiscal.pageDesc")}>
+      <SettingsSection>
         <FiscalBillingSettingsPanel
           country={resolveTenantCountry(tenant?.country)}
           propertyName={settings.display_name}

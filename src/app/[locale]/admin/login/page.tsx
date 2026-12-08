@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { ONBOARDING_PATH } from "@/domain/onboarding/steps";
 import { AdminLoginForm } from "@/features/auth/ui/AdminLoginForm";
 import { getTranslations } from "next-intl/server";
+import { devEnvironmentSummary } from "@/lib/dev/dev-environment";
 import "@/styles/features/shared/admin-login.css";
 
 export default async function AdminLoginPage({
@@ -14,7 +15,11 @@ export default async function AdminLoginPage({
     email?: string;
   }>;
 }) {
-  const [t, params] = await Promise.all([getTranslations("admin.login"), searchParams]);
+  const [t, params, devEnv] = await Promise.all([
+    getTranslations("admin.login"),
+    searchParams,
+    devEnvironmentSummary(),
+  ]);
   const requestedNext =
     params.next?.startsWith("/admin") || params.next?.startsWith("/platform-admin")
       ? params.next
@@ -76,6 +81,13 @@ export default async function AdminLoginPage({
               {t("signupLink")}
             </Link>
           </p>
+          {devEnv ? (
+            // Development only: which database and guesthouse this login goes to.
+            <p className="admin-login-dev-env">
+              Dev · Supabase <code>{devEnv.supabaseProject}</code> ·{" "}
+              {devEnv.tenant ?? "no guesthouse: set DEV_TENANT_SLUG or use <slug>.localhost"}
+            </p>
+          ) : null}
           <Link href="/" className="admin-login-back">
             {t("backToSite")}
           </Link>

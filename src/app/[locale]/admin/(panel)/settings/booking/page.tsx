@@ -38,8 +38,8 @@ export default async function SettingsBookingPage({
   }
 
   return (
-    <SettingsPageLayout alerts={alerts} title={t("navBooking")} description={t("bookingSubtitle")}>
-      <SettingsSection title={t("bookingTitle")} description={t("bookingSubtitle")}>
+    <SettingsPageLayout alerts={alerts} title={t("navBooking")} description={t("navBookingDesc")}>
+      <SettingsSection>
         <BookingRulesSettingsPanel
           settings={bookingRules}
           locale={locale === "bg" ? "bg" : locale === "en" ? "en" : "ro"}

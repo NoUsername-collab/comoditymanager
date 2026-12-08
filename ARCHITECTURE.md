@@ -21,9 +21,13 @@ core/         → tenant context, plans, module registry (platform kernel)
 |------|------------|-----------------|
 | `domain/` | `domain/`, `lib/` (pure helpers only) | `services/`, `app/`, `components/`, Supabase |
 | `services/` | `domain/`, `lib/`, other `services/` | `app/`, `components/` |
-| `components/` | `domain/`, `services/`, `features/`, `lib/`, `components/` | `app/` (use `features/*/actions` instead); `@/lib/supabase/client` (use `lib/auth/mfa-browser`) |
-| `features/` | same as components | `app/`; `@/lib/supabase/client` |
-| `app/` | everything — **composition root** | — |
+| `components/` | `domain/`, `services/`, `features/`, `lib/`, `components/` | `app/` (use `features/*/actions` instead); `@/lib/supabase/client` (use `lib/auth/mfa-browser`); `@/lib/supabase/admin` |
+| `features/` | same as components | `app/`; `@/lib/supabase/client`; `@/lib/supabase/admin` |
+| `app/` | everything else — **composition root** | `@/lib/supabase/admin` |
+
+**The database is reached only from `services/`.** `app/`, `features/`, `components/` and `layout/` never call `.from("…")`, `.rpc("…")`, `.storage` or `.auth.admin`, and never import the service-role client (`@/lib/supabase/admin`, which skips row level security). They call a service instead. The session client (`@/lib/supabase/server`) stays allowed for signing in and out. `auditDirectQueries` in the same test enforces this.
+
+**One tenant id:** `requireTenantIdForData()` from `@/lib/tenant/guards` (cached per request, from the host); `getTenantScope()` adds the staff check and the client inside services.
 
 **Server actions** live in `features/<area>/actions/` (with `"use server"`).
 Route files under `app/` re-export them for Next.js colocation — components import from `features/`, never from `app/`.

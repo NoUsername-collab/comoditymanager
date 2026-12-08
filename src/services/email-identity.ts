@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { formatTransactionalFromAddress } from "@/domain/email/from-address";
 import { platformPensionNameFallback } from "@/lib/platform/branding";
 import { platformDomainFromRequestHost } from "@/lib/tenant/host";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getEmailSettings, getEmailSettingsForTenant } from "@/services/email-settings";
 import { getPensionSettings } from "@/services/pension-settings";
 import { getPublicSiteConfig } from "@/services/public-site/queries";
@@ -39,7 +39,7 @@ async function resolveTransactionalEmailIdentityUncached(): Promise<Transactiona
   const headerStore = await headers();
   const requestHost = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const [pension, emailSettings, publicSite, tenant, mailDomain] = await Promise.all([
     getPensionSettings().catch(() => null),
     getEmailSettings().catch(() => null),

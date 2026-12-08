@@ -12,6 +12,10 @@ import { loadPublicSiteConfig } from "@/features/public-site/loaders";
 import { requestOrigin } from "@/lib/tenant/site-url";
 import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
 import { getLocale, getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
+import { redirect } from "@/i18n/navigation";
+import { siteOffersLocale } from "@/features/public-site/domain/languages";
+import { isStaffOnlyPath } from "@/lib/tenant/domain-routing";
 import type { Metadata } from "next";
 import "@/styles/features/public/public-site.css";
 import "@/styles/features/public/public-site-v2.css";
@@ -39,6 +43,13 @@ export default async function PublicLayout({ children }: { children: React.React
     requestOrigin(),
     resolveTenantCountryForRequest(),
   ]);
+
+  // A language the site is not offered in (an old link, a typed address) opens
+  // the same page in the main language. Staff pages keep the staff's language.
+  if (!siteOffersLocale(config, locale)) {
+    const path = (await headers()).get("x-admin-path") || "/";
+    if (!isStaffOnlyPath(path)) redirect({ href: path, locale: config.primaryLocale });
+  }
 
   const style = resolvePublicSiteStyle(
     config.themeId,

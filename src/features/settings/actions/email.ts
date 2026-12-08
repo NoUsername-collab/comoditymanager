@@ -2,7 +2,7 @@
 
 import { requireStaffPermission } from "@/lib/auth/require-staff";
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { logAdminActivityFromSession } from "@/services/activity-log";
 import { parseEmailSettingsPartial } from "@/domain/settings/schemas/email";
 import { getTranslations } from "next-intl/server";
@@ -58,7 +58,7 @@ export async function updateEmailSettingsAction(
       entityType: "settings",
       summary: "Email notification settings updated",
     });
-    bustPensionSettingsCache(await resolveTenantIdForData());
+    bustPensionSettingsCache(await requireTenantIdForData());
     return { ok: true };
   } catch (e) {
     return { ok: false, error: settingsActionErrorMessage(e, t) };
@@ -91,7 +91,7 @@ export async function sendTestEmailAction(): Promise<
   const { testEmailTemplate } = await import("@/lib/email/templates");
   const { getEmailSettings } = await import("@/services/email-settings");
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const [identity, emailSettings, tenant] = await Promise.all([
     resolveTransactionalEmailIdentity(),
     getEmailSettings(),

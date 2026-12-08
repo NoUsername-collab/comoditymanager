@@ -20,6 +20,7 @@ import { createProxySupabase, type ProxySupabase } from "@/lib/proxy/edge-sessio
 import { intlMiddleware, publicSiteIntlMiddleware } from "@/lib/proxy/intl";
 import { redirectToPath } from "@/lib/proxy/redirect";
 import { withRequestHeaderOverrides } from "@/lib/proxy/forward-headers";
+import { legacySettingsRedirect } from "@/domain/settings/settings-nav";
 
 type TenantHostRef = { slug: string } | { customDomain: string };
 type User = { id: string; email?: string };
@@ -192,6 +193,16 @@ export async function runTenantAppProxy(
 
   if (path === "/landing" || path === "/signup" || path === "/preturi") {
     return redirectToPath(request, "/");
+  }
+
+  // Old settings addresses, sent on before any page renders (same language prefix).
+  const legacyTarget = legacySettingsRedirect(path, request.nextUrl.searchParams);
+  if (legacyTarget) {
+    const url = request.nextUrl.clone();
+    const prefix = url.pathname.slice(0, url.pathname.length - path.length);
+    url.pathname = `${prefix}${legacyTarget}`;
+    url.searchParams.delete("section");
+    return NextResponse.redirect(url);
   }
 
   // Staff and guest-app pages follow the browser's language; the public site keeps the one in its address.

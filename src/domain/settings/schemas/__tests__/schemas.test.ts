@@ -44,6 +44,8 @@ describe("settings schemas", () => {
       bookingEnabled: true,
       bookingNavPosition: "nav",
       usePrimaryContact: true,
+      primaryLocale: "ro",
+      locales: ["ro"],
       hero: {},
       contact: {},
       seo: {},
@@ -51,6 +53,30 @@ describe("settings schemas", () => {
       sections: [],
     });
     expect(result.ok).toBe(true);
+  });
+
+  it("accepts a main language only among the languages the site is offered in", () => {
+    const withLanguages = (primaryLocale: string, locales: string[]) =>
+      parsePublicSiteSettingsInput({
+        templateId: "classic",
+        themeId: "noir",
+        published: true,
+        bookingEnabled: true,
+        bookingNavPosition: "nav",
+        usePrimaryContact: true,
+        primaryLocale,
+        locales,
+        hero: {},
+        contact: {},
+        seo: {},
+        bookingNotice: emptyBookingNotice,
+        sections: [],
+      }).ok;
+    expect(withLanguages("en", ["ro", "en"])).toBe(true);
+    expect(withLanguages("bg", ["ro", "en"])).toBe(false);
+    expect(withLanguages("ro", ["ro", "ro"])).toBe(false);
+    expect(withLanguages("ro", [])).toBe(false);
+    expect(withLanguages("de", ["de"])).toBe(false);
   });
 
   it("strips leftover jsonb keys so studio save is not rejected", () => {
@@ -61,6 +87,8 @@ describe("settings schemas", () => {
       bookingEnabled: true,
       bookingNavPosition: "nav",
       usePrimaryContact: true,
+      primaryLocale: "ro",
+      locales: ["ro"],
       hero: { title: { en: "Stay" }, overlay: true },
       contact: { email: null },
       seo: {},
@@ -92,6 +120,8 @@ describe("settings schemas", () => {
         bookingEnabled: true,
         bookingNavPosition: "nav",
         usePrimaryContact: true,
+        primaryLocale: "ro",
+        locales: ["ro"],
         hero: {},
         contact: {},
         seo: {},
@@ -110,6 +140,8 @@ describe("settings schemas", () => {
       bookingEnabled: true,
       bookingNavPosition: "nav",
       usePrimaryContact: true,
+      primaryLocale: "ro",
+      locales: ["ro"],
       hero: { ctaPrimaryHref: "javascript:alert(1)" },
       contact: {},
       seo: {},
@@ -127,6 +159,8 @@ describe("settings schemas", () => {
       bookingEnabled: true,
       bookingNavPosition: "nav",
       usePrimaryContact: true,
+      primaryLocale: "ro",
+      locales: ["ro"],
       hero: {},
       contact: { facebook: "javascript:alert(1)" },
       seo: {},

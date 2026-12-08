@@ -36,6 +36,8 @@ const config: PublicSiteConfig = {
   chrome: { menu: [{ id: "home", kind: "home", label: {} }] },
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro",
+  locales: ["ro", "en", "bg"],
   sections: [
     {
       id: "11111111-1111-4111-8111-111111111111",
@@ -74,7 +76,7 @@ describe("site templates", () => {
   });
 
   it("restyle and reorder the first page, keeping every text", () => {
-    const draft = buildPublicSiteStudioDraft(config, "ro");
+    const draft = buildPublicSiteStudioDraft(config);
     const applied = applySiteTemplate(draft, siteTemplate("mountain")!, newKey);
 
     expect(applied).toMatchObject({ templateId: "classic", themeId: "alpine", fontId: "lora" });
@@ -102,7 +104,7 @@ describe("site templates", () => {
   });
 
   it("add their pages, named in every language and in the menu, once", () => {
-    const draft = buildPublicSiteStudioDraft(config, "en");
+    const draft = { ...buildPublicSiteStudioDraft(config), editLocale: "en" as "ro" | "en" | "bg" };
     const once = applySiteTemplate(draft, siteTemplate("farm")!, newKey);
     expect(once.pages.map((page) => page.slug)).toEqual(["restaurant", "despre-noi"]);
     expect(once.pages[1]!.copy).toMatchObject({
@@ -119,7 +121,7 @@ describe("site templates", () => {
 
   it("leave a site that saves and passes the schema", () => {
     for (const template of SITE_TEMPLATES) {
-      let draft = buildPublicSiteStudioDraft(config, "ro");
+      let draft = buildPublicSiteStudioDraft(config);
       draft = patchStudioSection(draft, draft.sections[0]!.key, (section) =>
         setSectionField(section, "ro", "title", "Bine ați venit"),
       );
@@ -132,7 +134,7 @@ describe("site templates", () => {
 
 describe("what a template replaces", () => {
   it("counts the sections whose own look gives way to the template's", () => {
-    const draft = buildPublicSiteStudioDraft(config, "ro");
+    const draft = buildPublicSiteStudioDraft(config);
     // The intro has its own background; the mountain template sets none on it.
     expect(templateReplacedStyles(draft, siteTemplate("mountain")!)).toBe(1);
     // Applied, nothing of the operator's own is left to replace.

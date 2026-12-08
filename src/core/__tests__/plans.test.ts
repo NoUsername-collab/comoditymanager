@@ -179,3 +179,23 @@ describe("PLAN_CONFIGS", () => {
     });
   });
 });
+
+describe("public-site photo limits", () => {
+  it("give each larger plan more photos and more room", () => {
+    const order = ["free", "essential", "professional", "business"] as const;
+    for (let i = 1; i < order.length; i++) {
+      expect(PLAN_CONFIGS[order[i]].maxPhotos).toBeGreaterThan(
+        PLAN_CONFIGS[order[i - 1]].maxPhotos,
+      );
+      expect(PLAN_CONFIGS[order[i]].maxMediaMb).toBeGreaterThan(
+        PLAN_CONFIGS[order[i - 1]].maxMediaMb,
+      );
+    }
+  });
+
+  it("leave room for every allowed photo at its shrunk size (about 0.4 MB)", () => {
+    for (const plan of Object.values(PLAN_CONFIGS)) {
+      expect(plan.maxMediaMb).toBeGreaterThanOrEqual(plan.maxPhotos * 0.4);
+    }
+  });
+});

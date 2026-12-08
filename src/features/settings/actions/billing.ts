@@ -2,7 +2,7 @@
 
 import { getLocale } from "next-intl/server";
 import { requireStaff } from "@/lib/auth/require-staff";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { requestOrigin } from "@/lib/tenant/site-url";
 import { isCardPlan } from "@/domain/billing/subscription";
 import { createBillingPortal, createSubscriptionCheckout } from "@/services/billing";
@@ -23,7 +23,7 @@ async function ownerContext() {
   const { memberRole } = await requireStaff();
   if (memberRole !== "owner") return null;
   const [tenantId, origin, locale] = await Promise.all([
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     requestOrigin(),
     getLocale(),
   ]);

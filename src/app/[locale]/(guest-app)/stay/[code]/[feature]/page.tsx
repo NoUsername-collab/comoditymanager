@@ -1,6 +1,6 @@
 import { GuestAppFeatureScreen } from "@/features/guest-app/GuestAppFeatureScreen";
 import { parseGuestAppFeatureSlug } from "@/domain/guest-app/routes";
-import { visibleGuestAppFeaturesForBooking } from "@/features/guest-app/feature-labels";
+import { shownGuestAppFeatures } from "@/features/guest-app/feature-labels";
 import { loadGuestStayFeature } from "@/features/guest-app/loaders";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -17,11 +17,8 @@ export default async function GuestStayFeaturePage({
   const loaded = await loadGuestStayFeature(code, locale);
   if (!loaded.ok) notFound();
 
-  const visible = visibleGuestAppFeaturesForBooking(
-    loaded.session.settings,
-    loaded.session.booking,
-  );
-  if (!visible.some((f) => f.id === featureId)) notFound();
+  // A section switched off, or with nothing in it yet, has no page.
+  if (!shownGuestAppFeatures(loaded.ctx).some((f) => f.id === featureId)) notFound();
 
   return (
     <GuestAppFeatureScreen

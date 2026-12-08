@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { revalidateTag } from "next/cache";
 import { requireAnyStaff } from "@/lib/auth/require-admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { revalidateBookingOperativeSurfaces } from "@/lib/cache/revalidate-admin";
 import { getTranslations } from "next-intl/server";
 import { getCheckinSettings } from "@/services/checkin/settings";
@@ -123,7 +123,7 @@ export async function updateCheckinPaymentAction(
     );
 
     after(async () => {
-      const tenantId = await resolveTenantIdForData();
+      const tenantId = await requireTenantIdForData();
       revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
       revalidateTag(CACHE_TAGS.checkins, "max");
       revalidateBookingOperativeSurfaces(bookingId, tenantId);

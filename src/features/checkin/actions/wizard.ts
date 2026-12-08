@@ -3,7 +3,7 @@
 import { revalidateTag } from "next/cache";
 import { requireAnyStaff } from "@/lib/auth/require-admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import {
   revalidateBookingOperativeSurfaces,
   revalidateBookingSurfacesExtended,
@@ -128,7 +128,7 @@ export async function loadCheckinWizardContextAction(
 
     if (existingCheckin && !booking.actual_check_in_at) {
       await syncBookingOperativeCheckInFromRecord(bookingId, existingCheckin);
-      const tenantId = await resolveTenantIdForData();
+      const tenantId = await requireTenantIdForData();
       revalidateBookingSurfacesExtended({ bookingId, tenantId, includeHistoric: true });
       booking = {
         ...booking,
@@ -304,7 +304,7 @@ export async function createCheckinAction(formData: FormData): Promise<CreateChe
     const checkinId = await createCheckin(checkinData, settings, bookingForCheckin);
     timer.mark("createCheckin");
 
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
     revalidateBookingOperativeSurfaces(bookingId, tenantId);
 
@@ -414,7 +414,7 @@ export async function updateCheckinAction(formData: FormData): Promise<CreateChe
 
     await updateCheckin(checkinId, checkinData, settings, bookingForCheckin);
 
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
     revalidateBookingOperativeSurfaces(bookingId, tenantId);
 

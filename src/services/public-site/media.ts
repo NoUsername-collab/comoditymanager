@@ -6,9 +6,38 @@ import {
   validatePublicSiteUpload,
   type PublicSiteMediaKind,
 } from "@/domain/public-site/media";
+import { getPlanConfig } from "@/core/config/plans";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
+import { prepareImageForWeb } from "@/services/public-site/image-prepare";
 
-type PublicSiteMediaUploadError = "kind" | "empty" | "tooLarge" | "type" | "tenant" | "storage";
+type PublicSiteMediaUploadError =
+  | "kind"
+  | "empty"
+  | "tooLarge"
+  | "type"
+  | "tenant"
+  | "storage"
+  /** The plan's room for public-site files is full. */
+  | "quota";
+
+const MB = 1024 * 1024;
+
+/** What the property's plan allows and what its files already take, in bytes. */
+async function mediaRoom(
+  supabase: ReturnType<typeof createPublicAdminClient>,
+  tenantId: string,
+): Promise<{ usedBytes: number; maxBytes: number } | null> {
+  const [tenant, usage] = await Promise.all([
+    supabase.from("tenants").select("plan_id").eq("id", tenantId).maybeSingle(),
+    supabase.rpc("public_site_media_usage", { p_tenant_id: tenantId }).single(),
+  ]);
+  if (tenant.error || !tenant.data || usage.error || !usage.data) return null;
+  const plan = getPlanConfig(String(tenant.data.plan_id ?? "free"));
+  return {
+    usedBytes: Number((usage.data as { bytes: number | string }).bytes),
+    maxBytes: plan.maxMediaMb * MB,
+  };
+}
 
 type PublicSiteMediaUploadResult =
   { ok: true; url: string; path: string } | { ok: false; reason: PublicSiteMediaUploadError };
@@ -42,17 +71,34 @@ export async function uploadPublicSiteImage(args: {
     return { ok: false, reason: validated.reason };
   }
 
+  // The file goes public and is stored for good: shrunk to what a website
+  // needs, and without GPS position, phone or date, only the pixels.
+  const image = await prepareImageForWeb(args.bytes, validated.mime);
+  if (!image) {
+    return { ok: false, reason: "type" };
+  }
+
   const supabase = createPublicAdminClient();
+  const room = await mediaRoom(supabase, args.tenantId);
+  if (!room) {
+    return { ok: false, reason: "storage" };
+  }
+  if (room.usedBytes + image.bytes.byteLength > room.maxBytes) {
+    return { ok: false, reason: "quota" };
+  }
+
   await ensurePublicSiteMediaBucket(supabase);
 
   const fileId = crypto.randomUUID();
-  const path = publicSiteObjectPath(args.tenantId, validated.kind, fileId, validated.ext);
+  const path = publicSiteObjectPath(args.tenantId, validated.kind, fileId, image.ext);
 
-  const { error } = await supabase.storage.from(PUBLIC_SITE_MEDIA_BUCKET).upload(path, args.bytes, {
-    contentType: validated.mime,
-    cacheControl: "31536000",
-    upsert: false,
-  });
+  const { error } = await supabase.storage
+    .from(PUBLIC_SITE_MEDIA_BUCKET)
+    .upload(path, image.bytes, {
+      contentType: image.mime,
+      cacheControl: "31536000",
+      upsert: false,
+    });
 
   if (error) {
     return { ok: false, reason: "storage" };

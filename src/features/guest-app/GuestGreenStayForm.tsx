@@ -110,7 +110,11 @@ export function GuestGreenStayForm({
             />
           </label>
           {error ? <p className="guest-app__form-error">{error}</p> : null}
-          <button type="submit" className="guest-app__btn-primary" disabled={pending}>
+          <button
+            type="submit"
+            className="guest-btn guest-btn--primary guest-btn--block"
+            disabled={pending}
+          >
             {pending ? t("submitting") : t("submit")}
           </button>
         </>

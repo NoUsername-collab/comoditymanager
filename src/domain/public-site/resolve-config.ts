@@ -121,6 +121,8 @@ export function buildPublicSiteConfigFromInput(
       chrome: input.chrome,
       pages: input.pages,
       untranslatedCopy: input.untranslatedCopy,
+      primaryLocale: input.primaryLocale,
+      locales: input.locales,
     },
     sections,
     {

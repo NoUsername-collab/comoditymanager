@@ -87,7 +87,7 @@ export function GuestReceptionRequestForm({ accessCode, requests }: Props) {
         {error ? <p className="guest-app__form-error">{error}</p> : null}
         <button
           type="submit"
-          className="guest-app__btn-primary"
+          className="guest-btn guest-btn--primary guest-btn--block"
           disabled={pending || message.trim().length < 2}
         >
           {pending ? t("submitting") : t("submit")}

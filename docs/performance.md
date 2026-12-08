@@ -102,7 +102,7 @@ CSS admin: `admin-features` fără settings (~650 linii + teme); gantt/checkin C
 
 | Pattern | Fix |
 |---------|-----|
-| `requireTenantIdForData()` called 10+× per render | `React.cache()` in guards + resolve-id |
+| `requireTenantIdForData()` called 10+× per render | `React.cache()` in guards |
 | Statistics report recomputed every request | `unstable_cache` 120s, tenant-scoped |
 | Month compare + dashboard share stats base | `loadStatisticsBaseDataForTenant` + cross-request cache |
 | Building dashboard availability stays | `unstable_cache` 45s on `loadStaysForAvailability` |

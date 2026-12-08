@@ -15,6 +15,11 @@ import {
   type TranslationGroup,
   type TranslationRow,
 } from "@/features/public-site/editor/model/translation";
+import {
+  addSiteLocale,
+  removeSiteLocale,
+  setPrimaryLocale,
+} from "@/features/public-site/editor/model/studio-draft";
 import { usePublicSiteEditor } from "@/features/public-site/editor/ui/PublicSiteEditorKit";
 
 /** Lines a box needs for the longer of the two texts, a few at most. */
@@ -28,38 +33,162 @@ function rowsFor(...texts: string[]): number {
 }
 
 /**
- * Every text of the site on one screen: the language translated from on the
- * left, the language being edited on the right. Typing here is the same edit as
- * in the text's own screen, so undo, the preview and the save all follow.
+ * The site's languages and their translations. The operator writes the site in
+ * its main language everywhere else; here they pick which other languages
+ * visitors can choose and translate each one, the main language beside it.
+ * Typing here is the same edit as in the text's own screen, so undo, the
+ * preview and the save all follow.
  */
 export function PublicSiteTranslatePanel({
   stock,
   progress,
+  target,
+  onTargetChange,
 }: {
   /** The site's default texts, which do not count as a translation of the operator's own. */
   stock: PublicStockCopy;
-  /** Each language's progress, as the language tabs show it. */
+  /** Each language's progress. */
   progress: Record<PublicLocale, number>;
+  /** The language being translated into; null while the site is in its main language only. */
+  target: PublicLocale | null;
+  onTargetChange: (locale: PublicLocale) => void;
 }) {
   const t = useTranslations("admin.pages.publicSite");
   const te = useTranslations("admin.pages.publicSite.editor");
   const { draft, setDraft, readOnly } = usePublicSiteEditor();
-  const to = draft.editLocale;
-
-  // Translate from the most complete other language unless one was picked.
-  const others = PUBLIC_LOCALES.filter((locale) => locale !== to);
-  const best = [...others].sort((a, b) => progress[b] - progress[a])[0]!;
-  const [picked, setPicked] = useState<PublicLocale | null>(null);
-  const from = picked && picked !== to ? picked : best;
   const [onlyMissing, setOnlyMissing] = useState(false);
+  const primary = draft.primaryLocale;
+  const language = (locale: PublicLocale) => t(`localeTab_${locale}`);
+  const translations = draft.locales.filter((locale) => locale !== primary);
+  const addable = PUBLIC_LOCALES.filter((locale) => !draft.locales.includes(locale));
 
-  const groups = translationGroups(draft, from, to, stock);
+  return (
+    <div className="pub-translate">
+      <section className="pub-langs" aria-label={te("translate.languagesAria")}>
+        <ul className="pub-langs__list">
+          <li className="pub-langs__item pub-langs__item--primary">
+            <span className="pub-langs__name">{language(primary)}</span>
+            <span className="pub-langs__badge">{te("translate.primary")}</span>
+          </li>
+          {translations.map((locale) => (
+            <li
+              key={locale}
+              className="pub-langs__item"
+              data-active={locale === target ? "1" : undefined}
+            >
+              <button
+                type="button"
+                className="pub-langs__pick"
+                aria-pressed={locale === target}
+                onClick={() => onTargetChange(locale)}
+              >
+                <span className="pub-langs__name">{language(locale)}</span>
+                <span
+                  className="pub-langs__progress"
+                  data-complete={progress[locale] === 100 ? "1" : undefined}
+                >
+                  {progress[locale] === 100
+                    ? te("translate.complete")
+                    : te("translate.percent", { percent: progress[locale] })}
+                </span>
+              </button>
+              {readOnly ? null : (
+                <button
+                  type="button"
+                  className="pub-langs__remove"
+                  onClick={() => setDraft((d) => removeSiteLocale(d, locale))}
+                  aria-label={te("translate.remove", { language: language(locale) })}
+                  title={te("translate.removeHint")}
+                >
+                  ×
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {readOnly || addable.length === 0 ? null : (
+          <div className="pub-langs__add">
+            {addable.map((locale) => (
+              <button
+                key={locale}
+                type="button"
+                className="pub-langs__add-btn"
+                onClick={() => {
+                  setDraft((d) => addSiteLocale(d, locale));
+                  onTargetChange(locale);
+                }}
+              >
+                {te("translate.add", { language: language(locale) })}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <p className="pub-langs__hint">
+          {translations.length === 0
+            ? te("translate.onlyPrimary", { language: language(primary) })
+            : te("translate.fallbackHint", { language: language(primary) })}
+        </p>
+
+        {readOnly || translations.length === 0 ? null : (
+          <label className="pub-langs__primary">
+            <span>{te("translate.primaryLabel")}</span>
+            <select
+              value={primary}
+              onChange={(e) => setDraft((d) => setPrimaryLocale(d, e.target.value as PublicLocale))}
+            >
+              {draft.locales.map((locale) => (
+                <option key={locale} value={locale}>
+                  {language(locale)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
+
+      {target ? (
+        <TranslationRows
+          from={primary}
+          to={target}
+          stock={stock}
+          onlyMissing={onlyMissing}
+          onOnlyMissingChange={setOnlyMissing}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** Every text of the site, the main language beside the one being written. */
+function TranslationRows({
+  from,
+  to,
+  stock,
+  onlyMissing: missingOnly,
+  onOnlyMissingChange,
+}: {
+  from: PublicLocale;
+  to: PublicLocale;
+  stock: PublicStockCopy;
+  onlyMissing: boolean;
+  onOnlyMissingChange: (value: boolean) => void;
+}) {
+  const t = useTranslations("admin.pages.publicSite");
+  const te = useTranslations("admin.pages.publicSite.editor");
+  const { draft, setDraft, readOnly: locked } = usePublicSiteEditor();
+  const name = (locale: PublicLocale) => t(`localeTab_${locale}`);
+  const stockCopy = stock;
+  const groups = translationGroups(draft, from, to, stockCopy);
   const missing = missingCount(groups);
   const shown = groups
-    .map((group) => ({ ...group, rows: onlyMissing ? group.rows.filter(rowMissing) : group.rows }))
+    .map((group) => ({
+      ...group,
+      rows: missingOnly ? group.rows.filter(rowMissing) : group.rows,
+    }))
     .filter((group) => group.rows.length > 0);
 
-  const language = (locale: PublicLocale) => t(`localeTab_${locale}`);
   const groupTitle = (group: TranslationGroup) =>
     group.part
       ? te(`translate.parts.${group.part}`)
@@ -72,24 +201,16 @@ export function PublicSiteTranslatePanel({
   };
 
   return (
-    <div className="pub-translate">
+    <>
       <div className="pub-translate__bar">
-        <label className="pub-translate__from">
-          <span>{te("translate.from")}</span>
-          <select value={from} onChange={(e) => setPicked(e.target.value as PublicLocale)}>
-            {others.map((locale) => (
-              <option key={locale} value={locale}>
-                {language(locale)}
-              </option>
-            ))}
-          </select>
-          <span>{te("translate.into", { language: language(to) })}</span>
-        </label>
+        <p className="pub-translate__from">
+          {te("translate.direction", { from: name(from), to: name(to) })}
+        </p>
         <label className="pub-translate__filter">
           <input
             type="checkbox"
-            checked={onlyMissing}
-            onChange={(e) => setOnlyMissing(e.target.checked)}
+            checked={missingOnly}
+            onChange={(e) => onOnlyMissingChange(e.target.checked)}
           />
           <span>{te("translate.onlyMissing", { count: missing })}</span>
         </label>
@@ -98,7 +219,7 @@ export function PublicSiteTranslatePanel({
       {shown.length === 0 ? (
         <p className="pub-editor-tabhint" role="status">
           {missing === 0
-            ? te("translate.allDone", { language: language(to) })
+            ? te("translate.allDone", { language: name(to) })
             : te("translate.nothing")}
         </p>
       ) : null}
@@ -107,27 +228,21 @@ export function PublicSiteTranslatePanel({
         <section key={group.id} className="pub-translate__group" aria-label={groupTitle(group)}>
           <h3 className="pub-translate__group-title">{groupTitle(group)}</h3>
           <div className="pub-translate__head" aria-hidden>
-            <span>{language(from)}</span>
-            <span>{language(to)}</span>
+            <span>{name(from)}</span>
+            <span>{name(to)}</span>
           </div>
           {group.rows.map((row) => {
             const id = `pub-translate-${row.path.replace(/[^a-z0-9]/gi, "-")}`;
+            const todo = rowMissing(row);
             return (
               <div
                 key={row.path}
                 className="pub-translate__row"
-                data-missing={rowMissing(row) ? "1" : undefined}
+                data-missing={todo ? "1" : undefined}
               >
                 <label className="pub-translate__label" htmlFor={id}>
                   {rowLabel(row)}
-                  {row.copied ? (
-                    <em className="pub-translate__copied">{te("translate.copied")}</em>
-                  ) : row.stock ? (
-                    <em className="pub-translate__copied">{te("translate.stock")}</em>
-                  ) : row.target.trim() && row.target.trim() === row.source.trim() ? (
-                    // A name reads the same everywhere; a sentence probably was never translated.
-                    <em className="pub-translate__same">{te("translate.same")}</em>
-                  ) : null}
+                  {todo ? <em className="pub-translate__todo">{te("translate.todo")}</em> : null}
                 </label>
                 <p className="pub-translate__source" lang={from}>
                   {row.source || (
@@ -140,10 +255,10 @@ export function PublicSiteTranslatePanel({
                   lang={to}
                   rows={rowsFor(row.source, row.target)}
                   value={row.target}
-                  readOnly={readOnly}
+                  readOnly={locked}
                   onChange={(e) => {
                     const value = e.target.value;
-                    setDraft((d) => setTranslation(d, d.editLocale, row.path, value));
+                    setDraft((d) => setTranslation(d, to, row.path, value));
                   }}
                 />
               </div>
@@ -151,6 +266,6 @@ export function PublicSiteTranslatePanel({
           })}
         </section>
       ))}
-    </div>
+    </>
   );
 }

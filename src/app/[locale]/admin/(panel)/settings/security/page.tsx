@@ -8,6 +8,7 @@ import { isFactoryResetEnabled } from "@/services/database-reset";
 import { loadSettingsStaffContext } from "@/lib/settings/page-context";
 import { GuestRetentionPanel } from "@/features/settings/ui/GuestRetentionPanel";
 import { getGuestRetentionMonths } from "@/services/guest-privacy";
+import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -27,9 +28,13 @@ export default async function SettingsSecurityPage({
 
   const isOwner = ctx.staff.memberRole === "owner";
   const showFactoryReset = isOwner && isFactoryResetEnabled();
-  const [tPrivacy, retentionMonths] = isOwner
-    ? await Promise.all([getTranslations("admin.guests.privacy"), getGuestRetentionMonths()])
-    : [null, null];
+  const [tPrivacy, retentionMonths, country] = isOwner
+    ? await Promise.all([
+        getTranslations("admin.guests.privacy"),
+        getGuestRetentionMonths(),
+        resolveTenantCountryForRequest(),
+      ])
+    : [null, null, null];
   const tLocation = showFactoryReset ? await getTranslations("admin.pages.settingsLocation") : null;
 
   return (
@@ -50,7 +55,7 @@ export default async function SettingsSecurityPage({
       </SettingsSection>
       {tPrivacy && retentionMonths != null ? (
         <SettingsSection title={tPrivacy("retentionTitle")} description={tPrivacy("retentionDesc")}>
-          <GuestRetentionPanel months={retentionMonths} />
+          <GuestRetentionPanel months={retentionMonths} country={country ?? "RO"} />
         </SettingsSection>
       ) : null}
       {showFactoryReset && tLocation ? (

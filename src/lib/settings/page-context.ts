@@ -13,7 +13,7 @@ import { canStaffPermission } from "@/domain/settings/team-permissions";
 import { localeRedirect as redirect } from "@/i18n/server-redirect";
 import type { SettingsAlert } from "@/components/admin/settings/SettingsAlerts";
 import { hasTeamBesidesOwner } from "@/services/tenant-members";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 
 export const loadSettingsStaffContext = cache(async () => {
   const [staff, pensionResult, hasTeam] = await Promise.all([
@@ -25,7 +25,7 @@ export const loadSettingsStaffContext = cache(async () => {
         error: e instanceof Error ? e.message : "generic",
       })),
     // Team-only settings stay hidden until the owner invites someone.
-    resolveTenantIdForData()
+    requireTenantIdForData()
       .then(hasTeamBesidesOwner)
       .catch(() => true),
   ]);

@@ -26,6 +26,8 @@ const baseRow = {
   chrome: {},
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro" as const,
+  locales: ["ro", "en", "bg"] as ("ro" | "en" | "bg")[],
 };
 
 const fallbackSections = [
@@ -187,6 +189,8 @@ describe("buildPublicSiteConfigFromInput", () => {
         chrome: {},
         pages: {},
         untranslatedCopy: {},
+        primaryLocale: "ro",
+        locales: ["ro", "en", "bg"],
         sections: [{ sectionType: "intro", sortOrder: 10, visible: false, payload: {} }],
         sitePages: [],
       },

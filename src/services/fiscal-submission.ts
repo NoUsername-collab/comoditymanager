@@ -1,6 +1,6 @@
 import type { TenantCountry } from "@/domain/fiscal/country-fiscal-profile";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
 import type { FiscalSubmissionStatus, FiscalSubmitContext } from "@/domain/fiscal/fiscal-provider";
 import { createAnafFiscalProvider } from "@/domain/fiscal/providers/anaf-stub";
@@ -144,7 +144,7 @@ export async function enqueueFiscalSubmission(
   invoiceId: string,
   tenantId?: string,
 ): Promise<{ ok: true; jobId: string } | { ok: false; error: string }> {
-  const resolvedTenantId = tenantId ?? (await resolveTenantIdForData());
+  const resolvedTenantId = tenantId ?? (await requireTenantIdForData());
   const [settings, tenantCountry] = await Promise.all([
     getTenantFiscalSettingsForTenant(resolvedTenantId),
     tenantId != null
@@ -218,7 +218,7 @@ export async function getFiscalStatusMapForInvoices(
   invoiceIds: string[],
 ): Promise<Record<string, FiscalSubmissionStatus>> {
   if (invoiceIds.length === 0) return {};
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
 
   const { data, error } = await supabase

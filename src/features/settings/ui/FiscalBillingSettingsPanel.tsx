@@ -241,13 +241,6 @@ export function FiscalBillingSettingsPanel({
 
   return (
     <div className="fiscal-settings">
-      <div className="fiscal-settings__head">
-        <div>
-          <h3 className="checkin-settings__title">{t("title")}</h3>
-          <p className="checkin-settings__note">{t("subtitle")}</p>
-        </div>
-      </div>
-
       <div className="fiscal-settings__profile">
         <div className="fiscal-settings__country-badge">
           {profile.countryName[locale] ?? profile.countryName.ro}

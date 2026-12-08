@@ -2,11 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { resolveGuestAccessByCode } from "@/services/guest-app/access";
-import { getGuestAppPublicDb } from "@/services/guest-app/public-db";
-import { withTenantId } from "@/lib/tenant/scope";
+import {
+  addGuestReceptionRequest,
+  saveGuestFeedback,
+  saveGuestGreenStayRequest,
+  saveGuestPrecheckin,
+  type GuestSubmissionResult,
+} from "@/services/guest-app/submissions";
 import { runInPublicBookingMode } from "@/lib/tenant/scope";
 import { enforceRateLimit, getClientIp, RATE_LIMIT_GUEST_STAY_ACTION } from "@/lib/rate-limit";
-import { GUEST_RECEPTION_REQUEST_LIMIT } from "@/domain/guest-app/reception-request";
 import {
   guestFeedbackInputSchema,
   guestGreenStayInputSchema,
@@ -27,6 +31,10 @@ async function assertGuestStayActionRateLimit(): Promise<GuestStayActionResult |
     return { ok: false, error: "rateLimited" };
   }
   return null;
+}
+
+function failed(result: Exclude<GuestSubmissionResult, "ok">): GuestStayActionResult {
+  return { ok: false, error: result === "failed" ? "generic" : result };
 }
 
 async function withGuestSession(accessCode: string) {
@@ -78,31 +86,19 @@ export async function submitGuestPrecheckinAction(input: {
   const birthDateValue = birthDate?.trim() || null;
 
   try {
-    const { tenantId, supabase } = await getGuestAppPublicDb();
-    const { error } = await supabase.from("guest_precheckin_submissions").upsert(
-      withTenantId(tenantId, {
-        booking_id: gate.session.booking.id,
-        guest_last_name: lastName,
-        guest_first_name: firstName,
-        guest_phone: phone,
-        guest_email: email?.trim() || null,
-        document_type: docType,
-        document_number: documentNumber?.trim() || null,
-        national_id: nationalId?.trim() || null,
-        birth_date: birthDateValue,
-        nationality: nationality?.trim() || null,
-        notes: notes?.trim() || null,
-        submitted_at: new Date().toISOString(),
-      }),
-      { onConflict: "booking_id" },
-    );
-
-    if (error) {
-      if (error.message.includes("guest_precheckin_submissions")) {
-        return { ok: false, error: "migration" };
-      }
-      return { ok: false, error: "generic" };
-    }
+    const result = await saveGuestPrecheckin(gate.session.booking.id, {
+      lastName,
+      firstName,
+      phone,
+      email: email?.trim() || null,
+      documentType: docType,
+      documentNumber: documentNumber?.trim() || null,
+      nationalId: nationalId?.trim() || null,
+      birthDate: birthDateValue,
+      nationality: nationality?.trim() || null,
+      notes: notes?.trim() || null,
+    });
+    if (result !== "ok") return failed(result);
 
     revalidatePath(`/stay/${gate.session.accessCode}`);
     revalidatePath(`/stay/${gate.session.accessCode}/check-in`);
@@ -133,23 +129,11 @@ export async function submitGuestGreenStayAction(input: {
   const { skipDate, note } = parsed.data;
 
   try {
-    const { tenantId, supabase } = await getGuestAppPublicDb();
-    const { error } = await supabase.from("guest_green_stay_requests").upsert(
-      withTenantId(tenantId, {
-        booking_id: gate.session.booking.id,
-        skip_date: skipDate,
-        note: note?.trim() || null,
-        status: "pending",
-      }),
-      { onConflict: "booking_id,skip_date" },
-    );
-
-    if (error) {
-      if (error.message.includes("guest_green_stay_requests")) {
-        return { ok: false, error: "migration" };
-      }
-      return { ok: false, error: "generic" };
-    }
+    const result = await saveGuestGreenStayRequest(gate.session.booking.id, {
+      skipDate,
+      note: note?.trim() || null,
+    });
+    if (result !== "ok") return failed(result);
 
     revalidatePath(`/stay/${gate.session.accessCode}`);
     revalidatePath(`/stay/${gate.session.accessCode}/green-stay`);
@@ -173,37 +157,8 @@ export async function submitGuestReceptionRequestAction(input: {
   if (!gate.ok) return { ok: false, error: gate.error };
 
   try {
-    const { tenantId, supabase } = await getGuestAppPublicDb();
-    const { count, error: countError } = await supabase
-      .from("guest_reception_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("tenant_id", tenantId)
-      .eq("booking_id", gate.session.booking.id);
-
-    if (countError) {
-      if (countError.message.includes("guest_reception_requests")) {
-        return { ok: false, error: "migration" };
-      }
-      return { ok: false, error: "generic" };
-    }
-    if ((count ?? 0) >= GUEST_RECEPTION_REQUEST_LIMIT) {
-      return { ok: false, error: "tooMany" };
-    }
-
-    const { error } = await supabase.from("guest_reception_requests").insert(
-      withTenantId(tenantId, {
-        booking_id: gate.session.booking.id,
-        message: parsed.data.message,
-        status: "pending",
-      }),
-    );
-
-    if (error) {
-      if (error.message.includes("guest_reception_requests")) {
-        return { ok: false, error: "migration" };
-      }
-      return { ok: false, error: "generic" };
-    }
+    const result = await addGuestReceptionRequest(gate.session.booking.id, parsed.data.message);
+    if (result !== "ok") return failed(result);
 
     revalidatePath(`/stay/${gate.session.accessCode}`);
     revalidatePath(`/stay/${gate.session.accessCode}/services`);
@@ -231,23 +186,8 @@ export async function submitGuestFeedbackAction(input: {
   const { stars, comment } = parsed.data;
 
   try {
-    const { tenantId, supabase } = await getGuestAppPublicDb();
-    const { error } = await supabase.from("guest_feedback").upsert(
-      withTenantId(tenantId, {
-        booking_id: gate.session.booking.id,
-        stars,
-        comment,
-        submitted_at: new Date().toISOString(),
-      }),
-      { onConflict: "booking_id" },
-    );
-
-    if (error) {
-      if (error.message.includes("guest_feedback")) {
-        return { ok: false, error: "migration" };
-      }
-      return { ok: false, error: "generic" };
-    }
+    const result = await saveGuestFeedback(gate.session.booking.id, { stars, comment });
+    if (result !== "ok") return failed(result);
 
     revalidatePath(`/stay/${gate.session.accessCode}`);
     return { ok: true };

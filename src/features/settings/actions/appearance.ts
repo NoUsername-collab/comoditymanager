@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { localeRedirect as redirect } from "@/i18n/server-redirect";
 import { requireStaff, requireStaffPermission } from "@/lib/auth/require-staff";
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { updatePensionSettings, updateStatisticsVisibility } from "@/services/pension-settings";
 import { parseStatisticsVisibility } from "@/domain/settings/statistics-visibility";
 import { logAdminActivityFromSession } from "@/services/activity-log";
@@ -46,7 +46,7 @@ export async function updateAppearanceSettingsAction(formData: FormData) {
     metadata: { admin_palette_key, admin_day_night, role: settings.role },
   });
 
-  bustPensionSettingsCache(await resolveTenantIdForData());
+  bustPensionSettingsCache(await requireTenantIdForData());
   revalidatePath("/admin/settings");
   revalidatePath("/admin/settings/appearance");
   await redirect("/admin/settings/appearance?saved=1");
@@ -73,7 +73,7 @@ export async function updateStatisticsVisibilityAction(
       summary: `Statistics visibility: ${visibility}`,
       metadata: { statistics_visibility: visibility },
     });
-    bustPensionSettingsCache(await resolveTenantIdForData());
+    bustPensionSettingsCache(await requireTenantIdForData());
     revalidatePath("/admin/statistics");
     revalidatePath("/admin/settings/team-permissions");
     return { ok: true };

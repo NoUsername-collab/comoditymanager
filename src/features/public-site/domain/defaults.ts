@@ -115,6 +115,8 @@ export function buildDefaultPublicSiteConfig(args: {
     chrome: { ...defaultPublicChrome(), ...args.chrome },
     pages: { ...defaultPublicPages(), ...args.pages },
     untranslatedCopy: {},
+    primaryLocale: "ro",
+    locales: ["ro"],
     sections: assignTemplateSectionSort(
       buildDefaultPublicSections(args.copy),
       args.templateId ?? "classic",

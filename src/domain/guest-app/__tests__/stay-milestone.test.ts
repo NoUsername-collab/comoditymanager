@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildGuestStayMilestones,
   countStayNights,
   resolveGuestPhaseHintKey,
   resolveGuestStayPhase,
@@ -57,9 +56,6 @@ describe("resolveGuestStayPhase", () => {
     };
     expect(resolveGuestStayPhase(input)).toBe("checked_in");
     expect(resolveGuestPhaseHintKey(input)).toBe("phase.checkoutToday");
-    expect(buildGuestStayMilestones(input).find((step) => step.state === "current")?.id).toBe(
-      "checked_out",
-    );
   });
 
   it("closes the stay the day after checkout", () => {

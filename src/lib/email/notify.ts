@@ -14,7 +14,7 @@ import {
   resolveTransactionalEmailIdentityForTenant,
   type TransactionalEmailIdentity,
 } from "@/services/email-identity";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantById } from "@/services/tenants";
 import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME } from "@/lib/constants";
 import { getPlanConfig } from "@/core/config/plans";
@@ -67,7 +67,7 @@ async function sendForCurrentTenant(
   message: Parameters<typeof sendEmail>[0],
   kind: TenantEmailKind,
 ) {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const tenant = await getTenantById(tenantId);
   if (!tenant) return sendEmail(message);
   if (!planAllowsEmailKind(getPlanConfig(tenant.plan_id).emailScope, kind)) {

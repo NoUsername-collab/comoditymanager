@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { getTenantScope } from "@/lib/tenant/scope";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 import type { CheckinSettings } from "@/domain/checkin/types";
 
@@ -264,13 +264,13 @@ const loadCheckinDeparturePolicy = cache((tenantId: string) =>
 
 /** Narrow fetch for Gantt departure policy — avoids full checkin settings row. */
 export async function getCheckinDeparturePolicy(): Promise<CheckinDeparturePolicy> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadCheckinDeparturePolicy(tenantId);
 }
 
 /** Per-request dedupe + 5min cross-request cache (busted via pensionSettings tag). */
 export async function getCheckinSettings(): Promise<CheckinSettings> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadCheckinSettings(tenantId);
 }
 

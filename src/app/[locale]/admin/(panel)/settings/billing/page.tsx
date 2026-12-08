@@ -4,7 +4,7 @@ import { SettingsPageLayout } from "@/components/admin/settings/SettingsPageLayo
 import { SettingsSection } from "@/components/admin/settings/SettingsSection";
 import { BillingPanel } from "@/features/settings/ui/BillingPanel";
 import { requireStaff } from "@/lib/auth/require-staff";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getPlanConfig } from "@/core/config/plans";
 import { CARD_PLANS, billingSituation, hasLiveSubscription } from "@/domain/billing/subscription";
 import { getTenantBilling, isCardPaymentAvailable } from "@/services/billing";
@@ -27,7 +27,7 @@ export default async function SettingsBillingPage({
     return null;
   }
 
-  const billing = await getTenantBilling(await resolveTenantIdForData());
+  const billing = await getTenantBilling(await requireTenantIdForData());
   if (!billing) {
     await redirect("/admin/settings");
     return null;

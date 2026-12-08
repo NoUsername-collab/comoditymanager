@@ -39,7 +39,8 @@ export default defineConfig({
         storageState: "e2e/.auth/admin.json",
       },
       dependencies: ["setup"],
-      testIgnore: /auth\.setup\.ts|mobile-compat\.spec\.ts/,
+      /* test-data-*.spec.ts run on static files: playwright.test-data.config.ts */
+      testIgnore: /auth\.setup\.ts|mobile-compat\.spec\.ts|test-data-.*\.spec\.ts/,
     },
 
     /* iPhone 13 — mobile compatibility smoke (390×844) */

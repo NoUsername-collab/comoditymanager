@@ -421,3 +421,15 @@ function generateTempPassword(): string {
   }
   return password;
 }
+
+/**
+ * Binds the signed-in user's session to the guesthouse of this host (app_metadata.tenant_id,
+ * read by row level security). Runs as the user: the database function checks the membership.
+ */
+export async function bindAuthTenantForHost(
+  userClient: import("@supabase/supabase-js").SupabaseClient,
+  tenantId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await userClient.rpc("bind_auth_tenant_for_host", { p_tenant_id: tenantId });
+  return error ? { ok: false, message: error.message } : { ok: true };
+}

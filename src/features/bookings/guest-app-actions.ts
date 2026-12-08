@@ -7,7 +7,7 @@ import { canStaffPermission } from "@/domain/settings/team-permissions";
 import { getTeamPermissions } from "@/services/pension-settings";
 import { resolveRequestTenant } from "@/lib/tenant/active";
 import { resolveTenantPublicSiteUrl } from "@/lib/tenant/site-url";
-import { getBookingById } from "@/services/bookings";
+import { bookingBelongsToTenant, getBookingById } from "@/services/bookings";
 import {
   issueGuestAccessForBooking,
   resolveGuestAccessLinkForBooking,
@@ -16,11 +16,10 @@ import { buildGuestAppStayUrl } from "@/services/guest-app/url";
 import { enableGuestAppForOwner } from "@/services/guest-app/mutations";
 import { getGuestAppSettings } from "@/services/guest-app/settings";
 import { getTenantDisplayName } from "@/services/tenants";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { notifyGuestAppLink } from "@/lib/email/notify";
 import { getPensionSettings } from "@/services/pension-settings";
 import { getTranslations } from "next-intl/server";
-import { createPublicAdminClient } from "@/lib/supabase/admin";
 
 async function resolveBaseUrl(): Promise<string> {
   const h = await headers();
@@ -50,17 +49,6 @@ async function requireGuestAppOwnerAccess() {
     throw new Error("auth.role_forbidden");
   }
   return { staff, tenant };
-}
-
-async function bookingExistsInPublic(tenantId: string, bookingId: string): Promise<boolean> {
-  const supabase = createPublicAdminClient();
-  const { data } = await supabase
-    .from("bookings")
-    .select("id")
-    .eq("tenant_id", tenantId)
-    .eq("id", bookingId)
-    .maybeSingle();
-  return !!data;
 }
 
 export async function enableGuestAppFromOwnerAction(): Promise<
@@ -102,7 +90,7 @@ export async function loadGuestAccessLinkAction(
       }
     }
 
-    if (!(await bookingExistsInPublic(tenant.id, bookingId))) {
+    if (!(await bookingBelongsToTenant(tenant.id, bookingId))) {
       return { ok: false, error: t("errors.simBookingOnly") };
     }
 
@@ -131,7 +119,7 @@ export async function regenerateGuestAccessAction(
 
     await enableGuestAppForOwner(tenant.id);
 
-    if (!(await bookingExistsInPublic(tenant.id, bookingId))) {
+    if (!(await bookingBelongsToTenant(tenant.id, bookingId))) {
       return { ok: false, error: t("errors.simBookingOnly") };
     }
 
@@ -172,7 +160,7 @@ export async function sendGuestAppLinkEmailAction(
 
     const { getEmailSettings } = await import("@/services/email-settings");
     const [tenantId, pensionSettings, emailSettings] = await Promise.all([
-      resolveTenantIdForData(),
+      requireTenantIdForData(),
       getPensionSettings().catch(() => null),
       getEmailSettings().catch(() => null),
     ]);

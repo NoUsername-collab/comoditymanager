@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { GuestFlagLevel } from "@/domain/guest/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { isAtLeastOneNight } from "@/domain/booking/conflict";
+import { storableChildAges, type Party } from "@/domain/availability/party";
 import {
   buildCheckoutActivityMetadata,
   shouldBlockCheckoutForUnpaid,
@@ -383,5 +384,78 @@ export async function undoBookingCheckOut(bookingId: string): Promise<void> {
     entityId: bookingId,
     summary: `Check-out anulat: ${booking.guest_name}`,
     metadata: { previous_at: booking.actual_check_out_at },
+  });
+}
+
+/**
+ * Moves a booking to new dates and party. Rooms already assigned must still host the party
+ * on the new dates (child rules, cots, people limits, extra-bed and cot stock), otherwise
+ * "booking.rooms_cannot_host_party". The change is logged as undoable.
+ */
+export async function editBookingDates(
+  bookingId: string,
+  input: { checkIn: string; checkOut: string; party: Party },
+): Promise<void> {
+  const { checkIn, checkOut, party } = input;
+  const { tenantId, supabase } = await getTenantScope();
+  const before = await getBookingById(bookingId);
+  if (!before) throw new Error("booking.not_found");
+  await assertBookingPostCheckoutEditAllowed(before);
+
+  if (before.room_ids.length > 0) {
+    const { quoteStayForRooms } = await import("@/services/stay-quote");
+    try {
+      await quoteStayForRooms({
+        party,
+        roomIds: before.room_ids,
+        checkIn,
+        checkOut,
+        excludeBookingId: bookingId,
+      });
+    } catch {
+      throw new Error("booking.rooms_cannot_host_party");
+    }
+  }
+
+  const numAdults = party.adults;
+  const numChildren = party.childAges.length;
+  const childrenAges = storableChildAges(party);
+  const { error } = await supabase
+    .from("bookings")
+    .update({
+      check_in: checkIn,
+      check_out: checkOut,
+      num_adults: numAdults,
+      num_children: numChildren,
+      children_ages: childrenAges,
+      children_separate_room: party.childrenSeparateRoom,
+      has_minor: numChildren > 0,
+    })
+    .eq("tenant_id", tenantId)
+    .eq("id", bookingId);
+  if (error) throw new Error(error.message);
+
+  // Rooms already assigned follow the new dates.
+  await syncBookingRoomSegments(bookingId).catch(() => {});
+
+  await logAdminActivityFromSession({
+    action: "booking.dates_edited",
+    entityType: "booking",
+    entityId: bookingId,
+    summary: `Date modificate: ${checkIn} → ${checkOut}, ${numAdults}A/${numChildren}C`,
+    undoable: true,
+    metadata: {
+      check_in: checkIn,
+      check_out: checkOut,
+      num_adults: numAdults,
+      num_children: numChildren,
+      children_ages: childrenAges,
+      prev_check_in: before.check_in,
+      prev_check_out: before.check_out,
+      prev_num_adults: before.num_adults,
+      prev_num_children: before.num_children,
+      prev_children_ages: before.children_ages,
+      prev_children_separate_room: before.children_separate_room,
+    },
   });
 }

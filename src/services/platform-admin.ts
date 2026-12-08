@@ -445,3 +445,16 @@ export async function updateTenantBilling(
   if (error) return { success: false, error: error.message };
   return { success: true };
 }
+
+/** A one-time sign-in link for a guesthouse owner, made by the platform team. */
+export async function generateOwnerMagicLink(email: string, redirectTo: string): Promise<string> {
+  const { data, error } = await createPublicAdminClient().auth.admin.generateLink({
+    type: "magiclink",
+    email,
+    options: { redirectTo },
+  });
+  if (error) throw new Error(error.message);
+  const link = data.properties?.action_link;
+  if (!link) throw new Error("Link magic negenerat.");
+  return link;
+}

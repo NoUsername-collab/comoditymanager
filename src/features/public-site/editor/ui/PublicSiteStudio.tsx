@@ -27,7 +27,6 @@ export function PublicSiteStudio({
   preview,
   publishControl,
   editLocale,
-  localeTabs,
   saveControl,
   dirty,
   banner,
@@ -38,8 +37,8 @@ export function PublicSiteStudio({
   preview: ReactNode;
   /** "Publish" with what is still missing; sits beside Save. */
   publishControl?: ReactNode;
+  /** The language the preview shows when it is not the site's main one. */
   editLocale?: "ro" | "en" | "bg";
-  localeTabs?: ReactNode;
   saveControl?: ReactNode;
   dirty?: boolean;
   banner?: ReactNode;
@@ -88,6 +87,8 @@ export function PublicSiteStudio({
   // Reads the current pane on every key without re-subscribing.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    // Escape closes an open dialog (the Ctrl+K search), never the studio behind it.
+    if (document.querySelector("dialog:modal")) return;
     // Escape in a field closes its own popup or cancels typing; it never leaves the studio.
     if (isEditableTarget(event.target)) return;
     if (window.matchMedia("(max-width: 1099px)").matches && pane === "preview") {
@@ -116,8 +117,6 @@ export function PublicSiteStudio({
         <button type="button" className="pub-site-studio__back-settings" onClick={leaveStudio}>
           ← {t("studioBackSettings")}
         </button>
-
-        {localeTabs}
 
         <div
           className="pub-site-studio__devices"

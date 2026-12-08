@@ -1,5 +1,6 @@
 "use client";
 
+import type { GuestSiteBrand } from "@/features/guest-app/themes/loader";
 import { useTranslations } from "next-intl";
 import { formatStayPeriod } from "@/lib/ro-calendar";
 import { formatRoDate } from "@/lib/stay-dates";
@@ -28,6 +29,8 @@ type Props = {
   accessCode: string;
   pensionName: string;
   publicThemeId: string;
+  /** The site's own colour and heading font. */
+  siteBrand?: GuestSiteBrand | null;
   appearance?: GuestAppAppearance;
   reason: GuestAccessDenyReason;
   message?: string;
@@ -38,9 +41,11 @@ type Props = {
 function ReceptionCta({ phone }: { phone: string }) {
   const t = useTranslations("guestApp.access");
   return (
-    <a href={`tel:${phone}`} className="guest-app__access-cta">
-      {t("callReception")}
-    </a>
+    <div className="guest-app__actions">
+      <a href={`tel:${phone}`} className="guest-btn guest-btn--primary">
+        {t("callReception")}
+      </a>
+    </div>
   );
 }
 
@@ -48,6 +53,7 @@ export function GuestAccessGate({
   accessCode,
   pensionName,
   publicThemeId,
+  siteBrand,
   appearance = {},
   reason,
   message,
@@ -72,6 +78,7 @@ export function GuestAccessGate({
         accessCode={accessCode}
         appearance={appearance}
         publicThemeId={publicThemeId}
+        siteBrand={siteBrand}
         pensionName={pensionName}
         showNavigation={false}
         receptionPhone={phone}
@@ -108,6 +115,7 @@ export function GuestAccessGate({
       accessCode={accessCode}
       appearance={appearance}
       publicThemeId={publicThemeId}
+      siteBrand={siteBrand}
       pensionName={pensionName}
       showNavigation={false}
       receptionPhone={phone}

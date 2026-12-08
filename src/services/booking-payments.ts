@@ -2,7 +2,7 @@ import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantScope } from "@/lib/tenant/scope";
 import {
   computePaymentTotals,
@@ -48,7 +48,7 @@ function mapPaymentRow(row: Record<string, unknown>): PaymentEntry {
 }
 
 export const listBookingPayments = cache(async (bookingId: string): Promise<PaymentEntry[]> => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
   const { data, error } = await supabase
     .from("booking_payments")
@@ -106,7 +106,7 @@ export async function recordBookingPayment(
     return { ok: false, error: "payment.booking_not_confirmed" };
   }
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
   const kind: PaymentLedgerKind = input.kind ?? "payment";
 

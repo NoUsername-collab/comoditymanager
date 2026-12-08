@@ -1,5 +1,6 @@
 "use client";
 
+import type { GuestSiteBrand } from "@/features/guest-app/themes/loader";
 import type { ReactNode } from "react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -50,6 +51,7 @@ export function GuestAppSettingsForm({
   settings,
   displayName,
   publicThemeId,
+  siteBrand,
   logoUrl,
   primaryContact,
   primaryAddress,
@@ -59,6 +61,8 @@ export function GuestAppSettingsForm({
   settings: GuestAppSettings;
   displayName: string;
   publicThemeId: string;
+  /** The site's own colour and heading font. */
+  siteBrand?: GuestSiteBrand | null;
   logoUrl: string;
   /** Contact and address from Property identity, shown unless overridden here. */
   primaryContact: PensionContact;
@@ -117,6 +121,7 @@ export function GuestAppSettingsForm({
           settings={previewSettings}
           displayName={displayName}
           publicThemeId={publicThemeId}
+          siteBrand={siteBrand}
         />
       }
       saveControl={
@@ -448,7 +453,6 @@ export function GuestAppSettingsForm({
                         setFeatureState(feature.id, e.target.value as GuestAppFeatureState)
                       }
                     >
-                      <option value="mock">{t("stateMock")}</option>
                       <option value="live">{t("stateLive")}</option>
                       <option value="hidden">{t("stateHidden")}</option>
                     </select>

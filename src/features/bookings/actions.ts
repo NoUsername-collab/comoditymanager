@@ -4,7 +4,7 @@ import { safeInternalPath } from "@/lib/security/safe-path";
 import { after } from "next/server";
 import { localeRedirect as redirect } from "@/i18n/server-redirect";
 import { revalidateBookingDetailSurfaces } from "@/lib/cache/revalidate-admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { requireAnyStaff, requireStaffPermission } from "@/lib/auth/require-admin";
 import { createServerTimer } from "@/lib/dev/server-timing";
 import {
@@ -49,7 +49,7 @@ export async function confirmBookingAction(formData: FormData) {
 
   const [{ headers: headerStore }, tenantId] = await Promise.all([
     import("next/headers").then(async (m) => ({ headers: await m.headers() })),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
   ]);
   const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
   revalidateBookingDetailSurfaces(id, tenantId);
@@ -82,7 +82,7 @@ async function notifyGuestConfirmedForBooking(
     const { getEmailSettings } = await import("@/services/email-settings");
 
     const [pensionName, booking, pensionSettings, emailSettings] = await Promise.all([
-      getTenantDisplayName(await resolveTenantIdForData()),
+      getTenantDisplayName(await requireTenantIdForData()),
       getBookingById(id),
       getPensionSettings().catch(() => null),
       getEmailSettings().catch(() => null),
@@ -118,7 +118,7 @@ function appendQueryParam(path: string, key: string, value: string): string {
 }
 
 async function invalidateBookingDetail(bookingId: string) {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidateBookingDetailSurfaces(bookingId, tenantId);
 }
 
@@ -133,7 +133,7 @@ export async function cancelBookingAction(formData: FormData) {
 
   await cancelBooking(id);
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidateBookingDetailSurfaces(id, tenantId);
 
   after(async () => {
@@ -180,7 +180,7 @@ export async function cancelBookingOperativeAction(
     await cancelBooking(id);
     timer.mark("cancel");
 
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     revalidateBookingDetailSurfaces(id, tenantId);
 
     after(async () => {
@@ -488,94 +488,29 @@ export async function editBookingDatesAction(formData: FormData): Promise<OpsAct
   const t = await getTranslations("admin.serverActions");
   await requireStaffPermission("booking_management");
   const id = readBookingId(formData);
-  const check_in = String(formData.get("check_in") ?? "").trim();
-  const check_out = String(formData.get("check_out") ?? "").trim();
-  const { partyFromFormData, storableChildAges } = await import("@/domain/availability/party");
+  const checkIn = String(formData.get("check_in") ?? "").trim();
+  const checkOut = String(formData.get("check_out") ?? "").trim();
+  const { partyFromFormData } = await import("@/domain/availability/party");
   const party = partyFromFormData(formData);
 
   if (!id) return { ok: false, error: t("bookingIdMissing") };
-  if (!check_in || !check_out) return { ok: false, error: "fillRequired" };
+  if (!checkIn || !checkOut) return { ok: false, error: "fillRequired" };
   if (!party) return { ok: false, error: t("childAgesRequired") };
-  const num_adults = party.adults;
-  const num_children = party.childAges.length;
-  const children_ages = storableChildAges(party);
 
   const { isAtLeastOneNight } = await import("@/domain/booking/conflict");
-  if (!isAtLeastOneNight(check_in, check_out)) {
+  if (!isAtLeastOneNight(checkIn, checkOut)) {
     return { ok: false, error: "minOneNight" };
   }
 
   try {
-    const { getTenantScope } = await import("@/lib/tenant/scope");
-    const { tenantId, supabase } = await getTenantScope();
-    const { logAdminActivityFromSession } = await import("@/services/activity-log");
-    const { getBookingById } = await import("@/services/bookings");
-
-    const before = await getBookingById(id);
-    if (!before) throw new Error("booking.not_found");
-    await assertBookingPostCheckoutEditAllowed(before);
-
-    // Rooms already assigned must still host the family on the new dates:
-    // child rules, cots, people limits and the free extra-bed / cot stock.
-    if (before.room_ids.length > 0) {
-      const { quoteStayForRooms } = await import("@/services/stay-quote");
-      try {
-        await quoteStayForRooms({
-          party,
-          roomIds: before.room_ids,
-          checkIn: check_in,
-          checkOut: check_out,
-          excludeBookingId: id,
-        });
-      } catch {
-        return { ok: false, error: t("roomsCannotHostGuests") };
-      }
-    }
-
-    const { error } = await supabase
-      .from("bookings")
-      .update({
-        check_in,
-        check_out,
-        num_adults,
-        num_children,
-        children_ages,
-        children_separate_room: party.childrenSeparateRoom,
-        has_minor: num_children > 0,
-      })
-      .eq("tenant_id", tenantId)
-      .eq("id", id);
-
-    if (error) throw new Error(error.message);
-
-    // Sync segments if rooms are already assigned
-    const { syncBookingRoomSegments } = await import("@/services/booking-segments");
-    await syncBookingRoomSegments(id).catch(() => {});
-
-    await logAdminActivityFromSession({
-      action: "booking.dates_edited",
-      entityType: "booking",
-      entityId: id,
-      summary: `Date modificate: ${check_in} → ${check_out}, ${num_adults}A/${num_children}C`,
-      undoable: true,
-      metadata: {
-        check_in,
-        check_out,
-        num_adults,
-        num_children,
-        children_ages,
-        prev_check_in: before.check_in,
-        prev_check_out: before.check_out,
-        prev_num_adults: before.num_adults,
-        prev_num_children: before.num_children,
-        prev_children_ages: before.children_ages,
-        prev_children_separate_room: before.children_separate_room,
-      },
-    });
-
+    const { editBookingDates } = await import("@/services/bookings");
+    await editBookingDates(id, { checkIn, checkOut, party });
     await invalidateBookingDetail(id);
     return { ok: true };
   } catch (e) {
+    if (e instanceof Error && e.message === "booking.rooms_cannot_host_party") {
+      return { ok: false, error: t("roomsCannotHostGuests") };
+    }
     return {
       ok: false,
       error: e instanceof Error ? e.message : "editDatesFailed",

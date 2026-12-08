@@ -3,7 +3,8 @@
   "version": "0.9.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:staging": "node scripts/dev.mjs --env=staging",
     "prebuild": "node scripts/check-env.mjs",
     "build": "next build",
     "analyze": "node scripts/analyze-build.mjs",
@@ -23,7 +24,6 @@
     "env:check:prod": "node scripts/check-env.mjs --profile=production",
     "env:check:setup": "node scripts/check-env.mjs --setup",
     "env:check:setup:staging": "node scripts/check-env.mjs --file=.env.staging.local --profile=staging --setup",
-    "env:use-staging": "node scripts/sync-staging-env.mjs",
     "env:secret": "node scripts/env-secret.mjs",
     "setup-platform-admin": "node scripts/create-platform-admin.mjs",
     "setup-platform-admin:staging": "node scripts/create-platform-admin.mjs .env.staging.local",
@@ -34,7 +34,8 @@
     "reset-staging-bookings": "node scripts/reset-staging-bookings.mjs .env.staging.local",
     "test:e2e": "playwright test",
     "test:e2e:mobile": "playwright test --project=mobile-iphone",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:test-data": "playwright test --config playwright.test-data.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -49,6 +50,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.76.0",
+    "sharp": "^0.34.5",
     "tesseract.js": "^7.0.0",
     "zod": "^4.4.3"
   },

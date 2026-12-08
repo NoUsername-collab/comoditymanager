@@ -1,6 +1,5 @@
 import { PUBLIC_STEPS_HREF } from "@/features/public-site/domain/anchors";
 import { normalizeBrandColor } from "@/features/public-site/domain/brand-color";
-import { coercePublicLocale } from "@/features/public-site/domain/localized";
 import {
   alignNoticeDraft,
   bookingNoticeToDraft,
@@ -49,7 +48,15 @@ export type LocaleCopy = FlatCopy & {
 };
 
 export type PublicSiteStudioDraft = {
+  /**
+   * The language the screens write in: the main one, except on the
+   * translations tab, where it is the language being translated into.
+   */
   editLocale: PublicLocale;
+  /** The language the operator writes the site in. */
+  primaryLocale: PublicLocale;
+  /** The languages visitors can pick, the main one included, in PUBLIC_LOCALES order. */
+  locales: PublicLocale[];
   templateId: PublicSiteSettingsInput["templateId"];
   themeId: PublicSiteSettingsInput["themeId"];
   published: boolean;
@@ -94,16 +101,15 @@ function buildLocaleCopy(config: PublicSiteConfig, locale: PublicLocale): Locale
   };
 }
 
-export function buildPublicSiteStudioDraft(
-  config: PublicSiteConfig,
-  locale: string,
-): PublicSiteStudioDraft {
+export function buildPublicSiteStudioDraft(config: PublicSiteConfig): PublicSiteStudioDraft {
   const copies = Object.fromEntries(
     PUBLIC_LOCALES.map((loc) => [loc, buildLocaleCopy(config, loc)]),
   ) as Record<PublicLocale, LocaleCopy>;
 
   return {
-    editLocale: coercePublicLocale(locale),
+    editLocale: config.primaryLocale,
+    primaryLocale: config.primaryLocale,
+    locales: config.locales,
     templateId: config.templateId,
     themeId: config.themeId,
     published: config.published,
@@ -168,6 +174,36 @@ export function switchStudioLocale(
       },
     },
   };
+}
+
+/** Offer the site in one more language; its texts, if any were kept, come back with it. */
+export function addSiteLocale(
+  draft: PublicSiteStudioDraft,
+  locale: PublicLocale,
+): PublicSiteStudioDraft {
+  if (draft.locales.includes(locale)) return draft;
+  return {
+    ...draft,
+    locales: PUBLIC_LOCALES.filter((l) => l === locale || draft.locales.includes(l)),
+  };
+}
+
+/** Stop offering a language. Its texts stay stored; the main language cannot be taken away. */
+export function removeSiteLocale(
+  draft: PublicSiteStudioDraft,
+  locale: PublicLocale,
+): PublicSiteStudioDraft {
+  if (locale === draft.primaryLocale || !draft.locales.includes(locale)) return draft;
+  return { ...draft, locales: draft.locales.filter((l) => l !== locale) };
+}
+
+/** Write the site in another of its languages; that one becomes what the others translate. */
+export function setPrimaryLocale(
+  draft: PublicSiteStudioDraft,
+  locale: PublicLocale,
+): PublicSiteStudioDraft {
+  if (locale === draft.primaryLocale || !draft.locales.includes(locale)) return draft;
+  return { ...draft, primaryLocale: locale };
 }
 
 export function patchStudioCopy(
@@ -333,6 +369,8 @@ export function mergeStudioToInput(args: {
 
   return {
     untranslatedCopy: stillUntranslated(draft),
+    primaryLocale: draft.primaryLocale,
+    locales: draft.locales,
     templateId: draft.templateId,
     themeId: draft.themeId,
     published: draft.published,

@@ -11,7 +11,7 @@ import type { SetupIssue } from "@/domain/setup-issues/types";
 import { isMfaRecommendedForUser } from "@/lib/auth/mfa-policy";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { loadOnboardingIssueContext } from "@/services/setup-issues-context";
 import type { TenantMemberRole } from "@/domain/tenant/types";
 
@@ -89,7 +89,7 @@ const getCachedSetupIssues = (tenantId: string, email: string, memberRole: strin
   );
 
 const loadSetupIssues = cache(async (email: string, memberRole: string) => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return getCachedSetupIssues(tenantId, email, memberRole)();
 });
 

@@ -14,8 +14,8 @@ const PENSION_SETTINGS_PREFIXES = [
 ] as const;
 
 const OWNER_ONLY_SETTINGS_PREFIXES = [
-  "/admin/settings/statistics",
   "/admin/settings/team-permissions",
+  "/admin/settings/billing",
 ] as const;
 
 function matchesPrefix(path: string, prefix: string): boolean {

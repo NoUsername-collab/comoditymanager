@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantScope } from "@/lib/tenant/scope";
 
 export type EmailSettings = {
@@ -80,7 +80,7 @@ const getCachedEmailSettings = (tenantId: string) =>
 const loadEmailSettings = cache((tenantId: string) => getCachedEmailSettings(tenantId)());
 
 export async function getEmailSettings(): Promise<EmailSettings> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadEmailSettings(tenantId);
 }
 

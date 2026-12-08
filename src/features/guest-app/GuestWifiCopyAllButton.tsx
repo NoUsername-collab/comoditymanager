@@ -28,8 +28,14 @@ export function GuestWifiCopyAllButton({ wifi }: Props) {
   if (!wifi.networkName && !wifi.password) return null;
 
   return (
-    <button type="button" className="guest-app__btn-secondary" onClick={copyAll}>
-      {t("copyAll")}
-    </button>
+    <div className="guest-app__actions">
+      <button
+        type="button"
+        className="guest-btn guest-btn--secondary guest-btn--block"
+        onClick={copyAll}
+      >
+        {t("copyAll")}
+      </button>
+    </div>
   );
 }

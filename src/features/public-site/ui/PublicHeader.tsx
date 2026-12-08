@@ -87,6 +87,7 @@ export function PublicHeader({
             {/* The phone menu opens on the page's body, outside the site's frame: it takes the site's colours along. */}
             <PublicMobileMenu
               items={navItems}
+              locales={config.locales}
               themeClassName={`site-themed ${publicThemeClassName(config.themeId)}`}
               themeStyle={resolvePublicSiteStyle(
                 config.themeId,
@@ -95,7 +96,7 @@ export function PublicHeader({
               )}
             />
             <PublicNav items={navItems} />
-            <HeaderLocaleSwitch slot="nav" />
+            <HeaderLocaleSwitch slot="nav" locales={config.locales} />
           </div>
         )}
       </div>

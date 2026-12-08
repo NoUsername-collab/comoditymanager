@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { localeRedirect as redirect } from "@/i18n/server-redirect";
-import { SETTINGS_SECTION_REDIRECTS } from "@/domain/settings/settings-nav";
 import { computeSettingsCompletion } from "@/domain/settings/settings-completion";
 import { resolveContactWithPrimary } from "@/domain/settings/pension-identity";
 import { SettingsPageLayout } from "@/components/admin/settings/SettingsPageLayout";
@@ -22,11 +20,8 @@ export default async function SettingsOverviewPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  // Old ?section= addresses are sent on by the proxy (legacySettingsRedirect).
   const params = await searchParams;
-  const legacySection = params.section;
-  if (legacySection && SETTINGS_SECTION_REDIRECTS[legacySection]) {
-    await redirect(SETTINGS_SECTION_REDIRECTS[legacySection]);
-  }
 
   const [t, ctx] = await Promise.all([
     getTranslations("admin.pages.settings"),

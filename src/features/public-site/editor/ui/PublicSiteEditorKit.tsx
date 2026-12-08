@@ -39,6 +39,8 @@ export type PublicSiteEditorApi = {
   /** The page being edited on the Page tab and shown in the preview: null for the first page. */
   activePage: string | null;
   setActivePage: (key: string | null) => void;
+  /** Advanced mode: every option shows. Simple mode leaves out the advanced drawers and rows. */
+  advanced: boolean;
 };
 
 const EditorContext = createContext<PublicSiteEditorApi | null>(null);
@@ -132,9 +134,11 @@ export function EditorToggle({
   );
 }
 
-/** Closed-by-default drawer for fields most operators never need. */
+/** Closed-by-default drawer for fields most operators never need; only in advanced mode. */
 export function EditorAdvanced({ children, label }: { children: ReactNode; label?: string }) {
   const t = useTranslations("admin.pages.publicSite.editor");
+  const { advanced } = usePublicSiteEditor();
+  if (!advanced) return null;
   return (
     <details className="pub-editor-advanced">
       <summary>

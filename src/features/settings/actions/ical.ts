@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { checkModule } from "@/core/hooks/use-feature-gate";
 import { requireStaffPermission } from "@/lib/auth/require-staff";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { suggestIcalFeedName } from "@/domain/ical/feed-url";
 import {
   addRoomIcalFeed,
@@ -26,7 +26,7 @@ async function guard(): Promise<Fail<"plan_not_allowed"> | null> {
 }
 
 async function refreshOccupancy() {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidateTag(tenantTag(tenantId, CACHE_TAGS.bookingCounts), "max");
   revalidatePath(PAGE);
   revalidatePath("/admin/calendar");

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createAdminClient, createPublicAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantScope } from "@/lib/tenant/scope";
 import { DEFAULT_PENSION_DISPLAY_NAME } from "@/lib/constants";
 import {
@@ -97,7 +97,7 @@ export function getPensionSettingsForTenant(tenantId: string): Promise<PensionSe
 
 /** Per-request dedupe + 5min cross-request cache (busted via pensionSettings tag). */
 export async function getPensionSettings(): Promise<PensionSettings | null> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadPensionSettings(tenantId);
 }
 

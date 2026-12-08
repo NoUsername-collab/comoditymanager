@@ -112,7 +112,11 @@ export function GuestFeedbackForm({ accessCode, alreadySubmitted, existingStars 
 
       {error ? <p className="guest-app__form-error">{error}</p> : null}
 
-      <button type="submit" className="guest-app__btn-primary" disabled={pending || stars < 1}>
+      <button
+        type="submit"
+        className="guest-btn guest-btn--primary guest-btn--block"
+        disabled={pending || stars < 1}
+      >
         {pending ? t("submitting") : t("submit")}
       </button>
     </form>

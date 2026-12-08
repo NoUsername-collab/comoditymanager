@@ -13,7 +13,6 @@ import { GuestReceptionRequestForm } from "@/features/guest-app/GuestReceptionRe
 import { GuestWifiCopyAllButton } from "@/features/guest-app/GuestWifiCopyAllButton";
 import { GuestStayHours } from "@/features/guest-app/GuestStayHours";
 import { GuestWifiQrCode } from "@/features/guest-app/GuestWifiQrCode";
-import { isGuestFeatureReady } from "@/features/guest-app/feature-labels";
 import { safeExternalHref } from "@/lib/security/html-escape";
 
 type Props = {
@@ -23,26 +22,16 @@ type Props = {
   ctx: GuestAppResolvedContext;
 };
 
-function MockBanner({ message }: { message: string }) {
-  return <p className="guest-app__banner-mock">{message}</p>;
-}
-
 function mapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
 export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx }: Props) {
   const t = await getTranslations("guestApp");
-  const featureDef = ctx.settings.features.find((feature) => feature.id === featureId);
-  const showMockBanner =
-    featureDef?.state === "mock" ||
-    (featureDef?.state === "live" && !isGuestFeatureReady(featureId, ctx));
   const receptionPhone = ctx.hotel.phone;
 
   return (
     <div className="space-y-4">
-      {showMockBanner ? <MockBanner message={t("feature.mockBanner")} /> : null}
-
       {featureId === "hotel_info" ? (
         ctx.hotel.longDescription ||
         ctx.hotel.shortDescription ||

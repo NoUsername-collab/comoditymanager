@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import type { AnafEnvironment, FiscalProviderType } from "@/domain/fiscal/fiscal-provider";
 import type { TenantFiscalSettingsRecord } from "@/lib/fiscal/anaf-config";
 
@@ -39,7 +39,7 @@ function mapRow(tenantId: string, row: Record<string, unknown> | null): TenantFi
 
 export const getTenantFiscalSettings = cache(
   async (tenantId?: string): Promise<TenantFiscalSettingsRecord> => {
-    const resolvedTenantId = tenantId ?? (await resolveTenantIdForData());
+    const resolvedTenantId = tenantId ?? (await requireTenantIdForData());
     const supabase = createPublicAdminClient();
     const { data, error } = await supabase
       .from("tenant_fiscal_settings")
@@ -64,7 +64,7 @@ export async function updateTenantFiscalSettings(
   input: UpdateTenantFiscalSettingsInput,
   tenantId?: string,
 ): Promise<TenantFiscalSettingsRecord> {
-  const resolvedTenantId = tenantId ?? (await resolveTenantIdForData());
+  const resolvedTenantId = tenantId ?? (await requireTenantIdForData());
   const current = await getTenantFiscalSettings(resolvedTenantId);
   const next = {
     tenant_id: resolvedTenantId,

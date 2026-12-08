@@ -32,7 +32,7 @@ describe("copy fields", () => {
       checkOutTime: "11:00",
       copy: seedPublicHomeCopy(),
     });
-    const draft = buildPublicSiteStudioDraft(config, "ro");
+    const draft = buildPublicSiteStudioDraft(config);
     for (const locale of PUBLIC_LOCALES) {
       for (const key of ALL_KEYS) draft.copies[locale][key] = `${key} ${locale}`;
     }

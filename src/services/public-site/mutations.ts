@@ -16,6 +16,8 @@ type AtomicRpcArgs = {
   p_chrome: PublicSiteSettingsInputParsed["chrome"];
   p_pages: PublicSiteSettingsInputParsed["pages"];
   p_untranslated_copy: PublicSiteSettingsInputParsed["untranslatedCopy"];
+  p_primary_locale: PublicSiteSettingsInputParsed["primaryLocale"];
+  p_locales: PublicSiteSettingsInputParsed["locales"];
   p_sections: Array<{
     id: string | null;
     page_id: string | null;
@@ -99,6 +101,8 @@ export async function upsertPublicSiteSettingsImpl(
     p_sections: sectionsPayload,
     p_expected_version: expectedVersion,
     p_site_pages: sitePagesPayload,
+    p_primary_locale: input.primaryLocale,
+    p_locales: input.locales,
   };
 
   const { data, error } = await supabase.rpc("upsert_public_site_settings_atomic", args);

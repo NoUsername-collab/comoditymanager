@@ -2,7 +2,7 @@ import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { stayNightCount } from "@/lib/stay-dates";
 import {
   buildAllocatedInvoiceDocument,
@@ -140,7 +140,7 @@ function isBookingInvoicesTableMissing(message: string): boolean {
 
 export const listBookingInvoices = cache(
   async (bookingId: string): Promise<IssuedInvoiceRecord[]> => {
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     const supabase = createPublicAdminClient();
     const { data, error } = await supabase
       .from("booking_invoices")
@@ -186,7 +186,7 @@ export async function issueBookingInvoice(
     getBookingRulesSettings(),
     getStayPricingRules(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
@@ -388,7 +388,7 @@ export async function previewBookingInvoice(
     getBookingRulesSettings(),
     getStayPricingRules(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),

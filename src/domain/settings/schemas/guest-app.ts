@@ -20,7 +20,7 @@ const guestAppFeatureIdSchema = z.enum([
   "online_payment",
 ]);
 
-const guestAppFeatureStateSchema = z.enum(["live", "mock", "hidden"]);
+const guestAppFeatureStateSchema = z.enum(["live", "hidden"]);
 
 const guestAppThemeSourceSchema = z.enum([
   "inherit",

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantScope } from "@/lib/tenant/scope";
 
 import {
@@ -35,7 +35,7 @@ const loadNewRequestCount = cache((tenantId: string) => getCachedNewRequestCount
 
 /** Per-request dedupe + 30s cross-request cache (busted via bookingCounts tag). */
 export async function countNewRequests(): Promise<number> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadNewRequestCount(tenantId);
 }
 
@@ -130,7 +130,7 @@ export async function listNewRequestsPage(
   offset = 0,
 ): Promise<BookingRow[]> {
   const capped = Math.min(Math.max(1, limit), REQUEST_LIST_MAX_SHOWN);
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return listNewRequestsWithSelect(tenantId, REQUEST_LIST_PAGE_SELECT, {
     limit: capped,
     offset,
@@ -139,6 +139,6 @@ export async function listNewRequestsPage(
 
 /** Recent new requests for dashboard preview — does not load the full queue. */
 export async function listNewRequestsPreview(limit = 5): Promise<BookingRow[]> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadNewRequestPreview(tenantId, limit);
 }

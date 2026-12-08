@@ -6,8 +6,11 @@ import { logPlatformAdminActivity } from "@/lib/platform-admin/platform-activity
 import { tenantsToCsv } from "@/lib/platform-admin/tenant-csv";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { buildTenantSiteUrl } from "@/lib/tenant/host";
-import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { getPlatformTenantById, listAllTenants } from "@/services/platform-admin";
+import {
+  generateOwnerMagicLink,
+  getPlatformTenantById,
+  listAllTenants,
+} from "@/services/platform-admin";
 
 type ActionResult<T = void> = { success: boolean; error?: string; data?: T };
 
@@ -84,23 +87,7 @@ export async function generateOwnerMagicLinkAction(
       throw new Error("Tenantul nu are email proprietar.");
     }
 
-    const supabase = createPublicAdminClient();
-    const redirectTo = `${buildTenantSiteUrl(tenant.slug)}/admin`;
-
-    const { data, error } = await supabase.auth.admin.generateLink({
-      type: "magiclink",
-      email,
-      options: { redirectTo },
-    });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    const link = data.properties?.action_link;
-    if (!link) {
-      throw new Error("Link magic negenerat.");
-    }
+    const link = await generateOwnerMagicLink(email, `${buildTenantSiteUrl(tenant.slug)}/admin`);
 
     await logPlatformAdminActivity({
       tenantId,
