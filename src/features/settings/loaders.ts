@@ -1,3 +1,4 @@
+import { guestSiteBrand } from "@/features/guest-app/themes/loader";
 import { getBookingRulesSettings } from "@/services/booking-rules-settings";
 import { DEFAULT_CHECKIN_SETTINGS, getCheckinSettings } from "@/services/checkin";
 import { resolveTransactionalEmailIdentity } from "@/services/email-identity";
@@ -107,6 +108,7 @@ export async function loadGuestAppSettingsPage() {
       settings: null,
       displayName: "",
       publicThemeId: "noir",
+      siteBrand: null,
       logoUrl: "",
       primaryContact: { ...EMPTY_PENSION_CONTACT },
       primaryAddress: null,
@@ -122,6 +124,7 @@ export async function loadGuestAppSettingsPage() {
     settings,
     displayName: identity?.displayName?.trim() || tenant.display_name,
     publicThemeId: publicConfig?.themeId ?? "noir",
+    siteBrand: guestSiteBrand(publicConfig),
     logoUrl: publicConfig?.chrome.logoUrl ?? identity?.logoUrl ?? "",
     primaryContact: identity?.contact ?? { ...EMPTY_PENSION_CONTACT },
     primaryAddress: identity?.address ?? null,

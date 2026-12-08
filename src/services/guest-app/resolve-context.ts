@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { pickLocalized } from "@/features/public-site/domain/localized";
 import { galleryPhotos, readGalleryAlbums } from "@/features/public-site/domain/gallery";
 import type { PublicMediaPhoto } from "@/features/public-site/domain/types";
@@ -152,7 +153,8 @@ async function loadGuestLiveState(bookingId: string): Promise<{
   }
 }
 
-export async function resolveGuestAppContext(
+/** Cached per request: the stay's layout (its menu) and its page read the same context. */
+export const resolveGuestAppContext = cache(async function resolveGuestAppContext(
   settings: GuestAppSettings,
   booking: GuestAccessBookingSnapshot,
   locale: string,
@@ -215,7 +217,7 @@ export async function resolveGuestAppContext(
     stayHours: stayHoursFrom(publicConfig?.checkInTime, publicConfig?.checkOutTime),
     ...liveState,
   };
-}
+});
 
 function stayHoursFrom(
   checkIn: string | undefined,

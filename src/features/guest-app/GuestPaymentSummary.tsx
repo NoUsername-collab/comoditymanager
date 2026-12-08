@@ -53,7 +53,7 @@ export async function GuestPaymentSummary({ booking, locale, phone }: Props) {
             : t("statusUnpaid")}
       </p>
       {balance > 0 && phone?.trim() ? (
-        <a href={`tel:${phone.trim()}`} className="guest-app__btn-primary">
+        <a href={`tel:${phone.trim()}`} className="guest-btn guest-btn--primary guest-btn--block">
           {t("callToPay")}
         </a>
       ) : null}

@@ -55,7 +55,7 @@ export function GuestLoyaltyLanding({ pensionName }: { pensionName: string }) {
           />
         </label>
         {error ? <p className="guest-app__alert-error__hint">{error}</p> : null}
-        <button type="submit" className="guest-app__access-cta">
+        <button type="submit" className="guest-btn guest-btn--primary guest-btn--block">
           {t("openCard")}
         </button>
       </form>

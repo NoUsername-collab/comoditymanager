@@ -106,12 +106,12 @@
       }
     },
     "nav": {
-      "home": "Home",
-      "menu": "More",
+      "home": "Начало",
+      "menu": "Още",
       "wifi": "Wi-Fi",
-      "hotel_info": "Info",
+      "hotel_info": "Инфо",
       "online_checkin": "Check-in",
-      "travel_tips": "Tips"
+      "travel_tips": "Съвети"
     },
     "home": {
       "welcome": "Welcome",
@@ -127,7 +127,6 @@
       "ctaCheckinToday": "Check in today",
       "ctaConnectWifi": "Connect to Wi-Fi",
       "ctaSeeTips": "See local tips",
-      "ctaCheckoutInfo": "Departure details",
       "checkInFrom": "Check-in from {time}",
       "checkOutBy": "Check-out by {time}",
       "departureTitle": "Leaving today",
@@ -237,12 +236,6 @@
       "unavailableTitle": "Card unavailable",
       "unavailableBody": "Please contact reception."
     },
-    "milestones": {
-      "ariaLabel": "Stay milestones",
-      "confirmed": "Confirmed",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "About the property",
       "gallery": "Photo gallery",
@@ -253,9 +246,6 @@
       "travel_tips": "Tips & recommendations",
       "green_stay": "Green stay",
       "online_payment": "Balance"
-    },
-    "badges": {
-      "demo": "Скоро"
     },
     "copy": {
       "copy": "Copy",
@@ -293,7 +283,6 @@
       }
     },
     "feature": {
-      "mockBanner": "Информацията за този раздел ще се появи скоро.",
       "address": "Address",
       "phone": "Phone",
       "email": "Email",
@@ -2448,8 +2437,7 @@
         "accentColor": "Акцентен цвят",
         "logoUrl": "Лого (адрес на изображението)",
         "features": "Функции",
-        "featuresHint": "За всяка функция изберете дали гостите я използват, виждат я отбелязана „Скоро“ или изобщо не я виждат.",
-        "stateMock": "Видима, отбелязана „Скоро“",
+        "featuresHint": "За всяка функция изберете дали гостите я виждат. Включената функция се показва едва когато има съдържание, за да не попадат гостите на празни страници.",
         "stateLive": "Включена",
         "stateHidden": "Скрита",
         "hotelContent": "Информация за обекта",

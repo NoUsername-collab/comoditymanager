@@ -1,5 +1,6 @@
 "use client";
 
+import type { GuestSiteBrand } from "@/features/guest-app/themes/loader";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GuestAppFeatureId, GuestAppSettings } from "@/domain/guest-app/types";
@@ -11,7 +12,6 @@ import { GuestAppEmptyState } from "@/features/guest-app/GuestAppEmptyState";
 import { GuestAppCopyField } from "@/features/guest-app/GuestAppCopyField";
 import { GuestAppToastProvider } from "@/features/guest-app/GuestAppToast";
 import { ChevronRightIcon, GuestFeatureIcon, GuestNavIcon } from "@/features/guest-app/icons";
-import { guestAppFeatureBadge } from "@/features/guest-app/feature-labels";
 import { buildGuestBottomNav, guestNavLabelKey, type GuestNavTab } from "@/features/guest-app/nav";
 import { countStayNights } from "@/domain/guest-app/stay-milestone";
 import { formatStayPeriod } from "@/lib/ro-calendar";
@@ -35,10 +35,13 @@ export function GuestAppSettingsPreview({
   settings,
   displayName,
   publicThemeId,
+  siteBrand,
 }: {
   settings: GuestAppSettings;
   displayName: string;
   publicThemeId: string;
+  /** The site's own colour and heading font. */
+  siteBrand?: GuestSiteBrand | null;
 }) {
   const t = useTranslations("guestApp");
   const tAdmin = useTranslations("admin.pages.guestApp");
@@ -47,7 +50,7 @@ export function GuestAppSettingsPreview({
   const hotel = settings.content.hotel ?? {};
   const wifi = settings.content.wifi ?? {};
   const appearance = settings.appearance;
-  const style = resolveGuestAppThemeStyle(appearance, publicThemeId);
+  const style = resolveGuestAppThemeStyle(appearance, publicThemeId, siteBrand);
   const className = guestAppThemeClassName(appearance, publicThemeId);
   const period = formatStayPeriod(SAMPLE_CHECK_IN, SAMPLE_CHECK_OUT, locale, true);
   const nights = countStayNights(SAMPLE_CHECK_IN, SAMPLE_CHECK_OUT);
@@ -161,12 +164,11 @@ export function GuestAppSettingsPreview({
                     </p>
                     <h1 className="guest-app__hero__title">{name}</h1>
                     <p className="guest-app__hero__dates">{period}</p>
-                    <div className="guest-app__hero__meta">
-                      <span className="guest-app__hero__nights">
-                        {t("home.nightsCount", { count: nights })}
-                      </span>
-                      <span className="guest-app__hero__rooms">{tAdmin("previewRoom")}</span>
-                    </div>
+                    <p className="guest-app__hero__meta">
+                      {[t("home.nightsCount", { count: nights }), tAdmin("previewRoom")].join(
+                        " · ",
+                      )}
+                    </p>
                     {hotel.shortDescription ? (
                       <p className="guest-app__hero__desc">{hotel.shortDescription}</p>
                     ) : null}
@@ -187,7 +189,7 @@ export function GuestAppSettingsPreview({
                       <div className="guest-app__hero__actions">
                         <button
                           type="button"
-                          className="guest-app__primary-cta"
+                          className="guest-btn guest-btn--primary guest-btn--block"
                           onClick={() => openFeature(primaryCta)}
                         >
                           {primaryCta === "wifi"
@@ -238,7 +240,6 @@ export function GuestAppSettingsPreview({
                     ) : (
                       <ul className="guest-app__feature-list">
                         {features.map((feature) => {
-                          const badge = guestAppFeatureBadge(feature);
                           return (
                             <li key={feature.id}>
                               <button
@@ -260,11 +261,6 @@ export function GuestAppSettingsPreview({
                                   </span>
                                 </span>
                                 <span className="guest-app__feature-link__meta">
-                                  {badge ? (
-                                    <span className="guest-app__badge-mock">
-                                      {t("badges.demo")}
-                                    </span>
-                                  ) : null}
                                   <ChevronRightIcon className="guest-app__feature-link__chevron h-4 w-4" />
                                 </span>
                               </button>
@@ -289,11 +285,7 @@ export function GuestAppSettingsPreview({
                   ) : null}
                 </>
               ) : (
-                <GuestAppPreviewFeatureBody
-                  featureId={screen}
-                  settings={settings}
-                  feature={features.find((feature) => feature.id === screen)}
-                />
+                <GuestAppPreviewFeatureBody featureId={screen} settings={settings} />
               )}
             </div>
 

@@ -1,20 +1,4 @@
-type GuestStayMilestoneId = "confirmed" | "checked_in" | "checked_out";
-
-type GuestStayMilestoneStepState = "done" | "current" | "upcoming";
-
-export type GuestStayMilestoneStep = {
-  id: GuestStayMilestoneId;
-  label: string;
-  state: GuestStayMilestoneStepState;
-};
-
-const LABELS: Record<GuestStayMilestoneId, string> = {
-  confirmed: "Confirmată",
-  checked_in: "Check-in",
-  checked_out: "Check-out",
-};
-
-const ORDER: GuestStayMilestoneId[] = ["confirmed", "checked_in", "checked_out"];
+type GuestStayPhase = "confirmed" | "checked_in" | "checked_out";
 
 /** Ziua plecării, cât timp oaspetele e încă cazat. Linkul se închide abia a doua zi. */
 export function isGuestDepartureDay(input: {
@@ -31,27 +15,10 @@ export function resolveGuestStayPhase(input: {
   checkIn: string;
   checkOut: string;
   checkedInAt: string | null;
-}): GuestStayMilestoneId {
+}): GuestStayPhase {
   if (input.today > input.checkOut) return "checked_out";
   if (input.checkedInAt) return "checked_in";
   return "confirmed";
-}
-
-export function buildGuestStayMilestones(input: {
-  today: string;
-  checkIn: string;
-  checkOut: string;
-  checkedInAt: string | null;
-}): GuestStayMilestoneStep[] {
-  const phase = resolveGuestStayPhase(input);
-  const current: GuestStayMilestoneId = isGuestDepartureDay(input) ? "checked_out" : phase;
-  const currentIdx = ORDER.indexOf(current);
-
-  return ORDER.map((id, idx) => ({
-    id,
-    label: LABELS[id],
-    state: idx < currentIdx ? "done" : idx === currentIdx ? "current" : "upcoming",
-  }));
 }
 
 type GuestPhaseHintKey =

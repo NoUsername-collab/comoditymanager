@@ -82,3 +82,36 @@ describe("guest danger colours", () => {
     }
   });
 });
+
+describe("the public site's own colour and font", () => {
+  const brand = { accent: "#7c2d12", accentFg: "#ffffff", link: null, fontStack: "Lora, serif" };
+
+  it("follow the site when the guest app inherits it", () => {
+    const style = resolveGuestAppThemeStyle({ themeId: "inherit" }, "pearl", brand);
+    expect(style["--guest-primary"]).toBe("#7c2d12");
+    expect(style["--guest-primary-fg"]).toBe("#ffffff");
+    expect(style["--guest-focus-ring"]).toBe("#7c2d12");
+    // A colour that does not read as text keeps the palette's link colour.
+    expect(style["--guest-accent"]).toBe(getDesignTheme("pearl").public.link);
+    expect(style["--guest-font-display"]).toBe("Lora, serif");
+  });
+
+  it("give way to the guest app's own colours, but the font stays the site's", () => {
+    const style = resolveGuestAppThemeStyle(
+      { themeId: "custom", primaryColor: "#123456" },
+      "pearl",
+      brand,
+    );
+    expect(style["--guest-primary"]).toBe("#123456");
+    expect(style["--guest-font-display"]).toBe("Lora, serif");
+    expect(
+      resolveGuestAppThemeStyle({ themeId: "alpine" }, "pearl", brand)["--guest-primary"],
+    ).toBe(getDesignTheme("alpine").public.accent);
+  });
+
+  it("leave the palette alone without a site brand", () => {
+    const style = resolveGuestAppThemeStyle({ themeId: "inherit" }, "noir");
+    expect(style["--guest-primary"]).toBe(getDesignTheme("noir").public.accent);
+    expect(style["--guest-font-display"]).toBeUndefined();
+  });
+});

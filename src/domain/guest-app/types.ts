@@ -16,11 +16,11 @@ export type GuestAppFeatureId =
   | "green_stay"
   | "online_payment";
 
-export type GuestAppFeatureState = "live" | "mock" | "hidden";
+export type GuestAppFeatureState = "live" | "hidden";
 
 export type GuestAppFeatureDef = {
   id: GuestAppFeatureId;
-  /** live = funcțional; mock = UI demo; hidden = ascuns */
+  /** live = shown to guests once it has something in it; hidden = never shown */
   state: GuestAppFeatureState;
   sortOrder: number;
 };

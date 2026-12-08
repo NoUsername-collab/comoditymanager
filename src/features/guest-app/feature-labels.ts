@@ -56,9 +56,15 @@ export function visibleGuestAppFeaturesForBooking(
   });
 }
 
-export function guestAppFeatureBadge(feature: GuestAppFeatureDef): string | null {
-  if (feature.state === "mock") return "Demo";
-  return null;
+/**
+ * The sections a guest sees: switched on, and with something in them. An
+ * empty one stays out of the menu, the home screen and its own address,
+ * rather than showing a "coming soon" page.
+ */
+export function shownGuestAppFeatures(ctx: GuestAppResolvedContext): GuestAppFeatureDef[] {
+  return visibleGuestAppFeaturesForBooking(ctx.settings, ctx.booking).filter((feature) =>
+    isGuestFeatureReady(feature.id, ctx),
+  );
 }
 
 export function isGuestFeatureReady(

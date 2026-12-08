@@ -2,7 +2,7 @@
   display: grid;
   gap: 0.85rem;
   padding: 1.1rem 1.15rem;
-  border-radius: 1rem;
+  border-radius: var(--guest-radius-lg);
   background: color-mix(in srgb, var(--guest-primary) 12%, var(--guest-header-bg, var(--guest-bg)));
   border: 1px solid color-mix(in srgb, var(--guest-primary) 35%, var(--guest-border));
 }
@@ -10,7 +10,7 @@
 .guest-loyalty-card__eyebrow,
 .guest-loyalty-landing__label span {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: var(--guest-text-2xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--guest-muted);
@@ -18,7 +18,7 @@
 
 .guest-loyalty-card__title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--guest-text-lg);
   font-weight: 650;
   line-height: 1.25;
 }
@@ -28,7 +28,7 @@
 .guest-loyalty-card__perk-preview,
 .guest-loyalty-card__perk-body {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--guest-text-base);
   color: var(--guest-subtle, var(--guest-muted));
 }
 
@@ -40,7 +40,7 @@
 }
 
 .guest-loyalty-card__stats dt {
-  font-size: 0.7rem;
+  font-size: var(--guest-text-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--guest-muted);
@@ -48,13 +48,13 @@
 
 .guest-loyalty-card__stats dd {
   margin: 0.15rem 0 0;
-  font-size: 1.35rem;
+  font-size: var(--guest-text-xl);
   font-weight: 700;
 }
 
 .guest-loyalty-card__perk {
   padding: 0.75rem 0.85rem;
-  border-radius: 0.75rem;
+  border-radius: var(--guest-radius-md);
   background: color-mix(in srgb, var(--guest-fg) 6%, transparent);
 }
 
@@ -67,7 +67,7 @@
   display: grid;
   gap: 0.5rem;
   padding: 1.25rem;
-  border-radius: 1rem;
+  border-radius: var(--guest-radius-lg);
   border: 1px solid var(--guest-border);
   background: color-mix(in srgb, var(--guest-card) 75%, transparent);
   text-align: center;
@@ -86,7 +86,7 @@
 
 .guest-loyalty-landing__input {
   min-height: 2.75rem;
-  border-radius: 0.65rem;
+  border-radius: var(--guest-radius-sm);
   border: 1px solid var(--guest-border);
   background: color-mix(in srgb, var(--guest-fg) 4%, transparent);
   color: inherit;

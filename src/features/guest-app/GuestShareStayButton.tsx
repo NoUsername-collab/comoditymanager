@@ -41,7 +41,7 @@ export function GuestShareStayButton() {
   return (
     <button
       type="button"
-      className="guest-app__share-btn"
+      className="guest-btn guest-btn--quiet guest-btn--block"
       onClick={share}
       disabled={pending}
       aria-busy={pending}

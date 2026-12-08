@@ -127,7 +127,6 @@
       "ctaCheckinToday": "Check in today",
       "ctaConnectWifi": "Connect to Wi-Fi",
       "ctaSeeTips": "See local tips",
-      "ctaCheckoutInfo": "Departure details",
       "checkInFrom": "Check-in from {time}",
       "checkOutBy": "Check-out by {time}",
       "departureTitle": "Leaving today",
@@ -237,12 +236,6 @@
       "unavailableTitle": "Card unavailable",
       "unavailableBody": "Please contact reception."
     },
-    "milestones": {
-      "ariaLabel": "Stay milestones",
-      "confirmed": "Confirmed",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "About the property",
       "gallery": "Photo gallery",
@@ -253,9 +246,6 @@
       "travel_tips": "Tips & recommendations",
       "green_stay": "Green stay",
       "online_payment": "Balance"
-    },
-    "badges": {
-      "demo": "Coming soon"
     },
     "copy": {
       "copy": "Copy",
@@ -293,7 +283,6 @@
       }
     },
     "feature": {
-      "mockBanner": "Details for this section are coming soon.",
       "address": "Address",
       "phone": "Phone",
       "email": "Email",
@@ -2591,8 +2580,7 @@
         "logoManaged": "The logo is uploaded under Property identity and shows here in the preview.",
         "logoManagedLink": "Open identity",
         "features": "Features",
-        "featuresHint": "For each feature, choose whether guests use it, see it marked “Coming soon”, or don't see it at all.",
-        "stateMock": "Shown as “Coming soon”",
+        "featuresHint": "For each feature, choose whether guests see it. A feature that is on shows up only once it has content, so guests never land on an empty page.",
         "stateLive": "On",
         "stateHidden": "Hidden",
         "hotelContent": "Property info",

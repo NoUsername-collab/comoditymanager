@@ -127,7 +127,6 @@
       "ctaCheckinToday": "Check-in astăzi",
       "ctaConnectWifi": "Conectează-te la Wi-Fi",
       "ctaSeeTips": "Vezi recomandări locale",
-      "ctaCheckoutInfo": "Detalii de plecare",
       "checkInFrom": "Check-in de la {time}",
       "checkOutBy": "Check-out până la {time}",
       "departureTitle": "Plecare astăzi",
@@ -212,12 +211,6 @@
       "unavailableTitle": "Card indisponibil",
       "unavailableBody": "Contactează recepția."
     },
-    "milestones": {
-      "ariaLabel": "Etape sejur",
-      "confirmed": "Confirmată",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "Despre unitate",
       "gallery": "Galerie foto",
@@ -228,9 +221,6 @@
       "travel_tips": "Sfaturi & recomandări",
       "green_stay": "Opțiune verde",
       "online_payment": "Situație plată"
-    },
-    "badges": {
-      "demo": "În curând"
     },
     "copy": {
       "copy": "Copiază",
@@ -268,7 +258,6 @@
       }
     },
     "feature": {
-      "mockBanner": "Informațiile pentru această secțiune apar în curând.",
       "address": "Adresă",
       "phone": "Telefon",
       "email": "Email",
@@ -2575,8 +2564,7 @@
         "logoManaged": "Logo-ul se încarcă la Identitate pensiune și apare aici în previzualizare.",
         "logoManagedLink": "Deschide identitatea",
         "features": "Funcții",
-        "featuresHint": "Pentru fiecare funcție alegi dacă oaspeții o folosesc, o văd marcată „În curând” sau nu o văd deloc.",
-        "stateMock": "Vizibilă, marcată „În curând”",
+        "featuresHint": "Pentru fiecare funcție alegi dacă oaspeții o văd. O funcție pornită apare abia când are conținut, ca oaspeții să nu dea de pagini goale.",
         "stateLive": "Pornită",
         "stateHidden": "Ascunsă",
         "hotelContent": "Informații despre pensiune",

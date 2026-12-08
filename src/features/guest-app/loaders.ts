@@ -1,3 +1,5 @@
+import { guestSiteBrand } from "@/features/guest-app/themes/loader";
+import { shownGuestAppFeatures } from "@/features/guest-app/feature-labels";
 import { DEFAULT_GUEST_APP_SETTINGS } from "@/domain/guest-app/defaults";
 import type { GuestAccessResult, GuestAppAppearance } from "@/domain/guest-app/types";
 import { todayIso } from "@/lib/stay-dates";
@@ -57,23 +59,28 @@ export async function loadGuestStayMetadata() {
   };
 }
 
-export async function loadGuestStayLayout(code: string) {
-  const [pensionSettings, publicConfig, guestSettings, today, session] = await Promise.all([
+export async function loadGuestStayLayout(code: string, locale: string) {
+  const [pensionSettings, publicConfig, guestSettings, session] = await Promise.all([
     getPensionSettings().catch(() => null),
     getPublicSiteConfig().catch(() => null),
     getGuestAppSettingsPublic().catch(() => null),
-    todayIso(),
     resolveGuestSessionSafe(code),
   ]);
 
   const pensionName = pensionSettings?.display_name ?? "Stay";
   const publicThemeId = publicConfig?.themeId ?? "noir";
+  const siteBrand = guestSiteBrand(publicConfig);
   const shellAppearance = appearanceWithLogo(
     guestSettings?.appearance ?? DEFAULT_GUEST_APP_SETTINGS.appearance,
     publicConfig?.chrome.logoUrl,
   );
   const receptionPhone =
     guestSettings?.content.hotel?.phone?.trim() || publicConfig?.contact.phone?.trim() || null;
+
+  // The sections the menu offers: only those with something in them.
+  const features = session.ok
+    ? shownGuestAppFeatures(await resolveGuestAppContext(session.settings, session.booking, locale))
+    : [];
 
   let loyaltyRedirectRef: string | null = null;
   if (!session.ok && session.reason === "after_check_out") {
@@ -87,13 +94,14 @@ export async function loadGuestStayLayout(code: string) {
     pensionSettings,
     publicConfig,
     guestSettings,
-    today,
     session,
     pensionName,
     publicThemeId,
+    siteBrand,
     shellAppearance,
     receptionPhone,
     loyaltyRedirectRef,
+    features,
   };
 }
 
@@ -138,6 +146,7 @@ export async function loadGuestLoyaltyLayout(reference: string) {
 
   const pensionName = pensionSettings?.display_name ?? "Stay";
   const publicThemeId = publicConfig?.themeId ?? "noir";
+  const siteBrand = guestSiteBrand(publicConfig);
   const shellAppearance = appearanceWithLogo(
     guestSettings?.appearance ?? DEFAULT_GUEST_APP_SETTINGS.appearance,
     publicConfig?.chrome.logoUrl,
@@ -148,6 +157,7 @@ export async function loadGuestLoyaltyLayout(reference: string) {
   return {
     pensionName,
     publicThemeId,
+    siteBrand,
     shellAppearance,
     receptionPhone,
     loyalty,
