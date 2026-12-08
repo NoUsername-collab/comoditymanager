@@ -1,4 +1,6 @@
 import type { PublicSectionType } from "@/features/public-site/domain/types";
+import { SECTION_KINDS } from "@/features/public-site/sections/kinds";
+import { sectionKindLimit } from "@/features/public-site/editor/model/section-draft";
 import type { PublicSiteEditorTab } from "@/features/public-site/editor/model/editor-model";
 import {
   editorPartTab,
@@ -70,4 +72,28 @@ export function editorActionStep(
   return page.addable.includes(target.section)
     ? { kind: "addSection", type: target.section }
     : null;
+}
+
+/** Kinds a page may still take, below their limit (an own page takes any kind). */
+export function addableSectionKinds(
+  sections: readonly { type: PublicSectionType }[],
+  ownPage = false,
+): PublicSectionType[] {
+  return (Object.keys(SECTION_KINDS) as PublicSectionType[]).filter(
+    (type) =>
+      sections.filter((section) => section.type === type).length < sectionKindLimit(type, ownPage),
+  );
+}
+
+export type EditorActionChoice = { key: EditorActionKey; primary: boolean; step: EditorActionStep };
+
+/** The buttons the first page offers as it stands, in list order; those that can do nothing left out. */
+export function firstPageActions(
+  sections: readonly { key: string; type: PublicSectionType }[],
+): EditorActionChoice[] {
+  const page = { sections, addable: addableSectionKinds(sections) };
+  return EDITOR_ACTIONS.flatMap((action) => {
+    const step = editorActionStep(action.target, page);
+    return step ? [{ key: action.key, primary: "primary" in action, step }] : [];
+  });
 }

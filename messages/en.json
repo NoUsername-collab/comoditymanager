@@ -1744,6 +1744,21 @@
       },
       "publicSite": {
         "editor": {
+          "search": {
+            "button": "Search",
+            "aria": "Search the editor",
+            "placeholder": "What are you looking for? e.g. gallery, phone, colours",
+            "empty": "Nothing by that name. Try another word.",
+            "keys": "↑ ↓ choose · Enter opens · Esc closes",
+            "groupDo": "To do",
+            "groupPlaces": "Places",
+            "groupSections": "On the page",
+            "groupCommands": "Commands",
+            "tab": "{name} tab",
+            "save": "Save now",
+            "toAdvanced": "Switch to Advanced",
+            "toSimple": "Switch to Simple"
+          },
           "mode": {
             "aria": "How much of the editor shows",
             "simple": "Simple",

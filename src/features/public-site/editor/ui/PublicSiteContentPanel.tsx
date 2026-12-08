@@ -22,7 +22,6 @@ import {
   moveSectionDraftTo,
   movableSections,
   sectionField,
-  sectionKindLimit,
   type SectionDraft,
 } from "@/features/public-site/editor/model/section-draft";
 import {
@@ -39,7 +38,7 @@ import {
   PageSettingsEditor,
   PageSwitcher,
 } from "@/features/public-site/editor/ui/SitePageEditors";
-import { SECTION_KINDS, sectionKind } from "@/features/public-site/sections/kinds";
+import { sectionKind } from "@/features/public-site/sections/kinds";
 import { sectionEditor } from "@/features/public-site/sections/editor-registry";
 import { SectionStyleEditor } from "@/features/public-site/editor/ui/SectionStyleEditor";
 import {
@@ -49,15 +48,12 @@ import {
   type EditorPartKeyIn,
 } from "@/features/public-site/editor/model/editor-parts";
 import {
-  EDITOR_ACTIONS,
-  editorActionStep,
+  addableSectionKinds,
+  firstPageActions,
   type EditorActionStep,
 } from "@/features/public-site/editor/model/editor-actions";
 import type { PublicSiteEditorTab } from "@/features/public-site/editor/model/editor-model";
-import {
-  PublicSiteActions,
-  type EditorActionButton,
-} from "@/features/public-site/editor/ui/PublicSiteActions";
+import { PublicSiteActions } from "@/features/public-site/editor/ui/PublicSiteActions";
 
 /** What a row or an opened part needs: its name, its line, its switch and its editor. */
 type PagePart = {
@@ -86,6 +82,9 @@ export function PublicSiteContentPanel({
   onOpenKeyChange: setOpenKey,
   scrollSeq,
   onGoTo,
+  onAction,
+  newPage,
+  onNewPageChange: setNewPage,
   onQuickStart,
 }: {
   openKey: string | null;
@@ -94,6 +93,11 @@ export function PublicSiteContentPanel({
   scrollSeq: number;
   /** Opens a part on another tab (contact details, design, languages). */
   onGoTo: (tab: PublicSiteEditorTab, part: EditorPartKey) => void;
+  /** Runs a "What do you want to do?" step. */
+  onAction: (step: EditorActionStep) => void;
+  /** The new-page form shows in place of the outline. */
+  newPage: boolean;
+  onNewPageChange: (open: boolean) => void;
   onQuickStart?: () => void;
 }) {
   const te = useTranslations("admin.pages.publicSite.editor");
@@ -101,7 +105,6 @@ export function PublicSiteContentPanel({
   const { draft, copy, setDraft, patchDraft, library, activePage, setActivePage, advanced } =
     usePublicSiteEditor();
   const [adding, setAdding] = useState(false);
-  const [newPage, setNewPage] = useState(false);
   // The page being edited: the first page (null) or an own page.
   const page = activePage ? draft.pages.find((row) => row.key === activePage) : undefined;
   const ownPage = Boolean(page);
@@ -275,11 +278,7 @@ export function PublicSiteContentPanel({
     />
   );
   // Kinds still to add, below their limit on this page (an own page takes any kind).
-  const addable = Object.values(SECTION_KINDS).filter(
-    (kind) =>
-      sections.filter((section) => section.type === kind.type).length <
-      sectionKindLimit(kind.type, ownPage),
-  );
+  const addable = addableSectionKinds(sections, ownPage).map(sectionKind);
   function addSection(type: SectionDraft["type"]) {
     const key = crypto.randomUUID();
     const next = addSectionDraft(sections, type, key, ownPage);
@@ -293,23 +292,7 @@ export function PublicSiteContentPanel({
 
   // The "What do you want to do?" buttons belong to the first page, whose sections
   // they open, in simple mode; advanced mode works from the outline.
-  const actions: EditorActionButton[] =
-    ownPage || advanced
-      ? []
-      : EDITOR_ACTIONS.flatMap((action) => {
-          const step = editorActionStep(action.target, {
-            sections,
-            addable: addable.map((kind) => kind.type),
-          });
-          return step ? [{ key: action.key, primary: "primary" in action, step }] : [];
-        });
-  function runAction(step: EditorActionStep) {
-    if (step.kind === "newPage") setNewPage(true);
-    else if (step.kind === "addSection") addSection(step.type);
-    else if (step.kind === "openSection") setOpenKey(step.key);
-    else if (step.tab === "content") setOpenKey(step.part);
-    else onGoTo(step.tab, step.part);
-  }
+  const actions = ownPage || advanced ? [] : firstPageActions(sections);
 
   return (
     <>
@@ -325,7 +308,7 @@ export function PublicSiteContentPanel({
         </button>
       ) : null}
 
-      {actions.length > 0 ? <PublicSiteActions actions={actions} onRun={runAction} /> : null}
+      {actions.length > 0 ? <PublicSiteActions actions={actions} onRun={onAction} /> : null}
 
       <p className="pub-editor-lead">{ownPage ? tp("panelLead") : te("contentLead")}</p>
 

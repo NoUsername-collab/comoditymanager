@@ -87,6 +87,8 @@ export function PublicSiteStudio({
   // Reads the current pane on every key without re-subscribing.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    // Escape closes an open dialog (the Ctrl+K search), never the studio behind it.
+    if (document.querySelector("dialog:modal")) return;
     // Escape in a field closes its own popup or cancels typing; it never leaves the studio.
     if (isEditableTarget(event.target)) return;
     if (window.matchMedia("(max-width: 1099px)").matches && pane === "preview") {

@@ -3,15 +3,9 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type {
-  EditorActionKey,
+  EditorActionChoice,
   EditorActionStep,
 } from "@/features/public-site/editor/model/editor-actions";
-
-export type EditorActionButton = {
-  key: EditorActionKey;
-  primary: boolean;
-  step: EditorActionStep;
-};
 
 /**
  * "What do you want to do?": big buttons for the editor's common jobs, so an
@@ -22,7 +16,7 @@ export function PublicSiteActions({
   actions,
   onRun,
 }: {
-  actions: readonly EditorActionButton[];
+  actions: readonly EditorActionChoice[];
   onRun: (step: EditorActionStep) => void;
 }) {
   const t = useTranslations("admin.pages.publicSite.editor.actions");

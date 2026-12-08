@@ -1,7 +1,15 @@
 "use client";
 
 import type { MediaAsset } from "@/domain/media/types";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTranslations } from "next-intl";
 import type {
   PublicLocale,
@@ -27,6 +35,11 @@ import { useStudioNavigation } from "@/features/public-site/editor/ui/use-studio
 import { useStudioPreview } from "@/features/public-site/editor/ui/use-studio-preview";
 import { useStudioSave } from "@/features/public-site/editor/ui/use-studio-save";
 import { useEditorMode, type EditorMode } from "@/features/public-site/editor/ui/use-editor-mode";
+import {
+  useCommandShortcut,
+  useEditorCommands,
+} from "@/features/public-site/editor/ui/use-editor-commands";
+import { PublicSiteCommandPalette } from "@/features/public-site/editor/ui/PublicSiteCommandPalette";
 import {
   PublicSiteEditorProvider,
   type PublicSiteEditorApi,
@@ -54,6 +67,11 @@ import {
   type PublicSiteStudioDraft,
 } from "@/features/public-site/editor/model/studio-draft";
 import "@/styles/features/admin/admin-public-site-editor.css";
+
+/** For a value that never changes after the page loads. */
+function noSubscribe(): () => void {
+  return () => {};
+}
 
 /**
  * The site editor: wires the draft (with undo), where the operator is, the
@@ -106,7 +124,7 @@ export function PublicSiteSettingsForm({
 
   const [mode, setMode] = useEditorMode();
   const advanced = mode === "advanced";
-  const nav = useStudioNavigation(draft, settledDraft);
+  const nav = useStudioNavigation(draft, settledDraft, setDraftState);
   const { tab, goTo } = nav;
   const quickStart = useQuickStart({
     draft,
@@ -247,6 +265,32 @@ export function PublicSiteSettingsForm({
 
   const errorTabs = tabsWithErrors(saving.fieldErrors);
 
+  // Ctrl+K: search the editor's places and commands (not over the quick start guide).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  useCommandShortcut(!quickStart.open, openSearch);
+  const isMac = useSyncExternalStore(
+    noSubscribe,
+    () => /Mac|iPhone|iPad/.test(navigator.platform),
+    () => false,
+  );
+  const commands = useEditorCommands({
+    open: searchOpen,
+    draft,
+    readOnly,
+    mode,
+    setMode,
+    goTo,
+    runAction: nav.runAction,
+    openOnFirstPage: nav.openOnFirstPage,
+    save: () => saving.save(draft),
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    onQuickStart: quickStartOffered ? quickStart.start : undefined,
+  });
+
   return (
     <PublicSiteStudio
       editLocale={draft.editLocale !== draft.primaryLocale ? draft.editLocale : undefined}
@@ -366,88 +410,109 @@ export function PublicSiteSettingsForm({
             onClose={quickStart.close}
           />
         ) : (
-          <form
-            id="public-site-studio-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              saving.save(draft);
-            }}
-            className="pub-editor"
-          >
-            <div className="pub-editor-modebar">
-              <p className="pub-editor-modebar__hint">{te(`mode.${mode}Hint`)}</p>
-              <div className="pub-editor-mode" role="radiogroup" aria-label={te("mode.aria")}>
-                {(["simple", "advanced"] as const satisfies readonly EditorMode[]).map((option) => (
+          <>
+            <PublicSiteCommandPalette
+              open={searchOpen}
+              onClose={() => setSearchOpen(false)}
+              commands={commands}
+            />
+            <form
+              id="public-site-studio-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                saving.save(draft);
+              }}
+              className="pub-editor"
+            >
+              <div className="pub-editor-modebar">
+                <p className="pub-editor-modebar__hint">{te(`mode.${mode}Hint`)}</p>
+                <button
+                  type="button"
+                  className="pub-editor-search-btn"
+                  onClick={openSearch}
+                  aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+                >
+                  {te("search.button")}
+                  <kbd>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+                </button>
+                <div className="pub-editor-mode" role="radiogroup" aria-label={te("mode.aria")}>
+                  {(["simple", "advanced"] as const satisfies readonly EditorMode[]).map(
+                    (option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === option}
+                        className="pub-editor-mode__option"
+                        onClick={() => setMode(option)}
+                      >
+                        {te(`mode.${option}`)}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              <nav className="pub-editor-tabs" role="tablist" aria-label={te("tabsAria")}>
+                {PUBLIC_SITE_EDITOR_TABS.map((key) => (
                   <button
-                    key={option}
+                    key={key}
                     type="button"
-                    role="radio"
-                    aria-checked={mode === option}
-                    className="pub-editor-mode__option"
-                    onClick={() => setMode(option)}
+                    role="tab"
+                    id={`pub-editor-tab-${key}`}
+                    aria-selected={tab === key}
+                    aria-controls="pub-editor-panel"
+                    className="pub-editor-tabs__tab"
+                    data-error={errorTabs.has(key) ? "1" : undefined}
+                    onClick={() => goTo(key)}
                   >
-                    {te(`mode.${option}`)}
+                    <span className="pub-editor-tabs__label">{te(`tabs.${key}`)}</span>
                   </button>
                 ))}
-              </div>
-            </div>
+              </nav>
 
-            <nav className="pub-editor-tabs" role="tablist" aria-label={te("tabsAria")}>
-              {PUBLIC_SITE_EDITOR_TABS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  id={`pub-editor-tab-${key}`}
-                  aria-selected={tab === key}
-                  aria-controls="pub-editor-panel"
-                  className="pub-editor-tabs__tab"
-                  data-error={errorTabs.has(key) ? "1" : undefined}
-                  onClick={() => goTo(key)}
-                >
-                  <span className="pub-editor-tabs__label">{te(`tabs.${key}`)}</span>
-                </button>
-              ))}
-            </nav>
-
-            <fieldset
-              disabled={readOnly}
-              id="pub-editor-panel"
-              role="tabpanel"
-              aria-labelledby={`pub-editor-tab-${tab}`}
-              className="pub-editor__panel"
-            >
-              {tab !== "content" ? (
-                <p className="pub-editor-tabhint">{te(`tabHints.${tab}`)}</p>
-              ) : null}
-              <PublicSiteEditorProvider value={api}>
-                {tab === "design" ? <PublicSiteDesignPanel /> : null}
-                {tab === "content" ? (
-                  <PublicSiteContentPanel
-                    openKey={nav.openKey}
-                    onOpenKeyChange={nav.setOpenKey}
-                    scrollSeq={nav.scrollSeq}
-                    onGoTo={goTo}
-                    onQuickStart={quickStartOffered ? quickStart.start : undefined}
-                  />
+              <fieldset
+                disabled={readOnly}
+                id="pub-editor-panel"
+                role="tabpanel"
+                aria-labelledby={`pub-editor-tab-${tab}`}
+                className="pub-editor__panel"
+              >
+                {tab !== "content" ? (
+                  <p className="pub-editor-tabhint">{te(`tabHints.${tab}`)}</p>
                 ) : null}
-                {tab === "settings" ? (
-                  <PublicSiteSettingsPanel
-                    openKey={nav.settingsKey}
-                    onOpenKeyChange={nav.setSettingsKey}
-                  />
-                ) : null}
-                {tab === "translate" ? (
-                  <PublicSiteTranslatePanel
-                    stock={stockCopy}
-                    progress={progress}
-                    target={translateTarget}
-                    onTargetChange={setTranslatePick}
-                  />
-                ) : null}
-              </PublicSiteEditorProvider>
-            </fieldset>
-          </form>
+                <PublicSiteEditorProvider value={api}>
+                  {tab === "design" ? <PublicSiteDesignPanel /> : null}
+                  {tab === "content" ? (
+                    <PublicSiteContentPanel
+                      openKey={nav.openKey}
+                      onOpenKeyChange={nav.setOpenKey}
+                      scrollSeq={nav.scrollSeq}
+                      onGoTo={goTo}
+                      onAction={nav.runAction}
+                      newPage={nav.newPage}
+                      onNewPageChange={nav.setNewPage}
+                      onQuickStart={quickStartOffered ? quickStart.start : undefined}
+                    />
+                  ) : null}
+                  {tab === "settings" ? (
+                    <PublicSiteSettingsPanel
+                      openKey={nav.settingsKey}
+                      onOpenKeyChange={nav.setSettingsKey}
+                    />
+                  ) : null}
+                  {tab === "translate" ? (
+                    <PublicSiteTranslatePanel
+                      stock={stockCopy}
+                      progress={progress}
+                      target={translateTarget}
+                      onTargetChange={setTranslatePick}
+                    />
+                  ) : null}
+                </PublicSiteEditorProvider>
+              </fieldset>
+            </form>
+          </>
         )
       }
     />

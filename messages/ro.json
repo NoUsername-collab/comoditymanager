@@ -1729,6 +1729,21 @@
       },
       "publicSite": {
         "editor": {
+          "search": {
+            "button": "Caută",
+            "aria": "Caută în editor",
+            "placeholder": "Ce cauți? de ex. galerie, telefon, culori",
+            "empty": "Nimic cu numele ăsta. Încearcă alt cuvânt.",
+            "keys": "↑ ↓ alegi · Enter deschizi · Esc închizi",
+            "groupDo": "De făcut",
+            "groupPlaces": "Locuri",
+            "groupSections": "Pe pagină",
+            "groupCommands": "Comenzi",
+            "tab": "Fila {name}",
+            "save": "Salvează acum",
+            "toAdvanced": "Treci pe Avansat",
+            "toSimple": "Treci pe Simplu"
+          },
           "mode": {
             "aria": "Cât din editor vezi",
             "simple": "Simplu",
