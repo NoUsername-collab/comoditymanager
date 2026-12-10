@@ -1,14 +1,16 @@
 /**
  * GET /api/cron/guest-retention
  *
- * Clears guests' identity documents once their last stay is older than each
- * property's retention period (migration 122). Triggered by Vercel Cron daily.
+ * Daily data retention, triggered by Vercel Cron: clears guests' identity
+ * documents once their last stay is older than each property's retention
+ * period (migration 122), and activity log rows older than a year (130).
  *
  * Security: requires CRON_SECRET bearer (Vercel injects automatically).
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { purgeExpiredGuestIdentity } from "@/services/guest-privacy";
+import { purgeOldActivityLog } from "@/services/activity-log";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -24,7 +26,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
   try {
     const guests = await purgeExpiredGuestIdentity();
-    return NextResponse.json({ ok: true, timestamp: new Date().toISOString(), guests });
+    const activityRows = await purgeOldActivityLog();
+    return NextResponse.json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      guests,
+      activityRows,
+    });
   } catch (error) {
     return NextResponse.json(
       {

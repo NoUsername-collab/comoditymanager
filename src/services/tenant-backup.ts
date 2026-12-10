@@ -1,10 +1,12 @@
+import { gzipSync } from "node:zlib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { APP_VERSION, BUILD_SHA } from "@/lib/platform/version";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 
 /*
- * Daily backups per property, as one JSON file in the private "backups"
- * bucket: tenants/<slug>/backup-<time>.json, the last 30 kept. The cron runs
+ * Daily backups per property, as one gzip-compressed JSON file in the private
+ * "backups" bucket: tenants/<slug>/backup-<time>.json.gz, the last 30 kept.
+ * Compressed, a file takes about a tenth of the room (`gunzip` opens it). The cron runs
  * every hour and backs up the properties whose last backup is oldest, as many
  * as fit in its time, so any number of properties is backed up once a day.
  */
@@ -107,10 +109,11 @@ async function backupTenant(
     data,
   });
   const folder = `tenants/${tenant.slug}`;
+  const compressed = gzipSync(body);
   const { error: uploadError } = await supabase.storage
     .from(BACKUP_BUCKET)
-    .upload(`${folder}/backup-${now.toISOString().replace(/[:.]/g, "-")}.json`, body, {
-      contentType: "application/json",
+    .upload(`${folder}/backup-${now.toISOString().replace(/[:.]/g, "-")}.json.gz`, compressed, {
+      contentType: "application/gzip",
       upsert: false,
     });
   if (uploadError) throw new Error(uploadError.message);
@@ -130,7 +133,7 @@ async function backupTenant(
     .map((file) => `${folder}/${file.name}`);
   if (old.length > 0) await supabase.storage.from(BACKUP_BUCKET).remove(old);
 
-  return { slug: tenant.slug, ok: true, sizeKB: Math.round(body.length / 1024), rows };
+  return { slug: tenant.slug, ok: true, sizeKB: Math.round(compressed.byteLength / 1024), rows };
 }
 
 /**

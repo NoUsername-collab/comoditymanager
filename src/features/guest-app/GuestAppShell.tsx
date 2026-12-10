@@ -1,3 +1,4 @@
+import type { GuestSiteBrand } from "@/features/guest-app/themes/loader";
 import type { ReactNode } from "react";
 import type { GuestAppAppearance, GuestAppFeatureDef } from "@/domain/guest-app/types";
 import {
@@ -10,17 +11,12 @@ import { GuestAppHeader } from "./GuestAppHeader";
 import { GuestAppOfflineBanner } from "./GuestAppOfflineBanner";
 import { GuestAppToastProvider } from "./GuestAppToast";
 import { GuestReceptionFab } from "./GuestReceptionFab";
-import { GuestStayProgressBar } from "./GuestStayProgressBar";
-
-type StayProgress = {
-  today: string;
-  checkIn: string;
-  checkOut: string;
-};
 
 type Props = {
   appearance: GuestAppAppearance;
   publicThemeId: string;
+  /** The site's own colour and heading font. */
+  siteBrand?: GuestSiteBrand | null;
   pensionName: string;
   children: ReactNode;
   accessCode?: string;
@@ -29,7 +25,6 @@ type Props = {
   features?: GuestAppFeatureDef[];
   showNavigation?: boolean;
   receptionPhone?: string | null;
-  stayProgress?: StayProgress | null;
 };
 
 export function GuestAppShell({
@@ -38,14 +33,14 @@ export function GuestAppShell({
   headerEyebrow,
   appearance,
   publicThemeId,
+  siteBrand,
   pensionName,
   features = [],
   showNavigation = true,
   receptionPhone,
-  stayProgress,
   children,
 }: Props) {
-  const style = resolveGuestAppThemeStyle(appearance, publicThemeId);
+  const style = resolveGuestAppThemeStyle(appearance, publicThemeId, siteBrand);
   const className = guestAppThemeClassName(appearance, publicThemeId);
   const withNav = showNavigation && accessCode;
 
@@ -62,7 +57,6 @@ export function GuestAppShell({
         style={style}
       >
         <GuestAppOfflineBanner />
-        {stayProgress ? <GuestStayProgressBar {...stayProgress} /> : null}
         <GuestAppHashScroll />
         <GuestAppHeader
           accessCode={accessCode}

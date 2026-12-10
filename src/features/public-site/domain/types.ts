@@ -273,6 +273,10 @@ export type PublicSiteSettingsRow = {
   chrome: PublicChromeConfig;
   pages: PublicPagesConfig;
   untranslatedCopy: PublicUntranslatedCopy;
+  /** The language the operator writes in; a text missing in another language shows in this one. */
+  primaryLocale: PublicLocale;
+  /** The languages visitors can pick, the primary one included, in PUBLIC_LOCALES order. */
+  locales: PublicLocale[];
 };
 
 /**
@@ -367,6 +371,8 @@ export type PublicSiteSettingsInput = {
   chrome: PublicChromeConfig;
   pages: PublicPagesConfig;
   untranslatedCopy: PublicUntranslatedCopy;
+  primaryLocale: PublicLocale;
+  locales: PublicLocale[];
   /** `id` is kept for saved sections and new text sections, so rows are updated in place. */
   sections: PublicSiteSectionInput[];
   sitePages: PublicSitePageInput[];

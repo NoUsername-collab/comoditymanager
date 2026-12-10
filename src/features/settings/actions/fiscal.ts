@@ -3,7 +3,7 @@
 import { revalidateTag } from "next/cache";
 import { requireStaff } from "@/lib/auth/require-staff";
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { updatePensionSettingsPartial } from "@/services/pension-settings";
 import { updateTenantFiscalSettings } from "@/services/tenant-fiscal-settings";
 import { isAnafSubmissionAvailable } from "@/lib/fiscal/anaf-config";
@@ -49,10 +49,6 @@ export async function updateFiscalBillingSettingsAction(
   if (formData.has("invoice_vat_rate")) {
     const raw = String(formData.get("invoice_vat_rate") ?? "").trim();
     atomicUpdate.invoice_vat_rate = raw ? Number(raw) : null;
-  }
-  if (formData.has("invoice_prices_include_vat")) {
-    atomicUpdate.invoice_prices_include_vat =
-      String(formData.get("invoice_prices_include_vat")) === "true";
   }
 
   // The property address is edited in Identity, not here.
@@ -103,7 +99,7 @@ export async function updateFiscalBillingSettingsAction(
       summary: "Fiscal and billing settings updated",
       metadata: { section: "fiscal" },
     });
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     bustPensionSettingsCache(tenantId);
     revalidateTag(checkinSettingsCacheTag(tenantId), "max");
     return { ok: true };

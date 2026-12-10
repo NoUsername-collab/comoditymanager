@@ -1,4 +1,7 @@
+import { guestSiteBrand } from "@/features/guest-app/themes/loader";
 import { getBookingRulesSettings } from "@/services/booking-rules-settings";
+import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
+import { getCountryFiscalProfile } from "@/domain/fiscal/country-fiscal-profile";
 import { DEFAULT_CHECKIN_SETTINGS, getCheckinSettings } from "@/services/checkin";
 import { resolveTransactionalEmailIdentity } from "@/services/email-identity";
 import { DEFAULT_EMAIL_SETTINGS, getEmailSettings } from "@/services/email-settings";
@@ -11,6 +14,8 @@ import { loadMonthComparison } from "@/services/month-comparison";
 import { loadStatisticsReport } from "@/services/statistics";
 import { loadSiteStatistics } from "@/services/statistics-site";
 import { listMediaAssets } from "@/services/media-library";
+import { getMenuForEditing } from "@/services/menu";
+import { getGuestAppSettings } from "@/services/guest-app/settings";
 import { todayIso } from "@/lib/stay-dates";
 import {
   getPublicSiteAdminBundle,
@@ -107,6 +112,7 @@ export async function loadGuestAppSettingsPage() {
       settings: null,
       displayName: "",
       publicThemeId: "noir",
+      siteBrand: null,
       logoUrl: "",
       primaryContact: { ...EMPTY_PENSION_CONTACT },
       primaryAddress: null,
@@ -122,6 +128,7 @@ export async function loadGuestAppSettingsPage() {
     settings,
     displayName: identity?.displayName?.trim() || tenant.display_name,
     publicThemeId: publicConfig?.themeId ?? "noir",
+    siteBrand: guestSiteBrand(publicConfig),
     logoUrl: publicConfig?.chrome.logoUrl ?? identity?.logoUrl ?? "",
     primaryContact: identity?.contact ?? { ...EMPTY_PENSION_CONTACT },
     primaryAddress: identity?.address ?? null,
@@ -235,4 +242,38 @@ export async function loadStatisticsReportPage() {
   return loadStatisticsReport()
     .then((value) => ({ status: "fulfilled" as const, value }))
     .catch((reason) => ({ status: "rejected" as const, reason }));
+}
+
+/** The menu as staff edit it, with the site's languages and the food photos to pick from. */
+/** Settings → Restaurant: the menu, and the switch for ordering from it with what it depends on. */
+export async function loadRestaurantPage() {
+  const [editing, assets, site, country, rules, guestApp, email] = await Promise.all([
+    getMenuForEditing(),
+    listMediaAssets(),
+    getPublicSiteConfigForAdmin().catch(() => null),
+    resolveTenantCountryForRequest(),
+    getBookingRulesSettings(),
+    getGuestAppSettings(),
+    getEmailSettings().catch(() => DEFAULT_EMAIL_SETTINGS),
+  ]);
+  const profile = getCountryFiscalProfile(country);
+  return {
+    orders: {
+      enabled: guestApp.content.orders?.enabled === true,
+      guestAppEnabled: guestApp.enabled,
+      emailsOn: email.email_enabled && email.email_notify_guest_request,
+      menuHasDishes: editing.menu.some((category) => category.items.length > 0),
+    },
+    menu: editing.menu,
+    currency: editing.currency,
+    // Rates are asked for only where the property charges VAT.
+    vat: {
+      enabled: rules.invoiceVatEnabled,
+      choices: profile.vatRateChoices,
+      foodRate: profile.defaultFoodVatRate,
+    },
+    photos: assets,
+    primaryLocale: site?.primaryLocale ?? "ro",
+    locales: site?.locales ?? ["ro" as const],
+  };
 }

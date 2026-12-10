@@ -1,3 +1,4 @@
+import type { GuestQuickRequestKind } from "./reception-request";
 /** Guest app domain — pure types, fără DB / framework. */
 
 import type { GuestAppThemeSource } from "@/design/themes/types";
@@ -12,15 +13,16 @@ export type GuestAppFeatureId =
   | "wifi"
   | "services"
   | "facilities"
+  | "dining"
   | "travel_tips"
   | "green_stay"
   | "online_payment";
 
-export type GuestAppFeatureState = "live" | "mock" | "hidden";
+export type GuestAppFeatureState = "live" | "hidden";
 
 export type GuestAppFeatureDef = {
   id: GuestAppFeatureId;
-  /** live = funcțional; mock = UI demo; hidden = ascuns */
+  /** live = shown to guests once it has something in it; hidden = never shown */
   state: GuestAppFeatureState;
   sortOrder: number;
 };
@@ -59,6 +61,16 @@ type GuestAppGreenStayContent = {
   description?: string;
 };
 
+type GuestAppOrdersContent = {
+  /** Guests who are in can order from the menu; delivered orders go on the stay bill. */
+  enabled?: boolean;
+};
+
+type GuestAppRequestsContent = {
+  /** The quick requests offered to guests; all when unset. */
+  kinds?: GuestQuickRequestKind[];
+};
+
 export type GuestAppContent = {
   hotel?: GuestAppHotelContent;
   wifi?: GuestAppWifiContent;
@@ -66,6 +78,8 @@ export type GuestAppContent = {
   facilities?: GuestAppListItem[];
   services?: GuestAppListItem[];
   greenStay?: GuestAppGreenStayContent;
+  requests?: GuestAppRequestsContent;
+  orders?: GuestAppOrdersContent;
 };
 
 export type GuestAppSettings = {
@@ -93,6 +107,8 @@ export type GuestAccessBookingSnapshot = {
   checkedInAt: string | null;
   paymentStatus: "paid" | "partial" | "unpaid" | null;
   paymentAmountPaid: number | null;
+  /** When reception checked the stay out (null while the guest is in or not yet arrived). */
+  checkedOutAt?: string | null;
 };
 
 export type GuestAccessDenyReason =

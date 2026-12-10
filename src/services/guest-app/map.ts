@@ -22,7 +22,7 @@ function mergeFeatures(raw: unknown): GuestAppFeatureDef[] {
     const base = byId.get(id)!;
     byId.set(id, {
       ...base,
-      state: state === "live" || state === "mock" || state === "hidden" ? state : base.state,
+      state: state === "live" || state === "hidden" ? state : base.state,
     });
   }
   return [...byId.values()].sort((a, b) => a.sortOrder - b.sortOrder);

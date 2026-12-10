@@ -22,7 +22,6 @@ import {
   moveSectionDraftTo,
   movableSections,
   sectionField,
-  sectionKindLimit,
   type SectionDraft,
 } from "@/features/public-site/editor/model/section-draft";
 import {
@@ -39,9 +38,22 @@ import {
   PageSettingsEditor,
   PageSwitcher,
 } from "@/features/public-site/editor/ui/SitePageEditors";
-import { SECTION_KINDS, sectionKind } from "@/features/public-site/sections/kinds";
+import { sectionKind } from "@/features/public-site/sections/kinds";
 import { sectionEditor } from "@/features/public-site/sections/editor-registry";
 import { SectionStyleEditor } from "@/features/public-site/editor/ui/SectionStyleEditor";
+import {
+  editorPartsIn,
+  isAdvancedPart,
+  type EditorPartKey,
+  type EditorPartKeyIn,
+} from "@/features/public-site/editor/model/editor-parts";
+import {
+  addableSectionKinds,
+  firstPageActions,
+  type EditorActionStep,
+} from "@/features/public-site/editor/model/editor-actions";
+import type { PublicSiteEditorTab } from "@/features/public-site/editor/model/editor-model";
+import { PublicSiteActions } from "@/features/public-site/editor/ui/PublicSiteActions";
 
 /** What a row or an opened part needs: its name, its line, its switch and its editor. */
 type PagePart = {
@@ -69,22 +81,30 @@ export function PublicSiteContentPanel({
   openKey,
   onOpenKeyChange: setOpenKey,
   scrollSeq,
-  onOpenContact,
+  onGoTo,
+  onAction,
+  newPage,
+  onNewPageChange: setNewPage,
   onQuickStart,
 }: {
   openKey: string | null;
   onOpenKeyChange: (key: string | null) => void;
   /** Bumped when the preview asks to open `openKey`. */
   scrollSeq: number;
-  onOpenContact: () => void;
+  /** Opens a part on another tab (contact details, design, languages). */
+  onGoTo: (tab: PublicSiteEditorTab, part: EditorPartKey) => void;
+  /** Runs a "What do you want to do?" step. */
+  onAction: (step: EditorActionStep) => void;
+  /** The new-page form shows in place of the outline. */
+  newPage: boolean;
+  onNewPageChange: (open: boolean) => void;
   onQuickStart?: () => void;
 }) {
   const te = useTranslations("admin.pages.publicSite.editor");
   const tp = useTranslations("admin.pages.publicSite.editor.sitePages");
-  const { draft, copy, setDraft, patchDraft, library, activePage, setActivePage } =
+  const { draft, copy, setDraft, patchDraft, library, activePage, setActivePage, advanced } =
     usePublicSiteEditor();
   const [adding, setAdding] = useState(false);
-  const [newPage, setNewPage] = useState(false);
   // The page being edited: the first page (null) or an own page.
   const page = activePage ? draft.pages.find((row) => row.key === activePage) : undefined;
   const ownPage = Boolean(page);
@@ -167,7 +187,7 @@ export function PublicSiteContentPanel({
     summary: te("cards.contactBar.desc"),
     visible: draft.showContactBar,
     onToggleVisible: (showContactBar) => patchDraft({ showContactBar }),
-    editor: <ContactBarEditor onOpenContact={onOpenContact} />,
+    editor: <ContactBarEditor onOpenContact={() => onGoTo("settings", "contact")} />,
   };
   const chrome: PagePart = {
     key: "chrome",
@@ -212,7 +232,18 @@ export function PublicSiteContentPanel({
     .filter((section) => sectionKind(section.type).pinnedLast)
     .map(sectionPart);
   const top = pageSettings ?? hero;
-  const all = [top, ...movable, ...pinnedLast, menu, contactBar, chrome];
+  // What every page shares, in the order `editor-parts.ts` gives.
+  const siteParts: Record<EditorPartKeyIn<"content", "site">, PagePart> = {
+    menu,
+    contactBar,
+    chrome,
+  };
+  const sharedKeys = editorPartsIn("content", "site");
+  const all = [top, ...movable, ...pinnedLast, ...sharedKeys.map((key) => siteParts[key])];
+  // Simple mode lists only what a good site needs; the rest still opens from a button.
+  const shared = sharedKeys
+    .filter((key) => advanced || !isAdvancedPart(key))
+    .map((key) => siteParts[key]);
 
   const opened = openKey ? all.find((part) => part.key === openKey) : undefined;
   if (opened) {
@@ -247,11 +278,7 @@ export function PublicSiteContentPanel({
     />
   );
   // Kinds still to add, below their limit on this page (an own page takes any kind).
-  const addable = Object.values(SECTION_KINDS).filter(
-    (kind) =>
-      sections.filter((section) => section.type === kind.type).length <
-      sectionKindLimit(kind.type, ownPage),
-  );
+  const addable = addableSectionKinds(sections, ownPage).map(sectionKind);
   function addSection(type: SectionDraft["type"]) {
     const key = crypto.randomUUID();
     const next = addSectionDraft(sections, type, key, ownPage);
@@ -263,9 +290,16 @@ export function PublicSiteContentPanel({
 
   if (newPage) return <NewPageForm onDone={() => setNewPage(false)} />;
 
+  // The "What do you want to do?" buttons belong to the first page, whose sections
+  // they open, in simple mode; advanced mode works from the outline.
+  const actions = ownPage || advanced ? [] : firstPageActions(sections);
+
   return (
     <>
-      <PageSwitcher onNewPage={() => setNewPage(true)} />
+      {/* Own pages are advanced; a site that has some keeps the way to them. */}
+      {advanced || draft.pages.length > 0 ? (
+        <PageSwitcher onNewPage={() => setNewPage(true)} />
+      ) : null}
 
       {onQuickStart && !ownPage ? (
         <button type="button" className="pub-editor-quickstart-btn" onClick={onQuickStart}>
@@ -273,6 +307,8 @@ export function PublicSiteContentPanel({
           <span>{te("quickStart.openHint")}</span>
         </button>
       ) : null}
+
+      {actions.length > 0 ? <PublicSiteActions actions={actions} onRun={onAction} /> : null}
 
       <p className="pub-editor-lead">{ownPage ? tp("panelLead") : te("contentLead")}</p>
 
@@ -318,11 +354,9 @@ export function PublicSiteContentPanel({
         {pinnedLast.map((part) => row(part, { pinned: "bottom" }))}
       </OutlineGroup>
 
-      <OutlineGroup title={te("outlineSite")}>
-        {row(menu)}
-        {row(contactBar)}
-        {row(chrome)}
-      </OutlineGroup>
+      {shared.length > 0 ? (
+        <OutlineGroup title={te("outlineSite")}>{shared.map((part) => row(part))}</OutlineGroup>
+      ) : null}
     </>
   );
 }

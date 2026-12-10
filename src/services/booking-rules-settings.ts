@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import {
   DEFAULT_BOOKING_RULES,
   parseBookingRulesRow,
@@ -27,7 +27,6 @@ const BOOKING_RULES_SELECT = [
   "invoice_seller_reg_com",
   "invoice_vat_enabled",
   "invoice_vat_rate",
-  "invoice_prices_include_vat",
   "child_max_age",
   "infant_max_age",
   "children_share_bed",
@@ -64,7 +63,7 @@ const getCachedBookingRules = (tenantId: string) =>
 const loadBookingRules = cache((tenantId: string) => getCachedBookingRules(tenantId)());
 
 export async function getBookingRulesSettings(): Promise<BookingRulesSettings> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return loadBookingRules(tenantId);
 }
 
@@ -81,7 +80,7 @@ export async function getChildPolicy(): Promise<ChildPolicy> {
 export async function updateBookingRulesSettings(
   input: Partial<BookingRulesSettings>,
 ): Promise<void> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
 
   const update: Record<string, unknown> = {};
@@ -117,9 +116,6 @@ export async function updateBookingRulesSettings(
   }
   if (input.invoiceVatRate !== undefined) {
     update.invoice_vat_rate = input.invoiceVatRate;
-  }
-  if (input.invoicePricesIncludeVat !== undefined) {
-    update.invoice_prices_include_vat = input.invoicePricesIncludeVat;
   }
   if (input.childPolicy !== undefined) {
     update.child_max_age = input.childPolicy.childMaxAge;

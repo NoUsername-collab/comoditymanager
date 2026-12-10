@@ -29,7 +29,7 @@ import { siteTemplate } from "@/features/public-site/editor/model/site-templates
 export function PublicSiteDesignPanel() {
   const t = useTranslations("admin.pages.publicSite");
   const te = useTranslations("admin.pages.publicSite.editor");
-  const { draft, patchDraft, templatePreview } = usePublicSiteEditor();
+  const { draft, patchDraft, templatePreview, advanced } = usePublicSiteEditor();
   // While a template is looked at, the choices below show its layout, palette and
   // font (what the preview shows) and wait until it is applied or put away.
   const previewed = templatePreview ? siteTemplate(templatePreview) : undefined;
@@ -64,47 +64,53 @@ export function PublicSiteDesignPanel() {
         inert={previewed ? true : undefined}
         data-previewing={previewed ? "1" : undefined}
       >
-        <EditorGroup title={te("layoutTitle")} description={te("layoutDesc")}>
-          <div className="pub-editor-choices" role="radiogroup" aria-label={te("layoutTitle")}>
-            {PUBLIC_TEMPLATE_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={look.templateId === option}
-                className="pub-editor-choice"
-                // Switching layout restyles the page; the operator's section order stays.
-                onClick={() => patchDraft({ templateId: option })}
-              >
-                <span
-                  className={`pub-editor-layout pub-editor-layout--${option}`}
-                  style={layoutPhoto}
-                  aria-hidden
+        {/* Simple mode keeps the ready-made looks and the palettes; layout, brand colour and font are advanced. */}
+        {advanced ? (
+          <EditorGroup title={te("layoutTitle")} description={te("layoutDesc")}>
+            <div className="pub-editor-choices" role="radiogroup" aria-label={te("layoutTitle")}>
+              {PUBLIC_TEMPLATE_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={look.templateId === option}
+                  className="pub-editor-choice"
+                  // Switching layout restyles the page; the operator's section order stays.
+                  onClick={() => patchDraft({ templateId: option })}
                 >
-                  <i className="pub-editor-layout__photo" />
-                  <span className="pub-editor-layout__copy">
-                    <i className="pub-editor-layout__title" />
-                    <i className="pub-editor-layout__line" />
-                    <i className="pub-editor-layout__btn" />
+                  <span
+                    className={`pub-editor-layout pub-editor-layout--${option}`}
+                    style={layoutPhoto}
+                    aria-hidden
+                  >
+                    <i className="pub-editor-layout__photo" />
+                    <span className="pub-editor-layout__copy">
+                      <i className="pub-editor-layout__title" />
+                      <i className="pub-editor-layout__line" />
+                      <i className="pub-editor-layout__btn" />
+                    </span>
                   </span>
-                </span>
-                {/* Below the top: how the layout sets out the sections. */}
-                <span className={`pub-editor-sections pub-editor-sections--${option}`} aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="pub-editor-choice__title">{t(`templates.${option}.title`)}</span>
-                <span className="pub-editor-choice__desc">{t(`templates.${option}.desc`)}</span>
-              </button>
-            ))}
-          </div>
-          {look.templateId === "immersive" && !draft.heroImageUrl.trim() ? (
-            <p className="pub-editor-tabhint" role="status">
-              {te("immersiveNeedsPhoto")}
-            </p>
-          ) : null}
-        </EditorGroup>
+                  {/* Below the top: how the layout sets out the sections. */}
+                  <span
+                    className={`pub-editor-sections pub-editor-sections--${option}`}
+                    aria-hidden
+                  >
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="pub-editor-choice__title">{t(`templates.${option}.title`)}</span>
+                  <span className="pub-editor-choice__desc">{t(`templates.${option}.desc`)}</span>
+                </button>
+              ))}
+            </div>
+            {look.templateId === "immersive" && !draft.heroImageUrl.trim() ? (
+              <p className="pub-editor-tabhint" role="status">
+                {te("immersiveNeedsPhoto")}
+              </p>
+            ) : null}
+          </EditorGroup>
+        ) : null}
 
         <EditorGroup title={te("colorsTitle")} description={te("colorsDesc")}>
           <div className="pub-editor-choices" role="radiogroup" aria-label={te("colorsTitle")}>
@@ -133,42 +139,44 @@ export function PublicSiteDesignPanel() {
           </div>
         </EditorGroup>
 
-        <BrandColorGroup />
+        {advanced ? <BrandColorGroup /> : null}
 
-        <EditorGroup title={te("fontTitle")} description={te("fontDesc")}>
-          <div
-            className="pub-editor-choices pub-editor-choices--fonts"
-            role="radiogroup"
-            aria-label={te("fontTitle")}
-          >
-            {PUBLIC_FONT_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={look.fontId === option}
-                className="pub-editor-choice"
-                onClick={() => patchDraft({ fontId: option })}
-              >
-                <span
-                  className="pub-editor-font-sample"
-                  style={resolvePublicSiteStyle(look.themeId, { fontId: option }, layout)}
-                  aria-hidden
+        {advanced ? (
+          <EditorGroup title={te("fontTitle")} description={te("fontDesc")}>
+            <div
+              className="pub-editor-choices pub-editor-choices--fonts"
+              role="radiogroup"
+              aria-label={te("fontTitle")}
+            >
+              {PUBLIC_FONT_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={look.fontId === option}
+                  className="pub-editor-choice"
+                  onClick={() => patchDraft({ fontId: option })}
                 >
-                  {te("fontSample")}
-                </span>
-                <span className="pub-editor-choice__title">{t(`fonts.${option}`)}</span>
-                {option === "theme" ? (
-                  <span className="pub-editor-choice__desc">
-                    {suggestedFont
-                      ? te("fontFollowsLayout", { font: t(`fonts.${suggestedFont}`) })
-                      : te("fontFollowsPalette")}
+                  <span
+                    className="pub-editor-font-sample"
+                    style={resolvePublicSiteStyle(look.themeId, { fontId: option }, layout)}
+                    aria-hidden
+                  >
+                    {te("fontSample")}
                   </span>
-                ) : null}
-              </button>
-            ))}
-          </div>
-        </EditorGroup>
+                  <span className="pub-editor-choice__title">{t(`fonts.${option}`)}</span>
+                  {option === "theme" ? (
+                    <span className="pub-editor-choice__desc">
+                      {suggestedFont
+                        ? te("fontFollowsLayout", { font: t(`fonts.${suggestedFont}`) })
+                        : te("fontFollowsPalette")}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </EditorGroup>
+        ) : null}
       </div>
     </>
   );

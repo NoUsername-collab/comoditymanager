@@ -4,12 +4,13 @@ import { after } from "next/server";
 import { revalidateTag } from "next/cache";
 import { requireAnyStaff } from "@/lib/auth/require-admin";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { revalidateBookingOperativeSurfaces } from "@/lib/cache/revalidate-admin";
 import { getTranslations } from "next-intl/server";
 import { getCheckinSettings } from "@/services/checkin/settings";
 import { getBookingById } from "@/services/bookings";
 import { listBookingPayments } from "@/services/booking-payments";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 import {
   resolveCheckinPaymentFromLedger,
   type BookingCheckinPaymentPanelData,
@@ -51,15 +52,18 @@ export async function loadBookingCheckinPaymentPanelAction(
       listRegisteredGuestsForCheckin(id, booking.guest_id, booking.room_names).catch(() => []),
     ]);
 
+    // What the guest pays: the room and what was charged to the stay.
+    const amountDue = await stayAmountDueForBooking(id);
     const bookingForCheckin = mapBookingToForCheckin({
       ...booking,
+      total_price: amountDue,
       checked_in_rooms: checkedInRooms,
       registered_guests: registeredGuests,
     });
 
     const ledgerPayments = await listBookingPayments(id);
     const resolved = resolveCheckinPaymentFromLedger(
-      booking.total_price ?? 0,
+      amountDue,
       {
         paymentStatus: checkin.payment_status,
         paymentAmountPaid: Number(checkin.payment_amount_paid ?? 0),
@@ -75,7 +79,7 @@ export async function loadBookingCheckinPaymentPanelAction(
         guestName: booking.guest_name,
         plannedCheckIn: booking.check_in,
         plannedCheckOut: booking.check_out,
-        totalPrice: booking.total_price ?? 0,
+        totalPrice: amountDue,
         paymentStatus: resolved.paymentStatus,
         paymentAmountPaid: resolved.paymentAmountPaid,
         depositAmount: Number(checkin.deposit_amount ?? 0),
@@ -108,7 +112,10 @@ export async function updateCheckinPaymentAction(
     if (!booking) return { ok: false, error: "Booking not found" };
     await assertBookingPostCheckoutEditAllowed(booking);
 
-    const bookingForCheckin = mapBookingToForCheckin(booking);
+    const bookingForCheckin = mapBookingToForCheckin({
+      ...booking,
+      total_price: await stayAmountDueForBooking(bookingId),
+    });
     const settings = await getCheckinSettings();
 
     await updateCheckinPayment(
@@ -123,7 +130,7 @@ export async function updateCheckinPaymentAction(
     );
 
     after(async () => {
-      const tenantId = await resolveTenantIdForData();
+      const tenantId = await requireTenantIdForData();
       revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
       revalidateTag(CACHE_TAGS.checkins, "max");
       revalidateBookingOperativeSurfaces(bookingId, tenantId);

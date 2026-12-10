@@ -64,9 +64,11 @@ export async function GuestLoyaltyCard({ snapshot, pensionName, showBookAgain = 
       ) : null}
 
       {showBookAgain ? (
-        <Link href="/calendar" className="guest-app__access-cta">
-          {t("bookAgain")}
-        </Link>
+        <div className="guest-app__actions">
+          <Link href="/calendar" className="guest-btn guest-btn--primary">
+            {t("bookAgain")}
+          </Link>
+        </div>
       ) : null}
     </section>
   );

@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 import { getTenantScope } from "@/lib/tenant/scope";
+import { getPlanConfig } from "@/core/config/plans";
 import { PUBLIC_SITE_MEDIA_BUCKET } from "@/domain/public-site/media";
 import {
   mediaFromRow,
@@ -41,6 +42,26 @@ export async function roomTypePhotosForTenant(
   tenantId: string,
 ): Promise<Map<string, MediaAsset[]>> {
   return photosByRoomType(await listMediaForTenant(tenantId));
+}
+
+/**
+ * Whether the library may take one more photo on the property's plan, with how
+ * many it holds and how many the plan allows (for the refusal message).
+ */
+export async function mediaLibraryRoom(): Promise<{ count: number; max: number; full: boolean }> {
+  const { tenantId, supabase } = await getTenantScope();
+  const [{ count, error }, tenant] = await Promise.all([
+    supabase
+      .from("media_assets")
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", tenantId),
+    supabase.from("tenants").select("plan_id").eq("id", tenantId).maybeSingle(),
+  ]);
+  if (error) throw new Error(error.message);
+  if (tenant.error) throw new Error(tenant.error.message);
+  const max = getPlanConfig(String(tenant.data?.plan_id ?? "free")).maxPhotos;
+  const used = count ?? 0;
+  return { count: used, max, full: used >= max };
 }
 
 /** The library as staff see it in the settings, read fresh. */

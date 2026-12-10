@@ -11,7 +11,7 @@ import { logAdminActivityFromSession } from "@/services/activity-log";
 import { runFactoryReset } from "@/services/database-reset";
 import { updateStaffPasswordByEmail } from "@/services/staff-accounts";
 import { resolveRequestTenant } from "@/lib/tenant/active";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTranslations } from "next-intl/server";
 import { settingsActionErrorMessage } from "@/lib/settings/action-error";
 
@@ -38,7 +38,7 @@ export async function updateTeamPermissionsAction(
       entityType: "settings",
       summary: "Team permissions updated",
     });
-    bustPensionSettingsCache(await resolveTenantIdForData());
+    bustPensionSettingsCache(await requireTenantIdForData());
     revalidatePath("/admin/settings/team-permissions");
     return { ok: true };
   } catch (e) {

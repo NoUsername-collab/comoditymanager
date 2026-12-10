@@ -7,13 +7,15 @@ import { GuestEmptyReceptionAction } from "@/features/guest-app/GuestEmptyRecept
 import { GuestGalleryGrid } from "@/features/guest-app/GuestGalleryGrid";
 import { GuestGreenStayForm } from "@/features/guest-app/GuestGreenStayForm";
 import { GuestListItemsPanel } from "@/features/guest-app/GuestListItemsPanel";
+import { GuestMenuPanel } from "@/features/guest-app/GuestMenuPanel";
+import { GuestOrdersList } from "@/features/guest-app/GuestOrdersList";
 import { GuestOnlineCheckinSection } from "@/features/guest-app/GuestOnlineCheckinSection";
 import { GuestPaymentSummary } from "@/features/guest-app/GuestPaymentSummary";
 import { GuestReceptionRequestForm } from "@/features/guest-app/GuestReceptionRequestForm";
+import { offeredQuickRequests } from "@/domain/guest-app/reception-request";
 import { GuestWifiCopyAllButton } from "@/features/guest-app/GuestWifiCopyAllButton";
 import { GuestStayHours } from "@/features/guest-app/GuestStayHours";
 import { GuestWifiQrCode } from "@/features/guest-app/GuestWifiQrCode";
-import { isGuestFeatureReady } from "@/features/guest-app/feature-labels";
 import { safeExternalHref } from "@/lib/security/html-escape";
 
 type Props = {
@@ -23,26 +25,16 @@ type Props = {
   ctx: GuestAppResolvedContext;
 };
 
-function MockBanner({ message }: { message: string }) {
-  return <p className="guest-app__banner-mock">{message}</p>;
-}
-
 function mapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
 export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx }: Props) {
   const t = await getTranslations("guestApp");
-  const featureDef = ctx.settings.features.find((feature) => feature.id === featureId);
-  const showMockBanner =
-    featureDef?.state === "mock" ||
-    (featureDef?.state === "live" && !isGuestFeatureReady(featureId, ctx));
   const receptionPhone = ctx.hotel.phone;
 
   return (
     <div className="space-y-4">
-      {showMockBanner ? <MockBanner message={t("feature.mockBanner")} /> : null}
-
       {featureId === "hotel_info" ? (
         ctx.hotel.longDescription ||
         ctx.hotel.shortDescription ||
@@ -210,28 +202,58 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
         )
       ) : null}
 
+      {featureId === "dining" ? (
+        <div className="space-y-4">
+          <GuestOrdersList
+            orders={ctx.orders}
+            accessCode={accessCode}
+            currency={ctx.currency}
+            locale={ctx.locale}
+          />
+          <GuestMenuPanel
+            menu={ctx.menu}
+            ordering={
+              ctx.ordering.enabled
+                ? {
+                    accessCode,
+                    currency: ctx.currency,
+                    state: ctx.ordering.open
+                      ? "open"
+                      : ctx.booking.checkedOutAt
+                        ? "ended"
+                        : "notYet",
+                  }
+                : undefined
+            }
+          />
+        </div>
+      ) : null}
+
       {featureId === "services" ? (
         <div className="space-y-4">
-          <GuestReceptionRequestForm accessCode={accessCode} requests={ctx.receptionRequests} />
+          <GuestReceptionRequestForm
+            accessCode={accessCode}
+            quickKinds={offeredQuickRequests(ctx.settings.content.requests?.kinds)}
+            requests={ctx.receptionRequests}
+          />
           {ctx.services.length > 0 ? (
             <div className="space-y-3">
               <p className="guest-app__subtle text-sm">{t("feature.servicesNote")}</p>
               <GuestListItemsPanel items={ctx.services} />
             </div>
-          ) : (
-            <GuestAppEmptyState
-              title={t("empty.services.title")}
-              description={t("empty.services.description")}
-              icon="🛎"
-              action={<GuestEmptyReceptionAction phone={receptionPhone} />}
-            />
-          )}
+          ) : null}
         </div>
       ) : null}
 
       {featureId === "online_payment" ? (
         ctx.booking.totalPrice != null && ctx.booking.totalPrice > 0 ? (
-          <GuestPaymentSummary booking={ctx.booking} locale={ctx.locale} phone={receptionPhone} />
+          <GuestPaymentSummary
+            booking={ctx.booking}
+            charges={ctx.charges}
+            currency={ctx.currency}
+            locale={ctx.locale}
+            phone={receptionPhone}
+          />
         ) : (
           <GuestAppEmptyState
             title={t("empty.payment.title")}

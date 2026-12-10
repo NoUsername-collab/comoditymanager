@@ -80,6 +80,41 @@
     "genericError": "Възникна грешка. Опитайте отново."
   },
   "guestApp": {
+    "menu": {
+      "previewTitle": "Менюто се редактира отделно",
+      "previewDescription": "Прегледът не показва ястията. Гостите виждат секцията, щом менюто има поне едно ястие.",
+      "previewAction": "Отвори менюто",
+      "jump": "Категории в менюто",
+      "served": "Сервира се {hours}",
+      "included": "Включено",
+      "unavailable": "Няма днес",
+      "allergens": "Алергени: {list}",
+      "askAllergies": "Имате алергия или въпрос за ястие? Попитайте на рецепцията.",
+      "tag": {
+        "vegetarian": "Вегетарианско",
+        "vegan": "Веган",
+        "gluten_free": "Без глутен",
+        "spicy": "Люто",
+        "local": "Местен продукт",
+        "house": "Специалитет на заведението"
+      },
+      "allergen": {
+        "gluten": "глутен",
+        "crustaceans": "ракообразни",
+        "eggs": "яйца",
+        "fish": "риба",
+        "peanuts": "фъстъци",
+        "soy": "соя",
+        "milk": "мляко",
+        "nuts": "ядки",
+        "celery": "целина",
+        "mustard": "горчица",
+        "sesame": "сусам",
+        "sulphites": "сулфити",
+        "lupin": "лупина",
+        "molluscs": "мекотели"
+      }
+    },
     "meta": {
       "fallbackName": "Stay",
       "title": "{name} — your stay",
@@ -99,6 +134,7 @@
         "online_checkin": "Online check-in",
         "wifi": "Wi-Fi",
         "facilities": "Facilities",
+        "dining": "Меню",
         "services": "Services",
         "travel_tips": "Tips",
         "green_stay": "Green stay",
@@ -106,12 +142,12 @@
       }
     },
     "nav": {
-      "home": "Home",
-      "menu": "More",
+      "home": "Начало",
+      "menu": "Още",
       "wifi": "Wi-Fi",
-      "hotel_info": "Info",
+      "hotel_info": "Инфо",
       "online_checkin": "Check-in",
-      "travel_tips": "Tips"
+      "travel_tips": "Съвети"
     },
     "home": {
       "welcome": "Welcome",
@@ -127,7 +163,6 @@
       "ctaCheckinToday": "Check in today",
       "ctaConnectWifi": "Connect to Wi-Fi",
       "ctaSeeTips": "See local tips",
-      "ctaCheckoutInfo": "Departure details",
       "checkInFrom": "Check-in from {time}",
       "checkOutBy": "Check-out by {time}",
       "departureTitle": "Leaving today",
@@ -182,6 +217,7 @@
       "online_checkin": "Complete your details before arrival",
       "wifi": "Network and password — quick copy",
       "facilities": "Shared spaces and amenities",
+      "dining": "Какво се сервира, кога и на каква цена",
       "services": "A short note to reception, plus the service list",
       "travel_tips": "Local recommendations",
       "green_stay": "Sustainable stay options",
@@ -237,25 +273,17 @@
       "unavailableTitle": "Card unavailable",
       "unavailableBody": "Please contact reception."
     },
-    "milestones": {
-      "ariaLabel": "Stay milestones",
-      "confirmed": "Confirmed",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "About the property",
       "gallery": "Photo gallery",
       "online_checkin": "Online check-in",
       "wifi": "Wi-Fi",
       "facilities": "Facilities",
+      "dining": "Меню",
       "services": "Services",
       "travel_tips": "Tips & recommendations",
       "green_stay": "Green stay",
       "online_payment": "Balance"
-    },
-    "badges": {
-      "demo": "Скоро"
     },
     "copy": {
       "copy": "Copy",
@@ -293,12 +321,11 @@
       }
     },
     "feature": {
-      "mockBanner": "Информацията за този раздел ще се появи скоро.",
       "address": "Address",
       "phone": "Phone",
       "email": "Email",
       "website": "Website",
-      "servicesNote": "The list below is informational. The message above lands on your stay file.",
+      "servicesNote": "По-долу е какво предлага мястото. Каквото поискате горе, стига направо до рецепцията.",
       "wifiNetwork": "Wi-Fi network",
       "wifiPassword": "Wi-Fi password",
       "checkinBody": "Online check-in for {name} — demo form. Official details will be completed at reception.",
@@ -433,24 +460,52 @@
       "statusPartial": "Има внесен аванс. Остатъкът се плаща на рецепция.",
       "statusUnpaid": "Няма записано плащане. Остатъкът се плаща на рецепция.",
       "callToPay": "Обадете се на рецепцията за плащане",
-      "receptionNote": "Остатъкът се плаща на рецепция."
+      "receptionNote": "Остатъкът се плаща на рецепция.",
+      "room": "Нощувки"
     },
     "receptionRequest": {
-      "title": "Пишете на рецепцията",
-      "lead": "Кратко съобщение. Рецепцията го вижда във фиша на престоя.",
+      "title": "Поискайте от рецепцията",
+      "lead": "Натиснете каквото ви трябва или напишете съобщение. Рецепцията го получава веднага, а тук виждате кога е поето.",
       "message": "Съобщение",
       "placeholder": "Кърпи, паркинг, по-късно напускане…",
       "submit": "Изпрати съобщението",
       "submitting": "Изпращане…",
       "sentToast": "Съобщението е изпратено",
-      "pending": "Изпратено",
-      "seen": "Видяно от рецепцията",
       "errors": {
         "validation": "Напишете поне два знака.",
         "tooMany": "Вече има достатъчно съобщения. Обадете се, ако е спешно.",
         "migration": "Съобщенията не са налични в тази среда.",
         "rateLimited": "Твърде много опити. Изчакайте и опитайте отново.",
-        "generic": "Неуспешно изпращане. Опитайте отново."
+        "generic": "Неуспешно изпращане. Опитайте отново.",
+        "alreadyOpen": "Вече сте поискали това; рецепцията се занимава."
+      },
+      "quickTitle": "Бързи заявки",
+      "details": "Подробности (по желание)",
+      "detailsPlaceholder": {
+        "towels": "Колко? За колко души?",
+        "toiletries": "Какво ви липсва?",
+        "bedding": "Възглавница, одеяло, спално бельо…",
+        "cleaning": "Кога би ви било удобно?",
+        "maintenance": "Какво не работи?",
+        "late_checkout": "В колко часа бихте искали да тръгнете?",
+        "taxi": "Накъде и в колко часа?"
+      },
+      "submitKind": "Поискай: {kind}",
+      "requestedToast": "Заявката стигна до рецепцията",
+      "alreadyAsked": "Вече поискано",
+      "kind": {
+        "towels": "Чисти кърпи",
+        "toiletries": "Тоалетни принадлежности",
+        "bedding": "Още възглавница или одеяло",
+        "cleaning": "Почистване на стаята",
+        "maintenance": "Нещо не работи",
+        "late_checkout": "По-късно напускане",
+        "taxi": "Такси"
+      },
+      "status": {
+        "pending": "Изпратена",
+        "seen": "Поета от рецепцията",
+        "done": "Изпълнена"
       }
     },
     "greenStay": {
@@ -505,6 +560,52 @@
         "showers": "Превалявания",
         "snowShowers": "Снежни превалявания",
         "thunderstorm": "Гръмотевична буря"
+      }
+    },
+    "order": {
+      "barLabel": "Вашата поръчка",
+      "title": "Вашата поръчка",
+      "close": "Затвори",
+      "noteLabel": "Бележка за кухнята (по желание)",
+      "notePlaceholder": "Например: без лук, в 19:30",
+      "chargedToRoom": "Начислява се към стаята и се плаща при напускане.",
+      "sending": "Изпращане…",
+      "send": "Изпрати поръчката · {total}",
+      "count": "{count, plural, one {# продукт} other {# продукта}}",
+      "see": "Виж поръчката",
+      "less": "Едно по-малко: {name}",
+      "more": "Още едно: {name}",
+      "addNamed": "Добави към поръчката: {name}",
+      "add": "Добави",
+      "sentToast": "Поръчката е изпратена. Тук ще видите, когато тръгне към вас.",
+      "cancelledToast": "Поръчката е отменена.",
+      "cancel": "Отмени поръчката",
+      "yours": "Вашите поръчки",
+      "status": {
+        "pending": "Изпратена",
+        "preparing": "Приготвя се",
+        "delivered": "Доставена · в сметката",
+        "cancelled": "Отменена"
+      },
+      "intro": {
+        "open": "Изберете какво желаете и изпратете поръчката; начисляваме я към стаята.",
+        "notYet": "Можете да поръчвате от менюто след настаняване.",
+        "ended": "Поръчките от менюто приключиха с напускането."
+      },
+      "errors": {
+        "generic": "Поръчката не можа да бъде изпратена. Опитайте отново или се обадете на рецепцията.",
+        "validation": "Поръчката не е пълна. Проверете продуктите и опитайте отново.",
+        "rateLimited": "Твърде много опити. Изчакайте минута и опитайте отново.",
+        "disabled": "Поръчките от менюто не са достъпни в момента.",
+        "notIn": "Можете да поръчвате само по време на престоя, след настаняване.",
+        "tooManyOpen": "Вече имате няколко поръчки в процес. Изчакайте ги и поръчайте отново.",
+        "empty": "Добавете поне един продукт.",
+        "tooMany": "Поръчката има твърде много продукти; разделете я на две.",
+        "unknown": "Продукт вече не е в менюто. Презаредете страницата.",
+        "unavailable": "„{name}“ не е наличен днес.",
+        "notPriced": "„{name}“ не може да се поръча тук; попитайте на рецепцията.",
+        "closed": "„{name}“ се сервира само {hours}.",
+        "orderTaken": "Кухнята вече прие поръчката; за промени се обадете на рецепцията."
       }
     }
   },
@@ -892,7 +993,8 @@
       "setupIssuesAria": "{count, plural, one {Още — # проблем с настройката} other {Още — # проблеми с настройката}}",
       "drawerGroupOperations": "Операции",
       "drawerGroupConfig": "Настройки",
-      "drawerGroupOther": "Други"
+      "drawerGroupOther": "Други",
+      "guestRequests": "Заявки от гости"
     },
     "devlog": {
       "paginationPrev": "← Предишна",
@@ -904,7 +1006,8 @@
       "title": "Админ панел",
       "publicSite": "Публичен сайт",
       "settings": "Настройки",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Заявки от гости"
     },
     "setupIssues": {
       "mfaNotEnabled": "Двустепенната автентикация не е активна на този акаунт",
@@ -1072,7 +1175,11 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# new request} other {# new requests}}",
-      "pendingSuffix": "to process"
+      "pendingSuffix": "to process",
+      "guestRequestCount": "{count, plural, one {# заявка от гост} other {# заявки от гости}}",
+      "guestRequestSuffix": "за поемане",
+      "guestOrderCount": "{count, plural, one {# поръчка от менюто} other {# поръчки от менюто}}",
+      "guestAlertAnd": " и "
     },
     "pages": {
       "bookings": {
@@ -1120,6 +1227,145 @@
         "navIdentityDesc": "Име на обекта, лого, контакт и адрес",
         "navPhotos": "Снимки",
         "navPhotosDesc": "Всички снимки на мястото, по албуми: за сайта, стаите и приложението за гости.",
+        "navMenu": "Меню",
+        "navMenuDesc": "Какво сервирате: закуска, ястия, напитки, с цени, снимки и алергени. Гостите го виждат в приложението.",
+        "menu": {
+          "sectionTitle": "Менюто",
+          "sectionDesc": "Гостите виждат категориите в този ред, всяка с часовете, в които се сервира. Ястие без цена се показва като включено или по заявка.",
+          "languageLabel": "Пишете на",
+          "languageHint": "Което оставите празно, гостите го виждат на {language}.",
+          "language": {
+            "ro": "румънски",
+            "en": "английски",
+            "bg": "български"
+          },
+          "emptyTitle": "Менюто е празно",
+          "emptyHint": "Добавете какво сервирате, за да виждат гостите в приложението какво могат да хапнат и кога.",
+          "startWith": "Започнете с категория:",
+          "starters": {
+            "breakfast": "Закуска",
+            "lunch": "Обяд",
+            "dinner": "Вечеря",
+            "drinks": "Напитки",
+            "desserts": "Десерти"
+          },
+          "starterNames": {
+            "breakfast": {
+              "ro": "Mic dejun",
+              "en": "Breakfast",
+              "bg": "Закуска"
+            },
+            "lunch": {
+              "ro": "Prânz",
+              "en": "Lunch",
+              "bg": "Обяд"
+            },
+            "dinner": {
+              "ro": "Cină",
+              "en": "Dinner",
+              "bg": "Вечеря"
+            },
+            "drinks": {
+              "ro": "Băuturi",
+              "en": "Drinks",
+              "bg": "Напитки"
+            },
+            "desserts": {
+              "ro": "Deserturi",
+              "en": "Desserts",
+              "bg": "Десерти"
+            }
+          },
+          "addCategory": "Добави категория",
+          "categoryName": "Име на категорията",
+          "categoryNamePlaceholder": "напр. Закуска",
+          "note": "Бележка под името",
+          "notePlaceholder": "напр. Включено в цената на стаята",
+          "hours": "Сервира се",
+          "hoursSet": "В определени часове",
+          "hoursFrom": "От",
+          "hoursUntil": "До",
+          "categoryVisible": "Показвай на гостите",
+          "moveUp": "Премести нагоре",
+          "moveDown": "Премести надолу",
+          "deleteCategory": "Изтрий категорията",
+          "deleteCategoryConfirm": "Да се изтрие ли категорията „{name}“ с {count, plural, one {едно ястие} other {# ястия}}? Изтрива се при запазване.",
+          "noItems": "Още няма ястия.",
+          "addItem": "Добави ястие",
+          "untitled": "Без име",
+          "edit": "Редактирай {name}",
+          "hiddenBadge": "Скрито",
+          "unavailableBadge": "Няма днес",
+          "allergenCount": "{count, plural, one {един алерген} other {# алергена}}",
+          "noPrice": "Включено / по заявка",
+          "itemName": "Име",
+          "itemNamePlaceholder": "напр. Омлет със сирене",
+          "price": "Цена ({currency})",
+          "priceHint": "Празно = включено или по заявка.",
+          "description": "Описание",
+          "descriptionPlaceholder": "От какво е, колко голяма е порцията",
+          "photo": "Снимка",
+          "photoUpload": "Качи снимка",
+          "photoUploading": "Качва се…",
+          "photoRemove": "Без снимка",
+          "photoAll": "Покажи всички снимки, не само албума Храна",
+          "photoNone": "Още няма снимки. Каченото отива в библиотеката със снимки, в Храна.",
+          "photoPick": "Избери снимката",
+          "photoTooLarge": "Снимката е твърде голяма.",
+          "allergens": "Алергени",
+          "allergensHint": "Законът (Регламент (ЕС) 1169/2011) изисква гостите да могат да научат алергените. Отбележете какво съдържа ястието.",
+          "allergen": {
+            "gluten": "Глутен",
+            "crustaceans": "Ракообразни",
+            "eggs": "Яйца",
+            "fish": "Риба",
+            "peanuts": "Фъстъци",
+            "soy": "Соя",
+            "milk": "Мляко",
+            "nuts": "Ядки",
+            "celery": "Целина",
+            "mustard": "Горчица",
+            "sesame": "Сусам",
+            "sulphites": "Сулфити",
+            "lupin": "Лупина",
+            "molluscs": "Мекотели"
+          },
+          "tags": "Отбелязвания",
+          "tag": {
+            "vegetarian": "Вегетарианско",
+            "vegan": "Веган",
+            "gluten_free": "Без глутен",
+            "spicy": "Люто",
+            "local": "Местен продукт",
+            "house": "Специалитет на заведението"
+          },
+          "available": "Налично днес",
+          "itemVisible": "Показвай на гостите",
+          "moveTo": "Премести в",
+          "deleteItem": "Изтрий ястието",
+          "done": "Готово",
+          "errors": {
+            "itemName": "Всяко ястие трябва да има име.",
+            "categoryName": "Всяка категория трябва да има име.",
+            "hoursBoth": "Задайте и начален, и краен час.",
+            "hoursSame": "Началният и крайният час не може да са еднакви.",
+            "tooManyCategories": "Менюто може да има най-много 30 категории.",
+            "tooManyItems": "Менюто може да има най-много 400 ястия.",
+            "duplicateId": "Ястие се среща два пъти в менюто. Презаредете страницата.",
+            "invalid": "Менюто не можа да се запази: поле има грешна стойност.",
+            "photo": "Избрана снимка вече не е в библиотеката. Изберете друга.",
+            "failed": "Менюто не можа да се запази. Опитайте отново.",
+            "price": "Цената не е число (напр. 25 или 12,50)."
+          },
+          "vat": {
+            "category": "Ставка на ДДС",
+            "food": "Ставка за храна ({rate}%)",
+            "categoryHint": "Алкохолните напитки обикновено са по стандартната ставка.",
+            "item": "Ставка на ДДС",
+            "asCategory": "Като категорията ({rate}%)",
+            "itemHint": "Само ако продуктът има различна ставка от категорията."
+          }
+        },
         "photos": {
           "sectionTitle": "Библиотека със снимки",
           "sectionDesc": "Качвате снимка веднъж и я използвате навсякъде. Снимките на стая принадлежат на типа ѝ.",
@@ -1159,16 +1405,15 @@
         },
         "overviewEyebrow": "Обект",
         "overviewTagline": "Конфигурирайте панела, операциите и каналите за гости",
-        "overviewIntro": "Изберете секция от менюто или по-долу.",
-        "overviewEmpty": "Няма секции за вашата роля.",
+        "overviewIntro": "Какво остава да се направи и накратко докъде сте. Всички секции са в менюто.",
         "completionPublicDraft": "Публичен сайт: непубликуван (чернова)",
-        "identityPreviewLabel": "Как се показва идентичността",
-        "identityPreviewEmail": "Подател на имейл",
-        "identityPreviewEmailFallback": "contact@domain.bg",
-        "appearanceAdminHint": "Темата на админ се прилага в панела. Публичният сайт има собствена тема — виж Публичен сайт.",
+        "identityPreviewLabel": "Как изглежда на публичния сайт",
+        "identityPreviewEmail": "Изпращач на имейл",
+        "identityPreviewEmailFallback": "contact@guesthouse.com",
+        "appearanceAdminHint": "Тази тема се прилага към админ панела (Gantt, рецепция). Посетителите виждат темата в Публичен сайт.",
         "appearanceModeDay": "Ден",
         "appearanceModeNight": "Нощ",
-        "appearancePublicLink": "Конфигурирай публичен сайт",
+        "appearancePublicLink": "Тема публичен сайт",
         "appearancePreviewAdmin": "Админ панел",
         "appearancePreviewPublic": "Фрагмент от публичния сайт",
         "appearancePreviewPublicLead": "Настаняване",
@@ -1193,7 +1438,6 @@
         "navSearchEmpty": "Няма съвпадащи секции.",
         "quickJumpAria": "Бърз преход между секции",
         "allSaved": "Всички промени са запазени.",
-        "saveModelHint": "Превключвателите и изборите се записват веднага. Това, което пишете (текстове, суми, проценти), записвате с бутона отдолу.",
         "saveBarSave": "Запиши",
         "saveBarSaving": "Записва се…",
         "saveBarDiscard": "Отказ",
@@ -1203,15 +1447,8 @@
         "unsavedChanges": "Имате незапазени промени.",
         "savedGeneric": "Настройките са запазени.",
         "savedAppearance": "Темата на панела е запазена.",
-        "identityPreviewLabel": "Как изглежда на публичния сайт",
         "asOnSite": "Така изглежда на сайта",
         "seeEffectPreview": "Виж живия сайт",
-        "identityPreviewEmail": "Изпращач на имейл",
-        "identityPreviewEmailFallback": "contact@guesthouse.com",
-        "appearanceAdminHint": "Тази тема се прилага към админ панела (Gantt, рецепция). Посетителите виждат темата в Публичен сайт.",
-        "appearancePublicLink": "Тема публичен сайт",
-        "appearanceModeDay": "Ден",
-        "appearanceModeNight": "Нощ",
         "navAppearance": "Моят панел",
         "navAppearanceDesc": "Цветове на панела и размер на екрана",
         "navBooking": "Резервации и цени",
@@ -1240,21 +1477,21 @@
         "navLocation": "Сгради и стаи",
         "navLocationDesc": "Сгради, етажи, стаи и типове стаи",
         "loading": "Зареждане…",
-        "descriptionOperator": "Sound and theme for operators.",
-        "descriptionAdmin": "Sound and theme for dashboard.",
+        "descriptionOperator": "Какво можете да промените за обекта според ролята си.",
+        "descriptionAdmin": "Обектът, стаите, резервациите, каналите и екипът.",
         "saved": "Theme saved.",
-        "locationLocked": "Location admin is locked.",
+        "locationLocked": "Сградите и стаите се променят само със съгласието на собственика: той отваря достъпа за 2 часа с паролата си, по-долу.",
         "locationForbidden": "This section requires unlock.",
         "roleForbidden": "Нямате право да отворите тази секция от настройките.",
-        "locationClosed": "Администрацията на локацията е заключена за администратори от екипа (сесията от 2 часа е изтекла или е затворена ръчно).",
+        "locationClosed": "Достъпът до Сгради и стаи е затворен (минаха 2-та часа или собственикът го затвори). Собственикът може да го отвори отново с паролата си, по-долу.",
         "locationClosedOwner": "Катинчарът за екипа е затворен. Като собственик, достъпът ти до конфигурация остава отворен.",
         "notConfigured": "Property settings are not configured yet.",
         "property": "Property",
         "checkTimes": "Check-in / out",
         "activeTheme": "Active theme",
-        "role": "Role",
-        "roleAdmin": "Admin",
-        "roleOperator": "Operator",
+        "role": "Роля",
+        "roleAdmin": "Администратор",
+        "roleOperator": "Рецепционист",
         "fxTitle": "Feedback & sound",
         "fxSubtitle": "Local confirmation effects",
         "historyTitle": "Activity history",
@@ -1278,8 +1515,6 @@
         "displayLayoutProfile_compact-laptop": "compact laptop",
         "displayLayoutProfile_narrow": "narrow",
         "saveTheme": "Save theme",
-        "emailTitle": "Имейл известия",
-        "emailSubtitle": "Настройте кои имейли се изпращат автоматично",
         "email": {
           "advancedTitle": "Разширени настройки",
           "advancedHint": "Вашият адрес на подател и текстът в края. Обикновено не е нужно да се променят.",
@@ -1322,7 +1557,9 @@
           "providerNotConfigured": "Изпращането на имейли още не е активно за вашия акаунт. Свържете се с поддръжката на Zalmox — тук няма какво да променяте.",
           "providerFrom": "Ще се изпраща от: {from}",
           "saved": "Запазено",
-          "saveError": "Грешка при запис"
+          "saveError": "Грешка при запис",
+          "notifyGuestRequest": "Заявки от приложението за гости",
+          "notifyGuestRequestDesc": "Имейл за всяка нова заявка (кърпи, почистване, съобщение) и за всяка поръчка от менюто."
         },
         "teamPermissions": {
           "intro": "Собственикът винаги има пълен достъп. Настройте правата на админ и рецепционист.",
@@ -1491,7 +1728,8 @@
           "checkoutBlockUnpaidDesc": "Не позволява напускане, докато не е платено",
           "allowPostCheckoutEdits": "Редакции след check-out",
           "allowPostCheckoutEditsDesc": "Когато е изключено, само owner може да променя часове, дати или да отмени check-out след затваряне на престоя.",
-          "touristSheetAddress": "Адрес на имота"
+          "touristSheetAddress": "Адрес на имота",
+          "cnpRuleRo": "В Румъния формулярът за заетост (OPANAF 381/2026) изисква CNP на госта или, ако няма такъв, серията и номера на документа за самоличност."
         },
         "booking": {
           "saved": "Настройките са запазени",
@@ -1534,7 +1772,7 @@
           "policyType": "Тип политика",
           "policyTypeDesc": "Показва се на страницата Условия и при потвърждение",
           "policyFlexible": "Гъвкава — безплатна анулация по всяко време",
-          "policyModerate": "Умерена — безплатна X дни преди настаняване",
+          "policyModerate": "Умерена — безплатна до {days, plural, one {# ден} other {# дни}} преди настаняване",
           "policyStrict": "Строга — без възстановяване",
           "policyCustom": "Персонализиран текст",
           "policyDays": "Дни преди настаняване",
@@ -1572,10 +1810,6 @@
         },
         "fiscal": {
           "legalDetails": "Правни подробности (орган, наредби, ДДС)",
-          "pageTitle": "Данъци и фактуриране",
-          "pageDesc": "ДДС, серия фактури и данни за туристическа книга / ANAF",
-          "title": "Данъци и фактуриране",
-          "subtitle": "Данните във фактурите и туристическата карта. Натиснете „Редактирай“, за да ги попълните или промените.",
           "saved": "Фискалните настройки са запазени",
           "saveError": "Не можа да се запази",
           "saveMissingRow": "Настройките на обекта още не са създадени. Свържете се с поддръжката на Zalmox.",
@@ -1590,7 +1824,7 @@
           "vatRateDesc": "Официално по подразбиране: {default}% · валута {currency}",
           "vatDisabled": "Без ДДС",
           "pricesIncludeVat": "Цените включват ДДС",
-          "pricesIncludeVatDesc": "Ако да, сумите са бруто; ДДС се изважда.",
+          "pricesIncludeVatDesc": "Цената, която гостът вижда, е цената, която плаща; фактурата показва колко ДДС съдържа.",
           "yes": "Да",
           "no": "Не",
           "invoiceNextHint": "Следващият номер се задава при издаване.",
@@ -1614,11 +1848,10 @@
           "anafEnv": {
             "test": "Тест",
             "prod": "Продукция"
-          }
+          },
+          "pricesIncludeVatAlways": "Да, винаги"
         },
-        "bookingTitle": "Резервации и цени",
-        "bookingSubtitle": "Политики, цени и фискални данни по държава",
-        "locationTitle": "Location administration",
+        "locationTitle": "Сгради и стаи",
         "genericError": "Error",
         "statisticsAclTitle": "Достъп на екипа",
         "statisticsAclSubtitle": "Изберете кои роли могат да отварят отчети от Още → Статистика.",
@@ -1634,10 +1867,110 @@
           "visibilityAll": "Целият екип (вкл. оператори)"
         },
         "domainsTitle": "Домейни и сайт",
-        "roleOwner": "Собственик"
+        "roleOwner": "Собственик",
+        "locationUnlockTitle": "Отвори Сгради и стаи",
+        "locationUnlockDesc": "Собственикът въвежда паролата си тук; след това можете да работите 2 часа по сградите и стаите.",
+        "navGroupRestaurant": "Ресторант",
+        "navRestaurant": "Ресторант",
+        "navRestaurantDesc": "Менюто (какво сервирате, кога и на каква цена) и поръчките на гостите, към сметката на стаята.",
+        "restaurant": {
+          "ordersTitle": "Поръчки от гости",
+          "ordersSectionDesc": "Настанените гости поръчват от менюто в своето приложение; доставената поръчка отива в сметката на стаята и се плаща при напускане.",
+          "ordersLabel": "Гостите могат да поръчват от менюто",
+          "ordersDesc": "От настаняването до напускането, само ястия с цена, налични днес, в часовете на тяхната категория.",
+          "saving": "Запазване…",
+          "saved": "Запазено.",
+          "guestAppOff": "Приложението за гости е изключено, така че засега никой не може да поръча.",
+          "guestAppLink": "Включете приложението за гости",
+          "menuEmpty": "Менюто още няма ястия: добавете ги по-долу, след това гостите могат да поръчват.",
+          "emailOn": "Получавате имейл за всяка поръчка.",
+          "emailOff": "Не получавате имейл за поръчки.",
+          "emailLink": "Промяна в Имейл",
+          "handleOrders": "Поръчките се приемат, доставят или отказват в",
+          "handleOrdersLink": "Заявки от гости"
+        }
       },
       "publicSite": {
         "editor": {
+          "search": {
+            "button": "Търсене",
+            "aria": "Търсене в редактора",
+            "placeholder": "Какво търсите? напр. галерия, телефон, цветове",
+            "empty": "Няма нищо с това име. Опитайте друга дума.",
+            "keys": "↑ ↓ избор · Enter отваря · Esc затваря",
+            "groupDo": "За правене",
+            "groupPlaces": "Места",
+            "groupSections": "На страницата",
+            "groupCommands": "Команди",
+            "tab": "Раздел {name}",
+            "save": "Запазете сега",
+            "toAdvanced": "Към Разширено",
+            "toSimple": "Към Просто"
+          },
+          "mode": {
+            "aria": "Колко от редактора виждате",
+            "simple": "Просто",
+            "advanced": "Разширено",
+            "simpleHint": "Само необходимото за добър сайт.",
+            "advancedHint": "Всички опции: подредба, шрифтове, меню, Google, стилове."
+          },
+          "actions": {
+            "title": "Какво искате да направите?",
+            "more": "Още",
+            "fewer": "По-малко",
+            "photo": {
+              "name": "Сменете голямата снимка",
+              "desc": "Първата снимка, която гостите виждат, със заглавието."
+            },
+            "photos": {
+              "name": "Добавете снимки",
+              "desc": "Стаи, двор, околности: галерията на сайта."
+            },
+            "rooms": {
+              "name": "Покажете стаите",
+              "desc": "Стаите се появяват сами от списъка ви със стаи."
+            },
+            "contact": {
+              "name": "Телефон и адрес",
+              "desc": "Как гостите ви се обаждат и ви намират."
+            },
+            "look": {
+              "name": "Сменете цветовете",
+              "desc": "Цветовете, шрифтът и подредбата на сайта."
+            },
+            "booking": {
+              "name": "Онлайн резервации",
+              "desc": "Включете или изключете заявките за резервация от сайта."
+            },
+            "notice": {
+              "name": "Съобщение при резервация",
+              "desc": "Какво четат гостите преди да резервират: капаро, час на пристигане."
+            },
+            "map": {
+              "name": "Покажете къде сте",
+              "desc": "Адрес и карта, от данните на къщата."
+            },
+            "reviews": {
+              "name": "Мнения на гости",
+              "desc": "Какво казаха хората, отседнали при вас."
+            },
+            "menu": {
+              "name": "Сменете менюто",
+              "desc": "Връзките в горната част на страницата."
+            },
+            "google": {
+              "name": "Как изглеждате в Google",
+              "desc": "Заглавието и описанието в резултатите от търсенето."
+            },
+            "languages": {
+              "name": "Други езици",
+              "desc": "Сайтът и на други езици, за гости от чужбина."
+            },
+            "newPage": {
+              "name": "Нова страница",
+              "desc": "Ваша страница, например Ресторант или Събития."
+            }
+          },
           "publishButton": "Публикувай сайта",
           "unpublishButton": "Скрий сайта",
           "publishing": "Запазване…",
@@ -1714,25 +2047,21 @@
             "back": "Назад",
             "next": "Напред",
             "finish": "Готово — покажи ми сайта",
-            "languageNote": "Тези текстове са на {language}. Посетителите, които изберат {others}, ги виждат на {language}, докато не ги преведете — езиците с липси показват процент горе, до RO / EN / BG."
+            "languageNote": "Тези текстове са на {language}. Посетителите, които изберат {others}, ги виждат на {language}, докато не ги преведете в раздел „Езици“."
           },
           "tabsAria": "Стъпки на редактора",
           "tabs": {
             "content": "Страница",
             "design": "Външен вид",
             "settings": "Настройки",
-            "translate": "Преводи"
+            "translate": "Езици"
           },
           "tabHints": {
             "content": "Какво пише на страницата, отгоре надолу. Натиснете секция, за да я попълните.",
             "design": "Как изглежда сайтът: подредба на снимките и цветове. Може да смените по всяко време.",
             "settings": "Контакт, резервации и страниците около началната: правни, Google, „скоро“.",
-            "translate": "Всички текстове на сайта, с езика, от който превеждате, до тях. Написаното тук се вижда и в екрана на всяка секция."
+            "translate": "Изберете на кои езици е сайтът и го преведете. В другите раздели пишете само на основния език."
           },
-          "editingLocale": "Пишете на: {language}",
-          "copyFrom": "Копирай липсващото от {locale}",
-          "copyFromHint": "Попълва празните полета на началната страница с текста от {locale}, за да го преведете на място. Докато не го промените, не се брои за преведен.",
-          "localeProgress": "{percent}% попълнено",
           "advanced": "Разширени настройки",
           "advancedHint": "По избор — сайтът изглежда добре и без тях.",
           "sectionStyle": {
@@ -1918,21 +2247,29 @@
           "contentLead": "Вашата страница, отгоре надолу. Докоснете част, за да я пишете, плъзнете ⋮⋮, за да я преместите, а окото я скрива.",
           "dragHandle": "Плъзнете, за да преместите „{name}“ (или стрелките нагоре/надолу)",
           "translate": {
-            "from": "Превеждате от",
             "pageGroup": "Страница „{name}“",
-            "into": "на {language}",
             "onlyMissing": "Само непреведеното ({count})",
             "allDone": "Всичко е преведено на {language}.",
             "nothing": "Няма текстове за показване.",
-            "copied": "копирано, непреведено",
-            "same": "същото като оригинала",
-            "stock": "текст по подразбиране, непреведен",
             "emptySource": "(празно на този език)",
             "inItem": "{label} · ред {index}",
+            "languagesAria": "Езиците на сайта",
+            "primary": "основен език",
+            "primaryLabel": "Езикът, на който пишете сайта:",
+            "complete": "преведено",
+            "percent": "{percent}% преведено",
+            "add": "+ Добави {language}",
+            "remove": "Премахни {language} от сайта",
+            "removeHint": "Посетителите вече не могат да го изберат. Преводът се запазва, ако го добавите отново.",
+            "onlyPrimary": "Сайтът е само на {language}. Добавете език, за да могат гостите от други страни да го четат на своя.",
+            "fallbackHint": "Непреведеното все още се показва на посетителите на основния език ({language}).",
+            "direction": "{from} → {to}",
+            "todo": "За превод",
             "parts": {
               "hero": "Горната част",
               "chrome": "Заглавна част, долен колонтитул и меню",
               "menu": "Горно меню",
+              "notice": "Панелът „Добре да знаете“",
               "pages": "Другите страници",
               "google": "Google и споделени връзки"
             },
@@ -1943,6 +2280,10 @@
                 "seoDescription": "Описание за Google"
               },
               "menuLabel": "Връзка в менюто",
+              "noticeTitle": "Заглавие на панела",
+              "noticeItemTitle": "Заглавие",
+              "noticeItemText": "Текст",
+              "noticeFooter": "Бележка под линия",
               "heroBadge": "Етикет над заглавието",
               "heroTitle": "Голямо заглавие",
               "heroSubtitle": "Кратко описание",
@@ -2231,14 +2572,14 @@
             "heroImage": "Добавена е основна снимка",
             "heroTitle": "Написано е голямото заглавие",
             "description": "Написано е кратко описание",
-            "heroButton": "Бутонът за резервация горе има текст на всеки език",
+            "heroButton": "Бутонът за резервация горе има текст",
             "heroLinks": "Бутоните горе водят към показани секции",
             "rooms": "Страницата за резервация има стаи за избор",
             "searchText": "Описанието за Google е цяло изречение (поне 50 знака)",
             "contact": "Гостите имат телефон или имейл",
             "privacy": "Имате политика за поверителност",
             "gallery": "Галерията има поне една снимка",
-            "locales": "Преводите на другите езици (по избор — дотогава на тези езици страницата показва само преведеното)"
+            "locales": "Сайтът е преведен на всички избрани езици (по избор — дотогава липсващото се показва на основния език)"
           },
           "checkFix": "Попълни",
           "publishedOn": "Сайтът е онлайн",
@@ -2458,8 +2799,7 @@
         "accentColor": "Акцентен цвят",
         "logoUrl": "Лого (адрес на изображението)",
         "features": "Функции",
-        "featuresHint": "За всяка функция изберете дали гостите я използват, виждат я отбелязана „Скоро“ или изобщо не я виждат.",
-        "stateMock": "Видима, отбелязана „Скоро“",
+        "featuresHint": "За всяка функция изберете дали гостите я виждат. Включената функция се показва едва когато има съдържание, за да не попадат гостите на празни страници.",
         "stateLive": "Включена",
         "stateHidden": "Скрита",
         "hotelContent": "Информация за обекта",
@@ -2526,7 +2866,17 @@
         "nightsForPerk": "Нощувки до благодарято",
         "nightsForPerkHint": "0 = само картата и Резервирай отново, без цел за нощувки.",
         "perkTitle": "Заглавие на благодарято (по избор)",
-        "perkDescription": "Подробности (по избор)"
+        "perkDescription": "Подробности (по избор)",
+        "quickRequests": "Бързи заявки",
+        "quickRequestsHint": "Бутоните, които гостите натискат за най-честите неща. Свободно съобщение могат да пишат винаги.",
+        "orders": "Поръчки от менюто",
+        "contactOwn": "Гостите виждат контакта, написан само за приложението (по-долу, „Друг контакт само за приложението за гости“); каквото липсва там, идва от Идентичност на обекта:",
+        "contactNone": "Приложението не използва контакта от Идентичност на обекта; гостите виждат само написаното по-долу:",
+        "email": "Имейл",
+        "website": "Уебсайт",
+        "ordersOnHere": "Гостите могат да поръчват от менюто. Поръчките се включват и изключват в Ресторант.",
+        "ordersOffHere": "Поръчките от менюто са изключени. Включват се в Ресторант.",
+        "ordersRestaurantLink": "Отвори Ресторант"
       },
       "guests": {
         "filterReturning": "Завръщащи се",
@@ -2754,7 +3104,7 @@
         "occupancyCompareTitle": "Заетост на стаи — сравнение по години"
       },
       "location": {
-        "title": "Администрация локация — Zalmox",
+        "title": "Сгради и стаи — Zalmox",
         "operational": "Operational",
         "operationalSubtitle": "{name} · hours and extra beds",
         "displayName": "Display name",
@@ -2865,9 +3215,37 @@
         "night": "нощ",
         "nights": "нощи",
         "guestFeedback": "Отзив на гост",
-        "guestRequests": "Съобщения от госта",
-        "guestRequestSeen": "Видях",
-        "guestRequestAlreadySeen": "Видяно"
+        "guestRequests": "Заявки от госта",
+        "bill": {
+          "title": "Сметка за престоя",
+          "orderStatus": {
+            "pending": "Нова поръчка",
+            "preparing": "Приготвя се"
+          },
+          "fromOrder": "поръчка от менюто",
+          "byHand": "добавено от рецепцията",
+          "vat": "ДДС {rate}%",
+          "voided": "отменено",
+          "invoiced": "фактурирано",
+          "void": "Отмени",
+          "confirmVoid": "Сигурни ли сте?",
+          "total": "Консумация",
+          "empty": "Няма нищо в сметката освен нощувките.",
+          "description": "Какво се начислява",
+          "descriptionPlaceholder": "Например: Червено вино, бутилка",
+          "quantity": "Бр.",
+          "unitPrice": "Цена ({currency})",
+          "vatLabel": "ДДС",
+          "add": "Добави към сметката",
+          "invoiceNote": "Консумацията влиза във фактурата, която приключва престоя.",
+          "invoiceLink": "Фактура →",
+          "errors": {
+            "price": "Напишете цената на брой, например 25 или 12,50.",
+            "invalid": "Проверете описанието (2–120 знака), количеството и ставката на ДДС.",
+            "notFound": "Резервацията или начислението вече не съществува. Презаредете страницата.",
+            "invoiced": "Начислението вече е във фактура и не може да бъде отменено."
+          }
+        }
       },
       "roomsNew": {
         "title": "New room — Zalmox",
@@ -2893,24 +3271,24 @@
         "descriptionSuffix": "Цветът се вижда в календара."
       },
       "settingsLocation": {
-        "title": "Администрация на локацията — Zalmox",
-        "description": "Сгради, стаи и модулният каталог.",
+        "title": "Сгради и стаи",
+        "description": "Сгради, етажи, стаи и типове стаи.",
         "roomsHubDescription": "Сгради, етажи, стаи и типове стаи. Часовете за настаняване, паролите на екипа и изтриването на данни са в други секции.",
         "backToSettings": "← Назад към настройки",
-        "unlockedForTwoHours": "Администрацията на локацията е отключена за 2 часа.",
+        "unlockedForTwoHours": "Достъпът е отворен за 2 часа.",
         "operationalSaved": "Оперативните настройки са запазени.",
-        "resetCompleted": "Пълният reset е готов. Можеш да конфигурираш отново сградите и стаите.",
+        "resetCompleted": "Всичко е изтрито. Можете отново да настроите сградите и стаите.",
         "catalogUnavailable": "Каталогът е недостъпен",
         "steps": {
-          "structureTitle": "1. Структура",
-          "structureHeadline": "Конфигурираш пространства и стаи.",
-          "structureBody": "Това е единствената отправна точка за конфигурация.",
-          "modularTitle": "2. Модулен каталог",
-          "modularHeadline": "Типове, опции, нови стаи.",
-          "modularBody": "Модулната конфигурация е на отделната страница.",
-          "staffTitle": "3. Staff",
-          "staffHeadline": "Пароли и оперативен достъп.",
-          "staffBody": "Операторът използва приложението, админът конфигурира от този хъб."
+          "structureTitle": "1. Сгради и етажи",
+          "structureHeadline": "Как е организиран обектът.",
+          "structureBody": "Започнете оттук: сградите, етажите и стаите в тях.",
+          "modularTitle": "2. Типове стаи",
+          "modularHeadline": "Типове, удобства и нови стаи.",
+          "modularBody": "Типове стаи (напр. Двойна), удобства (климатик, хладилник) и добавяне на няколко стаи наведнъж.",
+          "staffTitle": "3. Екип",
+          "staffHeadline": "Пароли и достъп.",
+          "staffBody": "Рецепционистите използват приложението, администраторите настройват оттук."
         },
         "extraBeds": {
           "title": "Допълнителни легла и кошари",
@@ -2930,69 +3308,69 @@
           "save": "Запази оперативно"
         },
         "structure": {
-          "title": "Структура на локацията",
-          "subtitle": "Организация на стаи и пространства от едно място",
-          "hint": "За да е просто за оператора и ясно за админа, всяко създаване/редакция започва от този хъб.",
-          "cardStructureTitle": "Организация на структурата",
-          "cardStructureBody": "Сгради → етажи → стаи на една ясна страница.",
+          "title": "Сгради и етажи",
+          "subtitle": "Как са организирани стаите, на едно място",
+          "hint": "Всички сгради и стаи се създават и променят оттук.",
+          "cardStructureTitle": "Сгради и етажи",
+          "cardStructureBody": "Сгради → етажи → стаи, на една страница.",
           "recommended": "Препоръчано",
-          "cardModularTitle": "Създай сгради, стаи и модулни опции",
-          "cardModularBody": "Каталог типове, опции AC/хладилник и добавяне на стаи.",
-          "cardRoomsBody": "Списък стаи с наличност за избраната дата."
+          "cardModularTitle": "Типове стаи и удобства",
+          "cardModularBody": "Типове стаи, удобства (климатик, хладилник) и добавяне на стаи.",
+          "cardRoomsBody": "Всички стаи и наличността им на избрана дата."
         },
         "setup": {
-          "title": "Сгради, стаи и модулен каталог",
-          "description": "Конфигурирай типове стаи, модулни опции и добавяй стаи.",
+          "title": "Типове стаи и удобства",
+          "description": "Създайте типовете стаи и удобствата и добавете стаи.",
           "addRoomsTitle": "+ Нови стаи",
-          "addRoomsBody": "Единична или bulk с преглед и проверка за дубликати."
+          "addRoomsBody": "Една или няколко наведнъж, с преглед на имената и проверка за дубликати."
         },
-        "backToLocationHub": "← Хъб администрация локация",
+        "backToLocationHub": "← Назад към Сгради и стаи",
         "catalog": {
-          "subtitle": "Типове стаи, опции (AC, хладилник...) — политики по сгради"
+          "subtitle": "Типове стаи и удобства (климатик, хладилник…) — правила по сграда"
         },
         "staff": {
           "subtitle": "Пароли за екипа на този обект",
-          "manageTeamLink": "Управление на екип →"
+          "manageTeamLink": "Управление на екипа (поканете администратор / рецепционист) →"
         },
         "danger": {
           "title": "Опасна зона"
         },
         "unlock": {
-          "hintHtml": "Въведи паролата на <strong>Admin</strong>, за да конфигурираш сгради, стаи, check-in часове и staff акаунти. Сесията е 2 часа.",
-          "adminPassword": "Admin парола",
+          "hintHtml": "Въведете <strong>паролата на собственика</strong> на обекта (акаунтът от регистрацията). Достъпът е за 2 часа.",
+          "adminPassword": "Парола на администратор",
           "checking": "Проверка…",
-          "openLocationAdmin": "Отвори администрация на локацията",
+          "openLocationAdmin": "Отвори достъпа (2 часа)",
           "closing": "Затваряне…",
-          "closeLocationAdmin": "Затвори администрация на локацията",
-          "ownerLockHint": "Ти си собственик: този хъб остава постоянно достъпен. Катинчарът (2 ч.) важи само за администратори от екипа.",
-          "sessionActive": "Сесия за конфигурация до {time}",
-          "ownerLockClosed": "Катинчарът за екипа е затворен. За теб, като собственик, достъпът до хъба не се променя.",
+          "closeLocationAdmin": "Затвори достъпа на екипа",
+          "ownerLockHint": "Вие сте собственик: винаги имате достъп тук. Наетите администратори се нуждаят от вашата парола, за 2 часа.",
+          "sessionActive": "Достъпът е отворен до {time}",
+          "ownerLockClosed": "Достъпът на наетите администратори е затворен. Като собственик продължавате да имате достъп.",
           "ownerPassword": "Парола на собственика"
         },
         "staffPanel": {
           "passwordUpdated": "Паролата е обновена.",
-          "staffAccount": "Акаунт за този обект",
+          "staffAccount": "Акаунт от екипа",
           "tenantStaffHint": "Само акаунтите на екипа на този обект.",
-          "noStaffForTenant": "Все още няма staff акаунти за този обект.",
-          "inviteStaffLink": "Покани екип → Настройки → Екип",
+          "noStaffForTenant": "Все още няма никой в екипа (освен вас).",
+          "inviteStaffLink": "Поканете някого → Настройки → Екип",
           "newPassword": "Нова парола",
           "minLength": "Минимум 8 символа.",
           "confirmPassword": "Потвърди паролата",
           "changePassword": "Смени паролата"
         },
         "factoryReset": {
-          "warningHtml": "Изтрива <strong>завинаги</strong> сгради, стаи, резервации, гости, hold-ове, блокирания и история на активността. Admin логините остават.",
-          "trigger": "Пълен reset на данните…",
-          "confirmTitle": "Потвърждение за factory reset",
+          "warningHtml": "Изтрива <strong>завинаги</strong> сградите, стаите, резервациите, гостите, блокиранията и историята. Акаунтите за вход остават.",
+          "trigger": "Изтрий всички данни на обекта…",
+          "confirmTitle": "Наистина ли искате да изтриете всичко?",
           "bullet1": "Изтриват се всички сгради и стаи",
           "bullet2": "Изтриват се всички резервации и гости",
-          "bullet3": "Изтриват се hold-ове, блокирания и журналът на активността",
-          "bullet4": "Настройките се връщат към подразбиране",
+          "bullet3": "Изтриват се блокиранията на стаи и историята на активността",
+          "bullet4": "Настройките на обекта се връщат към стойностите по подразбиране",
           "ack": "Разбирам, че действието е необратимо",
           "typeReset": "Напиши RESET за потвърждение",
-          "resetError": "Грешка при reset",
+          "resetError": "Неуспешно изтриване",
           "deleting": "Изтриване…",
-          "confirmButton": "Да, пълен reset"
+          "confirmButton": "Да, изтрий всичко"
         }
       },
       "invoice": {
@@ -3002,33 +3380,33 @@
         "title": "Информативен документ"
       },
       "staffManagement": {
-        "title": "Ekip",
-        "backToSettings": "Nastrojki",
-        "description": "Upravlyavajte chlenove na ekipa. Pokanete novi operatori ili admini.",
-        "currentStaffTitle": "Chlenove na ekipa",
-        "currentStaffSubtitle": "{count} aktivni chlenove",
-        "inviteTitle": "Pokanete nov chlen",
-        "inviteSubtitle": "Dobavete operator ili admin",
-        "rolesExplainTitle": "Za rolite",
-        "rolesExplainSubtitle": "Kakvo mozhe vsyaka rolya",
-        "roleOwnerTitle": "Sobstvenik",
-        "roleOwnerDesc": "Pylen dostyp. Upravlyava fakturiraneto, nastrojkite i ekipa. Edin sobstvenik na pension.",
-        "roleAdminTitle": "Admin",
-        "roleAdminDesc": "Upravlyava rezervaciite, kalendara, potvyrzhdeniata. Poluchava email uvedomleniya.",
-        "roleOperatorTitle": "Operator (Recepcionist)",
-        "roleOperatorDesc": "Check-in, check-out, pregled na kalendar. Ne mozhe da potvyrzhdava ili otmenyava rezervacii.",
-        "noMembers": "Nyama chlenove na ekipa.",
-        "pendingInvite": "Chakashtata pokana",
-        "changeRole": "Promeni rolya",
-        "deactivate": "Deaktiviraj",
-        "emailLabel": "Email",
-        "emailPlaceholder": "operator@primer.bg",
-        "roleLabel": "Rolya",
-        "roleOperator": "Operator (Recepcionist)",
-        "roleAdmin": "Admin",
-        "roleHint": "Operatoryt mozhe da pravi check-in/out. Adminyt upravlyava rezervaciite.",
-        "inviteButton": "Pokani",
-        "inviteSuccess": "Pokanata e izpratena uspeshno!",
+        "title": "Екип",
+        "backToSettings": "Настройки",
+        "description": "Хората, които работят с вас в приложението. Поканете рецепционисти или администратори.",
+        "currentStaffTitle": "Членове на екипа",
+        "currentStaffSubtitle": "{count} активни членове",
+        "inviteTitle": "Поканете някого",
+        "inviteSubtitle": "Добавете рецепционист или администратор",
+        "rolesExplainTitle": "Какво може всяка роля",
+        "rolesExplainSubtitle": "Ролите в екипа",
+        "roleOwnerTitle": "Собственик",
+        "roleOwnerDesc": "Пълен достъп: плащания, настройки на обекта и екипът. Обектът има един собственик.",
+        "roleAdminTitle": "Администратор",
+        "roleAdminDesc": "Управлява резервациите, календара и потвържденията. Получава имейлите със заявки. Не може да променя плащанията.",
+        "roleOperatorTitle": "Рецепционист",
+        "roleOperatorDesc": "Пристигания, заминавания и календарът. Не може да потвърждава или отменя резервации.",
+        "noMembers": "Все още няма никой в екипа.",
+        "pendingInvite": "Поканата е изпратена, още не е приета",
+        "changeRole": "Смени ролята",
+        "deactivate": "Деактивирай",
+        "emailLabel": "Имейл",
+        "emailPlaceholder": "recepcia@primer.bg",
+        "roleLabel": "Роля",
+        "roleOperator": "Рецепционист",
+        "roleAdmin": "Администратор",
+        "roleHint": "Рецепционистът се грижи за пристиганията и заминаванията. Администраторът управлява резервациите.",
+        "inviteButton": "Изпрати поканата",
+        "inviteSuccess": "Поканата е изпратена!",
         "passwordsTitle": "Пароли на екипа",
         "passwordsSubtitle": "Задайте или сменете паролите на акаунтите в екипа на този обект."
       },
@@ -3045,6 +3423,55 @@
       "availability": {
         "description": "Heat map, KPI, свободни уикенди, филтър сграда, Shift+click интервал, live обновяване.",
         "title": "Наличност — Zalmox"
+      },
+      "guestRequests": {
+        "title": "Заявки от гости",
+        "description": "Какво искат гостите от приложението. Поемете заявката, за да види гостът, че някой се занимава, после я отбележете като изпълнена. Страницата се обновява сама.",
+        "loadError": "Заявките не можаха да се заредят. Презаредете страницата.",
+        "empty": "Няма отворени заявки. Когато гост поиска нещо от приложението, тя се появява тук.",
+        "take": "Поемам",
+        "done": "Изпълнена",
+        "reopen": "Отвори отново",
+        "noRoom": "Без стая",
+        "guestFallback": "Гост",
+        "justNow": "току-що",
+        "ago": "преди {minutes} мин",
+        "agoHours": "преди {hours} ч",
+        "doneAt": "изпълнена в {time}",
+        "group": {
+          "pending": "Нови · {count}",
+          "seen": "Поети · {count}",
+          "done": "Изпълнени през последния ден · {count}"
+        },
+        "kind": {
+          "message": "Съобщение",
+          "towels": "Чисти кърпи",
+          "toiletries": "Тоалетни принадлежности",
+          "bedding": "Още възглавница или одеяло",
+          "cleaning": "Почистване на стаята",
+          "maintenance": "Нещо не работи",
+          "late_checkout": "По-късно напускане",
+          "taxi": "Такси"
+        },
+        "status": {
+          "pending": "Нова",
+          "seen": "Поета",
+          "done": "Изпълнена"
+        },
+        "orders": {
+          "take": "Поеми",
+          "deliver": "Доставена",
+          "cancel": "Отмени",
+          "confirmCancel": "Сигурни ли сте?",
+          "toRoom": "Начислява се към стаята при доставка",
+          "deliveredAt": "Доставена в {time}, в сметката",
+          "cancelledAt": "Отменена в {time}",
+          "group": {
+            "pending": "Нови поръчки · {count}",
+            "preparing": "Поръчки в приготвяне · {count}",
+            "closed": "Приключени поръчки за последния ден · {count}"
+          }
+        }
       }
     },
     "common": {
@@ -3288,7 +3715,7 @@
       "summary": "Summary",
       "submitting": "Submitting…",
       "submit": "Submit",
-      "unlockLocation": "Unlock location admin",
+      "unlockLocation": "Отвори достъпа до Сгради и стаи",
       "locationPassword": "Admin password",
       "paletteHint": "variants Day and Night on the same",
       "defaultCode": "default",
@@ -3320,8 +3747,8 @@
         "night": "Нощ",
         "previewDefault": "Преглед на темата"
       },
-      "locationUnlocked": "Location admin unlocked",
-      "locationLocked": "Location admin locked",
+      "locationUnlocked": "Достъпът до Сгради и стаи е отворен",
+      "locationLocked": "Достъпът до Сгради и стаи е затворен",
       "loginFailed": "Invalid credentials",
       "staffOnly": "Staff access only",
       "requiredField": "Required field",
@@ -3346,7 +3773,7 @@
       "catalogTitle": "Room catalog",
       "catalogSubtitle": "Room types, options (AC, fridge…) — policies per building",
       "staffPasswordSubtitle": "Change Admin or Operator password",
-      "locationAdminTitle": "Location administration — Zalmox",
+      "locationAdminTitle": "Сгради и стаи — Zalmox",
       "noRoomsConfigured": "Все още няма конфигурирани стаи",
       "achievements": "Постижения",
       "homeEyebrow": "Начало · панел рецепция",
@@ -3724,7 +4151,7 @@
       "roomNamePlaceholderPlain": "напр. 1 или Стая 1"
     },
     "roomOptionFields": {
-      "noOptionsInCatalog": "Няма опции в каталога — добави от Администрация на локация.",
+      "noOptionsInCatalog": "Няма удобства в каталога. Добавете ги от Сгради и стаи → Типове стаи и удобства.",
       "allRoomsInBuilding": "· всички стаи в сградата",
       "unavailableInBuilding": "· недостъпно в сградата",
       "defaultFromType": "· по подразбиране от типа",
@@ -3771,8 +4198,8 @@
     "locationStructure": {
       "pageTitle": "Структура на локацията",
       "pageDescription": "Организирайте сгради, етажи и стаи — модулно за всеки тип обект.",
-      "backToLocationHub": "← Хъб администрация локация",
-      "workflowHint": "Препоръчан поток: 1) сграда · 2) етажи · 3) стаи на всеки етаж.",
+      "backToLocationHub": "← Назад към Сгради и стаи",
+      "workflowHint": "Ред: 1) сграда · 2) етажи · 3) стаи. Типовете стаи и удобствата са в Сгради и стаи → Типове стаи и удобства.",
       "emptyBuilding": "Все още няма етажи. Добавете първия етаж по-долу.",
       "noRoomsOnFloor": "Няма стаи на този етаж.",
       "withoutFloorSection": "Стаи без зададен етаж",
@@ -3872,7 +4299,8 @@
           "rejected": "Отхвърлено",
           "failed": "Неизпратена"
         }
-      }
+      },
+      "colVat": "ДДС"
     },
     "informalInvoice": {
       "printPdf": "Печат / PDF",
@@ -3995,8 +4423,8 @@
       "undoCheckoutFirst": "Отмени check-out преди да отмениш check-in.",
       "checkInNotRecorded": "Check-in не е регистриран.",
       "adminPasswordIncorrect": "Невалидна admin парола",
-      "locationAdminUnlocked": "Администрирането на локацията е отключено",
-      "locationAdminLocked": "Администрирането на локацията е заключено",
+      "locationAdminUnlocked": "Достъпът до Сгради и стаи е отворен",
+      "locationAdminLocked": "Достъпът до Сгради и стаи е затворен",
       "settingsNotConfigured": "Настройките на обекта не са конфигурирани",
       "settingsMissing": "Липсват настройки",
       "passwordsDoNotMatch": "Паролите не съвпадат",
@@ -4034,6 +4462,8 @@
       "publicSiteMediaType": "Използвайте снимка JPEG, PNG или WebP.",
       "publicSiteMediaEmpty": "Изберете снимка за качване.",
       "publicSiteMediaFailed": "Снимката не можа да бъде качена. Опитайте отново.",
+      "publicSiteMediaQuota": "Мястото за снимките на сайта е запълнено за вашия план. Изтрийте стари снимки или преминете към по-голям план.",
+      "mediaLibraryFull": "Библиотеката е пълна: планът ви има място за {max} снимки. Изтрийте снимки, които не ви трябват, или преминете към по-голям план.",
       "publicSiteVersionConflict": "Някой друг е запазил страницата междувременно. Презаредете: ще запазим вашите промени върху тяхната версия, след което можете да запазите.",
       "identityLogoInvalid": "Адресът на логото не е валиден. Качи го отново или го премахни и запиши.",
       "identitySettingsMissing": "Не намерихме настройките на обекта. Презареди страницата и опитай отново.",
@@ -4045,7 +4475,10 @@
       "ownerPasswordIncorrect": "Невалидна парола на собственика",
       "roomActivated": "Стаята е реактивирана",
       "roomDeactivated": "Стаята е маркирана като неактивна",
-      "roomTypeConstraint": "Типът стая не е съвместим със схемата на базата. Стартирай миграция 050_rooms_room_type_slug.sql в Supabase и опитай отново."
+      "roomTypeConstraint": "Типът стая не е съвместим със схемата на базата. Стартирай миграция 050_rooms_room_type_slug.sql в Supabase и опитай отново.",
+      "invalidUrl": "Уеб адресът не е валиден. Напишете го както е в мрежата, например https://moyata-kashta.bg.",
+      "orderNoLongerOpen": "Поръчката вече е доставена или отменена. Презаредете страницата.",
+      "invoiceChargesOnFinal": "Консумацията се фактурира с фактурата, която приключва престоя. Издайте фактура за всичко оставащо или за сума, която покрива само нощувките."
     },
     "availabilityLightSummary": {
       "minFree": "Минимум свободни",
@@ -4788,11 +5221,12 @@
         "guest_app_updated": "Guest app settings",
         "public_site_updated": "Public site settings",
         "public_site_published": "Публичният сайт е публикуван",
-        "public_site_hidden": "Публичният сайт е скрит"
+        "public_site_hidden": "Публичният сайт е скрит",
+        "menu_orders_updated": "Поръчки от менюто вкл./изкл."
       },
       "location_admin": {
-        "unlocked": "Location admin unlocked",
-        "locked": "Location admin locked"
+        "unlocked": "Достъпът до Сгради и стаи е отворен",
+        "locked": "Достъпът до Сгради и стаи е затворен"
       },
       "staff": {
         "password_changed": "Staff password changed"
@@ -4913,12 +5347,11 @@
         "retentionLabel": "Данните от документите се изтриват",
         "retentionMonths": "{count, plural, one {един месец} other {# месеца}} след последния престой",
         "retentionHint": "ЕГН, номерата на документите, датата и мястото на раждане и адресът се изтриват автоматично всяка нощ след този период. Името и контактите остават за бъдещи резервации. Изберете периода според законовите задължения на обекта.",
-        "retentionSaved": "Периодът е запазен.",
         "errors": {
           "owner_only": "Само собственикът може да направи това.",
           "confirm_mismatch": "Напишете точно ИЗТРИЙ за потвърждение.",
-          "guest.not_found": "Гостът вече не съществува.",
-          "guest.has_open_stay": "Гостът има текущ или предстоящ престой. Изтрийте данните след края му или го отменете.",
+          "guest_not_found": "Гостът вече не съществува.",
+          "guest_has_open_stay": "Гостът има текущ или предстоящ престой. Изтрийте данните след края му или го отменете.",
           "retention_invalid": "Избраният период не е валиден."
         }
       },

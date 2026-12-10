@@ -2,7 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { getTenantScope } from "@/lib/tenant/scope";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
 import type { CheckinRow, CheckinGuestRow } from "./types";
 import { CHECKIN_ROW_SELECT, CHECKIN_GUEST_ROW_SELECT } from "./types";
@@ -38,7 +38,7 @@ const getCachedCheckinByBooking = (tenantId: string, bookingId: string) =>
   );
 
 const loadCheckinByBooking = cache(async (bookingId: string) => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return getCachedCheckinByBooking(tenantId, bookingId)();
 });
 
@@ -79,7 +79,7 @@ const getCachedCheckinGuests = (tenantId: string, checkinId: string) =>
   );
 
 const loadCheckinGuests = cache(async (checkinId: string) => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return getCachedCheckinGuests(tenantId, checkinId)();
 });
 
@@ -274,7 +274,7 @@ const getCachedUnpaidInHouseCount = (tenantId: string) =>
 
 export async function countUnpaidInHouseCheckins(): Promise<number> {
   try {
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     return getCachedUnpaidInHouseCount(tenantId)();
   } catch {
     return 0;

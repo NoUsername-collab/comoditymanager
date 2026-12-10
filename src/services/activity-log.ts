@@ -54,6 +54,17 @@ function mapRow(row: ActivityRow): ActivityLogEntry {
   };
 }
 
+/**
+ * Removes activity rows older than a year (migration 130), a batch per call;
+ * returns how many went. Daily cron, across properties.
+ */
+export async function purgeOldActivityLog(): Promise<number> {
+  // cross-tenant cron batch — the database function removes only rows older than a year
+  const { data, error } = await createPublicAdminClient().rpc("purge_old_activity_log");
+  if (error) throw new Error(error.message);
+  return Number(data ?? 0);
+}
+
 /** Înregistrează o acțiune; returnează id-ul rândului sau null la eșec. */
 export async function logAdminActivity(input: LogInput): Promise<string | null> {
   try {
@@ -97,19 +108,16 @@ export async function logAdminActivityFromSession(
   });
 }
 
-/** Cron / background jobs — no request tenant scope. */
-export async function logTenantActivity(
-  tenantId: string,
-  input: Omit<LogInput, "actor">,
-): Promise<string | null> {
+/** Logs for a known tenant outside the staff scope: cron jobs, sign-in and sign-out. */
+export async function logTenantActivity(tenantId: string, input: LogInput): Promise<string | null> {
   try {
     const supabase = createPublicAdminClient();
     const { data, error } = await supabase
       .from("admin_activity_log")
       .insert({
         tenant_id: tenantId,
-        actor_id: null,
-        actor_email: null,
+        actor_id: input.actor?.id ?? null,
+        actor_email: input.actor?.email ?? null,
         action: input.action,
         entity_type: input.entityType,
         entity_id: input.entityId ?? null,
@@ -130,6 +138,25 @@ export async function logTenantActivity(
     console.error("[activity-log]", e);
     return null;
   }
+}
+
+/** The latest booking cancellation that can still be undone, or null. */
+export async function findUndoableBookingCancellationId(bookingId: string): Promise<string | null> {
+  const { tenantId, supabase } = await getTenantScope();
+  const { data, error } = await supabase
+    .from("admin_activity_log")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("entity_type", "booking")
+    .eq("entity_id", bookingId)
+    .eq("action", "booking.cancelled")
+    .eq("undoable", true)
+    .is("undone_at", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.id ?? null;
 }
 
 const loadActivityLogEntryById = cache(async (id: string): Promise<ActivityLogEntry | null> => {

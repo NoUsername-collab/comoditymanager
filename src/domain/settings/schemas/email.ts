@@ -8,6 +8,7 @@ const emailSettingsPartialSchema = z
     email_notify_confirmation: z.boolean().optional(),
     email_notify_cancellation: z.boolean().optional(),
     email_notify_daily_summary: z.boolean().optional(),
+    email_notify_guest_request: z.boolean().optional(),
     email_from_name: z
       .union([z.literal(""), z.string().trim().max(120)])
       .transform((v) => (v === "" ? null : v))

@@ -111,6 +111,8 @@ const config: PublicSiteConfig = {
   chrome: { menu: [{ id: "home", kind: "home", label: {} }] },
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro",
+  locales: ["ro", "en", "bg"],
   sections: [
     {
       id: "11111111-1111-4111-8111-111111111111",
@@ -152,12 +154,12 @@ function saveAndReload(draft: PublicSiteStudioDraft, from: PublicSiteConfig = co
   const parsed = parsePublicSiteSettingsInput(input);
   if (!parsed.ok) throw new Error(JSON.stringify(parsed.fieldErrors));
   const saved = buildPublicSiteConfigFromInput(from, input, EMPTY_PENSION_CONTACT);
-  return { input, saved, reloaded: buildPublicSiteStudioDraft(saved, "ro") };
+  return { input, saved, reloaded: buildPublicSiteStudioDraft(saved) };
 }
 
 describe("own pages", () => {
   it("start from a model, at a free address, in the menu", () => {
-    const draft = withRestaurant(withRestaurant(buildPublicSiteStudioDraft(config, "ro")));
+    const draft = withRestaurant(withRestaurant(buildPublicSiteStudioDraft(config)));
     // The second one was made before the first was in the list: both ask for "restaurant".
     expect(draft.pages.map((page) => page.copy.ro.title)).toEqual(["Restaurant", "Restaurant"]);
     const page = draft.pages[0]!;
@@ -167,7 +169,7 @@ describe("own pages", () => {
   });
 
   it("are saved with their sections, pass the schema and come back after a reload", () => {
-    let draft = withRestaurant(buildPublicSiteStudioDraft(config, "ro"));
+    let draft = withRestaurant(buildPublicSiteStudioDraft(config));
     const page = draft.pages[0]!;
     draft = patchStudioPage(draft, page.key, (row) =>
       setPageText(row, "ro", "lead", "Bucătărie de casă"),
@@ -205,14 +207,14 @@ describe("own pages", () => {
   });
 
   it("refuse an address the site uses or another page has", () => {
-    const draft = withRestaurant(withRestaurant(buildPublicSiteStudioDraft(config, "ro")));
+    const draft = withRestaurant(withRestaurant(buildPublicSiteStudioDraft(config)));
     const input = mergeStudioToInput({ config, draft });
     const parsed = parsePublicSiteSettingsInput(input);
     expect(parsed.ok).toBe(false);
     if (!parsed.ok) expect(parsed.fieldErrors?.["sitePages.1.slug"]).toBeDefined();
 
     const reserved = patchStudioPage(
-      withRestaurant(buildPublicSiteStudioDraft(config, "ro")),
+      withRestaurant(buildPublicSiteStudioDraft(config)),
       draft.pages[0]!.key,
       (p) => p,
     );
@@ -226,7 +228,7 @@ describe("own pages", () => {
   });
 
   it("take their sections and menu links with them when removed", () => {
-    let draft = withRestaurant(buildPublicSiteStudioDraft(config, "ro"));
+    let draft = withRestaurant(buildPublicSiteStudioDraft(config));
     const page = draft.pages[0]!;
     const faq = page.sections[2]!;
     draft = {
@@ -251,7 +253,7 @@ describe("own pages", () => {
   });
 
   it("count towards a language and are translated side by side", () => {
-    let draft = withRestaurant(buildPublicSiteStudioDraft(config, "ro"));
+    let draft = withRestaurant(buildPublicSiteStudioDraft(config));
     const page = draft.pages[0]!;
     const before = studioLocaleProgress(draft).en;
     const group = translationGroups(draft, "ro", "en").find((row) => row.id === `page.${page.key}`);

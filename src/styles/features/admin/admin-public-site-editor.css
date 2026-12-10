@@ -74,48 +74,6 @@
   color: var(--admin-text-muted, #52525b);
 }
 
-/* Language bar */
-
-.pub-editor-locale {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.75rem;
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.65rem;
-  background: var(--admin-tint-info-bg, #eff6ff);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--admin-text, #18181b);
-}
-
-.pub-editor-locale button {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  font-weight: 650;
-  color: var(--admin-accent, #059669);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.pub-locale-tabs__progress {
-  font-size: 0.625rem;
-  font-weight: 700;
-  color: #d97706;
-}
-
-.pub-locale-tabs__progress[data-complete="1"] {
-  color: var(--admin-accent, #059669);
-}
-
-.pub-locale-tabs--chrome .pub-locale-tabs__tab {
-  flex-direction: row;
-  gap: 0.3rem;
-}
-
 /* Groups and shared fields */
 
 .pub-editor-group {
@@ -938,6 +896,268 @@
   color: var(--admin-text-muted, #52525b);
 }
 
+/* Simple / Advanced: how much of the editor shows, with a line on what that means. */
+.pub-editor-modebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.pub-editor-modebar__hint {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-editor-mode {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.15rem;
+  padding: 0.15rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 999px;
+  background: var(--admin-panel-bg, #fff);
+}
+
+.pub-editor-mode__option {
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--admin-text-muted, #52525b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pub-editor-mode__option[aria-checked="true"] {
+  background: var(--admin-accent, #059669);
+  color: var(--admin-accent-fg, #fff);
+}
+
+.pub-editor-mode__option:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
+/* Ctrl+K search: the button beside the mode switch and its dialog. */
+.pub-editor-search-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.45rem 0.3rem 0.75rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 999px;
+  background: var(--admin-panel-bg, #fff);
+  color: var(--admin-text, #18181b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pub-editor-search-btn kbd,
+.pub-command__keys {
+  font-family: inherit;
+  font-size: 0.6875rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-editor-search-btn kbd {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 0.4rem;
+}
+
+.pub-editor-search-btn:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
+.pub-command {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(32rem, calc(100dvh - 4rem));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 1rem;
+  background: var(--admin-panel-bg, #fff);
+  color: var(--admin-text, #18181b);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.pub-command::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.pub-command__box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.pub-command__input {
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--admin-border, #e4e4e7);
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.pub-command__empty {
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-command__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.35rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pub-command__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.pub-command__item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--admin-accent, #059669) 14%, transparent);
+}
+
+.pub-command__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.pub-command__text strong {
+  font-size: 0.875rem;
+}
+
+.pub-command__text span {
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted, #52525b);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pub-command__group {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-command__keys {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--admin-border, #e4e4e7);
+}
+
+/* "What do you want to do?": big buttons for the common jobs, above the outline. */
+.pub-actions {
+  margin: 0 0 1rem;
+  /* Columns follow the editor column, not the window: it is narrower beside the preview. */
+  container-type: inline-size;
+}
+
+.pub-actions__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--admin-text, #18181b);
+}
+
+.pub-actions__grid {
+  display: grid;
+  /* Two or three across, so the six first buttons fill whole rows. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 34rem) {
+  .pub-actions__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pub-actions__grid > li {
+  display: flex;
+}
+
+.pub-actions__btn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--admin-border, #e4e4e7);
+  border-radius: 0.75rem;
+  background: var(--admin-panel-bg, #fff);
+  color: var(--admin-text, #18181b);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.pub-actions__btn:hover {
+  border-color: color-mix(in srgb, var(--admin-accent, #059669) 55%, transparent);
+  background: color-mix(in srgb, var(--admin-accent, #059669) 6%, var(--admin-panel-bg, #fff));
+}
+
+.pub-actions__btn:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
+.pub-actions__btn strong {
+  font-size: 0.875rem;
+}
+
+.pub-actions__btn span {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-actions__more {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--admin-accent, #059669);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pub-actions__more:focus-visible {
+  outline: 2px solid var(--admin-accent, #059669);
+  outline-offset: 2px;
+}
+
 /* Quick start replaces the editor column; the live preview stays beside it. */
 .pub-quickstart {
   scroll-margin-top: 1rem;
@@ -1536,20 +1756,15 @@
   font-size: 0.8125rem;
 }
 
-.pub-translate__from,
+.pub-translate__from {
+  margin: 0;
+  font-weight: 700;
+}
+
 .pub-translate__filter {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-}
-
-.pub-translate__from select {
-  height: 2rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--admin-panel-border, #e4e4e7);
-  border-radius: 0.5rem;
-  background: var(--admin-panel-bg, #fff);
-  color: var(--admin-text, #18181b);
 }
 
 .pub-translate__group-title {
@@ -1579,7 +1794,7 @@
   color: var(--admin-text-muted, #52525b);
 }
 
-.pub-translate__copied {
+.pub-translate__todo {
   padding: 0 0.4rem;
   border-radius: 999px;
   background: color-mix(in srgb, #d97706 16%, transparent);
@@ -1648,13 +1863,6 @@
 
 .pub-translate {
   container-type: inline-size;
-}
-
-.pub-translate__same {
-  color: var(--admin-text-muted, #52525b);
-  font-size: 0.6875rem;
-  font-style: italic;
-  font-weight: 600;
 }
 
 /* Rooms section: each room type's library photos, read-only, with a link to manage them. */
@@ -2142,4 +2350,138 @@
 .pub-templates__actions {
   display: flex;
   gap: 0.5rem;
+}
+
+/* The site's languages: the main one, the translations, and adding one. */
+.pub-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border: 1px solid var(--admin-panel-border, #e4e4e7);
+  border-radius: 0.85rem;
+  background: var(--admin-panel-bg, #fff);
+}
+
+.pub-langs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pub-langs__item {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--admin-panel-border, #e4e4e7);
+  border-radius: 999px;
+  background: var(--admin-page-bg, #f4f4f5);
+  font-size: 0.8125rem;
+}
+
+.pub-langs__item--primary {
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.pub-langs__item[data-active="1"] {
+  border-color: var(--admin-accent, #059669);
+  background: var(--admin-panel-bg, #fff);
+  box-shadow: 0 0 0 1px var(--admin-accent, #059669);
+}
+
+.pub-langs__name {
+  font-weight: 700;
+  color: var(--admin-text, #18181b);
+}
+
+.pub-langs__badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-langs__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pub-langs__progress {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.pub-langs__progress[data-complete="1"] {
+  color: var(--admin-accent, #059669);
+}
+
+.pub-langs__remove {
+  padding: 0 0.7rem 0 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--admin-text-muted, #52525b);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pub-langs__remove:hover {
+  color: var(--admin-text, #18181b);
+}
+
+.pub-langs__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pub-langs__add-btn {
+  padding: 0.35rem 0.75rem;
+  border: 1px dashed var(--admin-panel-border, #d4d4d8);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--admin-accent, #059669);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pub-langs__add-btn:hover {
+  border-color: var(--admin-accent, #059669);
+}
+
+.pub-langs__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-langs__primary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--admin-text-muted, #52525b);
+}
+
+.pub-langs__primary select {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--admin-panel-border, #e4e4e7);
+  border-radius: 0.5rem;
+  background: var(--admin-panel-bg, #fff);
+  color: var(--admin-text, #18181b);
 }

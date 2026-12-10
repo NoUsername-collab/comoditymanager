@@ -31,6 +31,7 @@ async function loadBookingSnapshot(
     .select(
       `
       id, status, check_in, check_out, guest_name, guest_email, guest_phone, guest_id, total_price,
+      actual_check_out_at,
       booking_rooms (
         rooms ( name, room_type_definition_id )
       )
@@ -107,6 +108,7 @@ async function loadBookingSnapshot(
     checkedInAt,
     paymentStatus,
     paymentAmountPaid,
+    checkedOutAt: data.actual_check_out_at ? String(data.actual_check_out_at) : null,
   };
 }
 

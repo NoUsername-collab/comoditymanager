@@ -13,9 +13,11 @@ export default function GuestStayNotFound() {
       <h1 className="guest-app__alert-warn__title">{t("title")}</h1>
       <p className="guest-app__alert-warn__body">{t("body")}</p>
       {code ? (
-        <Link href={`/stay/${code}`} className="guest-app__access-cta">
-          {t("backHome")}
-        </Link>
+        <div className="guest-app__actions">
+          <Link href={`/stay/${code}`} className="guest-btn guest-btn--primary">
+            {t("backHome")}
+          </Link>
+        </div>
       ) : null}
     </div>
   );

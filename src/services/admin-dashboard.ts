@@ -21,7 +21,7 @@ import {
 } from "@/lib/admin-home-copy";
 import type { MonthComparison } from "@/domain/statistics/month-compare";
 import { platformPensionNameFallback } from "@/lib/platform/branding";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { getTenantDisplayName } from "@/services/tenants";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createServerTimer } from "@/lib/dev/server-timing";
@@ -71,7 +71,7 @@ async function resolveDashboardPensionName(
   if (settings?.display_name?.trim()) {
     return settings.display_name.trim();
   }
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   return getTenantDisplayName(tenantId);
 }
 

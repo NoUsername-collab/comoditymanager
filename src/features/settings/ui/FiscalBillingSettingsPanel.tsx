@@ -38,7 +38,6 @@ type FiscalDraft = {
   invoiceSeries: string;
   vatEnabled: boolean;
   vatRate: string;
-  pricesIncludeVat: boolean;
   fiscalProvider: "internal_pdf" | "anaf";
   anafEnabled: boolean;
   anafEnv: "test" | "prod";
@@ -59,7 +58,6 @@ function buildDraft(
     invoiceSeries: bookingRules.invoiceSeries,
     vatEnabled: bookingRules.invoiceVatEnabled,
     vatRate: String(bookingRules.invoiceVatRate ?? profile.defaultAccommodationVatRate),
-    pricesIncludeVat: bookingRules.invoicePricesIncludeVat,
     fiscalProvider: tenantFiscalSettings.provider,
     anafEnabled: tenantFiscalSettings.anafEnabled,
     anafEnv: tenantFiscalSettings.anafEnv,
@@ -120,9 +118,6 @@ export function FiscalBillingSettingsPanel({
     if (parsedRate !== currentRate) {
       nextBooking.invoiceVatRate = parsedRate;
     }
-    if (draft.pricesIncludeVat !== bookingRules.invoicePricesIncludeVat) {
-      nextBooking.invoicePricesIncludeVat = draft.pricesIncludeVat;
-    }
 
     if (draft.taxId.trim() !== (checkinSettings.fisa_owner_cui ?? "")) {
       nextCheckin.fisa_owner_cui = draft.taxId.trim() || null;
@@ -174,9 +169,6 @@ export function FiscalBillingSettingsPanel({
         "invoice_vat_rate",
         nextBooking.invoiceVatRate != null ? String(nextBooking.invoiceVatRate) : "",
       );
-    }
-    if (nextBooking.invoicePricesIncludeVat !== undefined) {
-      fd.set("invoice_prices_include_vat", nextBooking.invoicePricesIncludeVat ? "true" : "false");
     }
     if (nextCheckin.fisa_owner_cui !== undefined) {
       fd.set("fisa_owner_cui", nextCheckin.fisa_owner_cui ?? "");
@@ -241,13 +233,6 @@ export function FiscalBillingSettingsPanel({
 
   return (
     <div className="fiscal-settings">
-      <div className="fiscal-settings__head">
-        <div>
-          <h3 className="checkin-settings__title">{t("title")}</h3>
-          <p className="checkin-settings__note">{t("subtitle")}</p>
-        </div>
-      </div>
-
       <div className="fiscal-settings__profile">
         <div className="fiscal-settings__country-badge">
           {profile.countryName[locale] ?? profile.countryName.ro}
@@ -318,7 +303,7 @@ export function FiscalBillingSettingsPanel({
           </div>
           <div className="fiscal-settings__summary-row">
             <dt>{t("pricesIncludeVat")}</dt>
-            <dd>{bookingRules.invoicePricesIncludeVat ? t("yes") : t("no")}</dd>
+            <dd>{t("pricesIncludeVatAlways")}</dd>
           </div>
           {country === "RO" ? (
             <>
@@ -431,14 +416,7 @@ export function FiscalBillingSettingsPanel({
                 </div>
               </SettingRow>
               <SettingRow label={t("pricesIncludeVat")} description={t("pricesIncludeVatDesc")}>
-                <label className="checkin-toggle">
-                  <input
-                    type="checkbox"
-                    checked={draft.pricesIncludeVat}
-                    onChange={(e) => saveControl({ pricesIncludeVat: e.target.checked })}
-                  />
-                  <span className="checkin-toggle__slider" />
-                </label>
+                <span>{t("pricesIncludeVatAlways")}</span>
               </SettingRow>
             </>
           ) : null}

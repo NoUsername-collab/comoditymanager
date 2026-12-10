@@ -3,7 +3,7 @@
 import { revalidateTag } from "next/cache";
 import { requireStaffPermission } from "@/lib/auth/require-admin";
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { logAdminActivityFromSession } from "@/services/activity-log";
 import { getTranslations } from "next-intl/server";
 import { settingsActionErrorMessage } from "@/lib/settings/action-error";
@@ -84,7 +84,7 @@ export async function updateCheckinSettingsAction(
       metadata: { section: "checkin", ...input },
     });
 
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     bustPensionSettingsCache(tenantId);
     revalidateTag(checkinSettingsCacheTag(tenantId), "max");
 

@@ -821,3 +821,15 @@
   letter-spacing: 0.01em;
   user-select: all;
 }
+
+/* Guest requests from the guest app: same bar, told apart from booking requests. */
+.admin-hud-alert--guest {
+  border-bottom-color: var(--admin-tint-warning-border, #fcd34d);
+  background: var(--admin-tint-warning-bg, #fffbeb);
+  color: var(--admin-tint-warning-text, #92400e);
+}
+
+.admin-hud-alert--guest .admin-hud-alert__link:hover {
+  color: inherit;
+  opacity: 0.8;
+}

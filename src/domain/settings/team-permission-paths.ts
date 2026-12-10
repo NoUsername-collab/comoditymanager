@@ -3,6 +3,7 @@ import type { PermissionGroupId } from "@/domain/settings/team-permissions";
 const PENSION_SETTINGS_PREFIXES = [
   "/admin/settings/identity",
   "/admin/settings/photos",
+  "/admin/settings/restaurant",
   "/admin/settings/appearance",
   "/admin/settings/booking",
   "/admin/settings/fiscal",
@@ -14,8 +15,8 @@ const PENSION_SETTINGS_PREFIXES = [
 ] as const;
 
 const OWNER_ONLY_SETTINGS_PREFIXES = [
-  "/admin/settings/statistics",
   "/admin/settings/team-permissions",
+  "/admin/settings/billing",
 ] as const;
 
 function matchesPrefix(path: string, prefix: string): boolean {

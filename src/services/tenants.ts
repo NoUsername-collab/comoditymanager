@@ -229,3 +229,17 @@ export async function getTenantNotificationEmails(tenantId: string): Promise<str
 
   return Array.from(emails);
 }
+
+/** Guesthouses that are open (active or on trial), for jobs that run for each of them. */
+export async function listOperationalTenants(): Promise<
+  { id: string; slug: string; timezone: string | null; status: string }[]
+> {
+  const supabase = createPublicAdminClient();
+  // cross-tenant cron batch — the caller works on each tenant by its own id
+  const { data, error } = await supabase
+    .from("tenants")
+    .select("id, slug, timezone, status")
+    .in("status", ["active", "trial"]);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}

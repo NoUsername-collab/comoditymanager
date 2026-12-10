@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GUEST_QUICK_REQUEST_KINDS } from "@/domain/guest-app/reception-request";
 import { DEFAULT_GUEST_LOYALTY_PROGRAM } from "@/domain/guest-app/loyalty";
 import {
   formatZodError,
@@ -15,12 +16,13 @@ const guestAppFeatureIdSchema = z.enum([
   "wifi",
   "services",
   "facilities",
+  "dining",
   "travel_tips",
   "green_stay",
   "online_payment",
 ]);
 
-const guestAppFeatureStateSchema = z.enum(["live", "mock", "hidden"]);
+const guestAppFeatureStateSchema = z.enum(["live", "hidden"]);
 
 const guestAppThemeSourceSchema = z.enum([
   "inherit",
@@ -92,6 +94,16 @@ const guestAppContentSchema = z
     facilities: z.array(guestAppListItemSchema).max(50).optional(),
     services: z.array(guestAppListItemSchema).max(50).optional(),
     greenStay: guestAppGreenStayContentSchema.optional(),
+    requests: z
+      .object({
+        kinds: z
+          .array(z.enum(GUEST_QUICK_REQUEST_KINDS))
+          .max(GUEST_QUICK_REQUEST_KINDS.length)
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    orders: z.object({ enabled: z.boolean().optional() }).strict().optional(),
   })
   .strict();
 

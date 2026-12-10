@@ -8,6 +8,10 @@ type CountryFiscalProfile = {
   currency: FiscalCurrency;
   /** Cotă TVA recomandată pentru servicii de cazare (verificare periodică). */
   defaultAccommodationVatRate: number;
+  /** Cota pentru mâncare și băuturi fără alcool servite oaspeților (restaurant, room service). */
+  defaultFoodVatRate: number;
+  /** Cotele din care alege proprietarul pentru meniu și consumații, de la cea redusă la cea standard. */
+  vatRateChoices: number[];
   taxIdLabel: { ro: string; en: string; bg: string };
   regComLabel: { ro: string; en: string; bg: string };
   tourismLicenseLabel: { ro: string; en: string; bg: string };
@@ -25,7 +29,11 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
       bg: "Румъния",
     },
     currency: "RON",
-    defaultAccommodationVatRate: 9,
+    // Since 1 August 2025 (Law 141/2025) the reduced rates of 5% and 9% are one of 11%;
+    // the standard rate, which alcohol pays, is 21%.
+    defaultAccommodationVatRate: 11,
+    defaultFoodVatRate: 11,
+    vatRateChoices: [11, 21],
     taxIdLabel: {
       ro: "CUI",
       en: "Tax ID (CUI)",
@@ -78,6 +86,9 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
     },
     currency: "BGN",
     defaultAccommodationVatRate: 9,
+    // Restaurant and catering service went back to the standard 20% on 1 January 2025.
+    defaultFoodVatRate: 20,
+    vatRateChoices: [9, 20],
     taxIdLabel: {
       ro: "ЕИК (UIC)",
       en: "UIC (company ID)",
@@ -130,6 +141,9 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
     },
     currency: "MDL",
     defaultAccommodationVatRate: 8,
+    // HoReCa (CAEM section I) pays the reduced 8% on accommodation and food alike.
+    defaultFoodVatRate: 8,
+    vatRateChoices: [8, 20],
     taxIdLabel: {
       ro: "IDNO",
       en: "IDNO (tax ID)",
@@ -182,6 +196,11 @@ export function getCountryFiscalProfile(country: string | null | undefined): Cou
   return COUNTRY_FISCAL_PROFILES.RO;
 }
 
+/** The rate a dish is charged at when neither it nor its category says one. */
+export function defaultFoodVatRate(country: string | null | undefined): number {
+  return getCountryFiscalProfile(country).defaultFoodVatRate;
+}
+
 export function resolveInvoiceVatRate(
   country: TenantCountry,
   configuredRate: number | null | undefined,
@@ -198,13 +217,13 @@ type VatBreakdown = {
   gross: number;
   rate: number;
   enabled: boolean;
-  pricesIncludeVat: boolean;
 };
 
+/** The VAT inside an amount: prices are what the guest pays, VAT included (migration 134). */
 export function computeVatBreakdown(
   amount: number,
   ratePercent: number,
-  options: { enabled: boolean; pricesIncludeVat: boolean },
+  options: { enabled: boolean },
 ): VatBreakdown {
   const rounded = Math.round(amount * 100) / 100;
   if (!options.enabled || ratePercent <= 0) {
@@ -214,35 +233,13 @@ export function computeVatBreakdown(
       gross: rounded,
       rate: 0,
       enabled: false,
-      pricesIncludeVat: options.pricesIncludeVat,
     };
   }
 
-  if (options.pricesIncludeVat) {
-    const gross = rounded;
-    const net = Math.round((gross / (1 + ratePercent / 100)) * 100) / 100;
-    const vat = Math.round((gross - net) * 100) / 100;
-    return {
-      net,
-      vat,
-      gross,
-      rate: ratePercent,
-      enabled: true,
-      pricesIncludeVat: true,
-    };
-  }
-
-  const net = rounded;
-  const vat = Math.round(net * (ratePercent / 100) * 100) / 100;
-  const gross = Math.round((net + vat) * 100) / 100;
-  return {
-    net,
-    vat,
-    gross,
-    rate: ratePercent,
-    enabled: true,
-    pricesIncludeVat: false,
-  };
+  const gross = rounded;
+  const net = Math.round((gross / (1 + ratePercent / 100)) * 100) / 100;
+  const vat = Math.round((gross - net) * 100) / 100;
+  return { net, vat, gross, rate: ratePercent, enabled: true };
 }
 
 type FiscalSellerSnapshot = {

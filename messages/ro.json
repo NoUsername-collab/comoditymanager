@@ -80,6 +80,41 @@
     "genericError": "A apărut o eroare. Încearcă din nou."
   },
   "guestApp": {
+    "menu": {
+      "previewTitle": "Meniul se editează separat",
+      "previewDescription": "Previzualizarea nu arată preparatele. Oaspeții văd secțiunea când meniul are cel puțin un preparat.",
+      "previewAction": "Deschide meniul",
+      "jump": "Categoriile meniului",
+      "served": "Se servește {hours}",
+      "included": "Inclus",
+      "unavailable": "Nu e disponibil azi",
+      "allergens": "Alergeni: {list}",
+      "askAllergies": "Ai o alergie sau o întrebare despre un preparat? Întreabă la recepție.",
+      "tag": {
+        "vegetarian": "Vegetarian",
+        "vegan": "Vegan",
+        "gluten_free": "Fără gluten",
+        "spicy": "Picant",
+        "local": "Produs local",
+        "house": "Specialitatea casei"
+      },
+      "allergen": {
+        "gluten": "gluten",
+        "crustaceans": "crustacee",
+        "eggs": "ouă",
+        "fish": "pește",
+        "peanuts": "arahide",
+        "soy": "soia",
+        "milk": "lapte",
+        "nuts": "fructe cu coajă",
+        "celery": "țelină",
+        "mustard": "muștar",
+        "sesame": "susan",
+        "sulphites": "sulfiți",
+        "lupin": "lupin",
+        "molluscs": "moluște"
+      }
+    },
     "meta": {
       "fallbackName": "Cazare",
       "title": "{name} — sejurul tău",
@@ -99,6 +134,7 @@
         "online_checkin": "Check-in online",
         "wifi": "Wi-Fi",
         "facilities": "Facilități",
+        "dining": "Meniu",
         "services": "Servicii",
         "travel_tips": "Sfaturi",
         "green_stay": "Opțiune verde",
@@ -127,7 +163,6 @@
       "ctaCheckinToday": "Check-in astăzi",
       "ctaConnectWifi": "Conectează-te la Wi-Fi",
       "ctaSeeTips": "Vezi recomandări locale",
-      "ctaCheckoutInfo": "Detalii de plecare",
       "checkInFrom": "Check-in de la {time}",
       "checkOutBy": "Check-out până la {time}",
       "departureTitle": "Plecare astăzi",
@@ -157,6 +192,7 @@
       "online_checkin": "Completează datele înainte de sosire",
       "wifi": "Rețea și parolă — copiere rapidă",
       "facilities": "Spații comune și dotări",
+      "dining": "Ce se servește, la ce oră și la ce preț",
       "services": "Mesaj scurt către recepție, plus lista de servicii",
       "travel_tips": "Recomandări din zonă",
       "green_stay": "Opțiuni sustenabile pentru sejur",
@@ -212,25 +248,17 @@
       "unavailableTitle": "Card indisponibil",
       "unavailableBody": "Contactează recepția."
     },
-    "milestones": {
-      "ariaLabel": "Etape sejur",
-      "confirmed": "Confirmată",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "Despre unitate",
       "gallery": "Galerie foto",
       "online_checkin": "Check-in online",
       "wifi": "Wi-Fi",
       "facilities": "Facilități",
+      "dining": "Meniu",
       "services": "Servicii",
       "travel_tips": "Sfaturi & recomandări",
       "green_stay": "Opțiune verde",
       "online_payment": "Situație plată"
-    },
-    "badges": {
-      "demo": "În curând"
     },
     "copy": {
       "copy": "Copiază",
@@ -268,12 +296,11 @@
       }
     },
     "feature": {
-      "mockBanner": "Informațiile pentru această secțiune apar în curând.",
       "address": "Adresă",
       "phone": "Telefon",
       "email": "Email",
       "website": "Web",
-      "servicesNote": "Lista de mai jos e informativă. Mesajul de sus ajunge pe fișa sejurului.",
+      "servicesNote": "Mai jos e ce oferă proprietatea. Ce ceri de sus ajunge direct la recepție.",
       "wifiNetwork": "Rețea Wi-Fi",
       "wifiPassword": "Parolă Wi-Fi",
       "checkinBody": "Check-in online pentru {name} — formular demo. La recepție veți completa datele oficiale.",
@@ -408,24 +435,52 @@
       "statusPartial": "E înregistrat un avans. Restul se achită la recepție.",
       "statusUnpaid": "Nu e înregistrată o plată. Restul se achită la recepție.",
       "callToPay": "Sună recepția pentru plată",
-      "receptionNote": "Restul se achită la recepție."
+      "receptionNote": "Restul se achită la recepție.",
+      "room": "Cazare"
     },
     "receptionRequest": {
-      "title": "Scrie recepției",
-      "lead": "Un mesaj scurt. Recepția îl vede pe fișa sejurului.",
+      "title": "Cere ceva recepției",
+      "lead": "Apasă ce îți trebuie sau scrie un mesaj. Recepția îl primește pe loc, iar aici vezi când l-a preluat.",
       "message": "Mesaj",
       "placeholder": "Prosoape, parcare, ora de plecare…",
       "submit": "Trimite mesajul",
       "submitting": "Se trimite…",
       "sentToast": "Mesaj trimis recepției",
-      "pending": "Trimis",
-      "seen": "Văzut de recepție",
       "errors": {
         "validation": "Scrie cel puțin două caractere.",
         "tooMany": "Ai trimis deja suficiente mesaje. Sună recepția pentru ceva urgent.",
         "migration": "Mesajele nu sunt disponibile pe acest mediu.",
         "rateLimited": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
-        "generic": "Nu s-a putut trimite. Încearcă din nou."
+        "generic": "Nu s-a putut trimite. Încearcă din nou.",
+        "alreadyOpen": "Ai cerut deja asta; recepția se ocupă."
+      },
+      "quickTitle": "Cereri rapide",
+      "details": "Detalii (opțional)",
+      "detailsPlaceholder": {
+        "towels": "Câte? Pentru câte persoane?",
+        "toiletries": "Ce îți lipsește?",
+        "bedding": "O pernă, o pătură, lenjerie…",
+        "cleaning": "Când ți-ar conveni?",
+        "maintenance": "Ce nu funcționează?",
+        "late_checkout": "La ce oră ai vrea să pleci?",
+        "taxi": "Unde și la ce oră?"
+      },
+      "submitKind": "Cere: {kind}",
+      "requestedToast": "Cererea a ajuns la recepție",
+      "alreadyAsked": "Cerută deja",
+      "kind": {
+        "towels": "Prosoape curate",
+        "toiletries": "Articole de toaletă",
+        "bedding": "Pernă sau pătură în plus",
+        "cleaning": "Curățenie în cameră",
+        "maintenance": "Ceva nu funcționează",
+        "late_checkout": "Plecare mai târzie",
+        "taxi": "Taxi"
+      },
+      "status": {
+        "pending": "Trimisă",
+        "seen": "Preluată de recepție",
+        "done": "Rezolvată"
       }
     },
     "greenStay": {
@@ -505,6 +560,52 @@
         "showers": "Averse",
         "snowShowers": "Averse de ninsoare",
         "thunderstorm": "Furtuna"
+      }
+    },
+    "order": {
+      "barLabel": "Comanda ta",
+      "title": "Comanda ta",
+      "close": "Închide",
+      "noteLabel": "Mesaj pentru bucătărie (opțional)",
+      "notePlaceholder": "De exemplu: fără ceapă, la ora 19:30",
+      "chargedToRoom": "Se trece pe nota camerei și se plătește la plecare.",
+      "sending": "Se trimite…",
+      "send": "Trimite comanda · {total}",
+      "count": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+      "see": "Vezi comanda",
+      "less": "Mai puțin: {name}",
+      "more": "Încă unul: {name}",
+      "addNamed": "Adaugă în comandă: {name}",
+      "add": "Adaugă",
+      "sentToast": "Comanda a fost trimisă. Te anunțăm aici când pornește.",
+      "cancelledToast": "Comanda a fost anulată.",
+      "cancel": "Anulează comanda",
+      "yours": "Comenzile tale",
+      "status": {
+        "pending": "Trimisă",
+        "preparing": "Se pregătește",
+        "delivered": "Livrată · trecută pe notă",
+        "cancelled": "Anulată"
+      },
+      "intro": {
+        "open": "Alege ce dorești și trimite comanda; o trecem pe nota camerei.",
+        "notYet": "Poți comanda din meniu după check-in.",
+        "ended": "Comenzile din meniu s-au încheiat odată cu plecarea."
+      },
+      "errors": {
+        "generic": "Comanda nu a putut fi trimisă. Încearcă din nou sau sună la recepție.",
+        "validation": "Comanda nu e completă. Verifică produsele și încearcă din nou.",
+        "rateLimited": "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
+        "disabled": "Comenzile din meniu nu sunt disponibile acum.",
+        "notIn": "Poți comanda doar cât timp ești cazat, după check-in.",
+        "tooManyOpen": "Ai deja câteva comenzi în lucru. Așteaptă să fie livrate și comandă din nou.",
+        "empty": "Adaugă cel puțin un produs.",
+        "tooMany": "Comanda are prea multe produse; împarte-o în două.",
+        "unknown": "Un produs nu mai e în meniu. Reîncarcă pagina.",
+        "unavailable": "„{name}” nu mai este disponibil azi.",
+        "notPriced": "„{name}” nu se poate comanda aici; întreabă la recepție.",
+        "closed": "„{name}” se servește doar între {hours}.",
+        "orderTaken": "Bucătăria a preluat deja comanda; pentru schimbări, sună la recepție."
       }
     }
   },
@@ -856,7 +957,8 @@
       "setupIssuesAria": "{count, plural, one {Mai mult — # problemă configurare} few {Mai mult — # probleme configurare} other {Mai mult — # probleme configurare}}",
       "drawerGroupOperations": "Operațiuni",
       "drawerGroupConfig": "Configurare",
-      "drawerGroupOther": "Altele"
+      "drawerGroupOther": "Altele",
+      "guestRequests": "Cereri oaspeți"
     },
     "devlog": {
       "paginationPrev": "← Anterior",
@@ -868,7 +970,8 @@
       "title": "Panou administrare",
       "publicSite": "Site public",
       "settings": "Setări",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Cereri oaspeți"
     },
     "setupIssues": {
       "mfaNotEnabled": "Autentificarea în doi pași nu e activă pe cont",
@@ -1199,7 +1302,11 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# cerere nouă} few {# cereri noi} other {# cereri noi}}",
-      "pendingSuffix": "de procesat"
+      "pendingSuffix": "de procesat",
+      "guestRequestCount": "{count, plural, one {# cerere de la oaspeți} few {# cereri de la oaspeți} other {# de cereri de la oaspeți}}",
+      "guestRequestSuffix": "de preluat",
+      "guestOrderCount": "{count, plural, one {# comandă din meniu} few {# comenzi din meniu} other {# de comenzi din meniu}}",
+      "guestAlertAnd": " și "
     },
     "pages": {
       "bookings": {
@@ -1247,6 +1354,145 @@
         "navIdentityDesc": "Numele pensiunii, logo, contact și adresa",
         "navPhotos": "Poze",
         "navPhotosDesc": "Toate pozele pensiunii, pe albume: pentru site, camere și aplicația oaspeților.",
+        "navMenu": "Meniu",
+        "navMenuDesc": "Ce servești: mic dejun, mâncăruri, băuturi, cu prețuri, poze și alergeni. Oaspeții îl văd în aplicație.",
+        "menu": {
+          "sectionTitle": "Meniul",
+          "sectionDesc": "Categoriile apar oaspeților în ordinea de aici, fiecare cu orele în care se servește. Un preparat fără preț apare ca inclus sau la cerere.",
+          "languageLabel": "Scrii în",
+          "languageHint": "Ce lași gol apare oaspeților în {language}.",
+          "language": {
+            "ro": "Română",
+            "en": "Engleză",
+            "bg": "Bulgară"
+          },
+          "emptyTitle": "Meniul e gol",
+          "emptyHint": "Adaugă ce servești, ca oaspeții să vadă în aplicație ce pot mânca și la ce oră.",
+          "startWith": "Pornește cu o categorie:",
+          "starters": {
+            "breakfast": "Mic dejun",
+            "lunch": "Prânz",
+            "dinner": "Cină",
+            "drinks": "Băuturi",
+            "desserts": "Deserturi"
+          },
+          "starterNames": {
+            "breakfast": {
+              "ro": "Mic dejun",
+              "en": "Breakfast",
+              "bg": "Закуска"
+            },
+            "lunch": {
+              "ro": "Prânz",
+              "en": "Lunch",
+              "bg": "Обяд"
+            },
+            "dinner": {
+              "ro": "Cină",
+              "en": "Dinner",
+              "bg": "Вечеря"
+            },
+            "drinks": {
+              "ro": "Băuturi",
+              "en": "Drinks",
+              "bg": "Напитки"
+            },
+            "desserts": {
+              "ro": "Deserturi",
+              "en": "Desserts",
+              "bg": "Десерти"
+            }
+          },
+          "addCategory": "Adaugă o categorie",
+          "categoryName": "Numele categoriei",
+          "categoryNamePlaceholder": "ex. Mic dejun",
+          "note": "Notă sub nume",
+          "notePlaceholder": "ex. Inclus în prețul camerei",
+          "hours": "Se servește",
+          "hoursSet": "La anumite ore",
+          "hoursFrom": "De la",
+          "hoursUntil": "Până la",
+          "categoryVisible": "Arată oaspeților",
+          "moveUp": "Mută mai sus",
+          "moveDown": "Mută mai jos",
+          "deleteCategory": "Șterge categoria",
+          "deleteCategoryConfirm": "Ștergi categoria „{name}” cu {count, plural, one {un preparat} few {# preparate} other {# de preparate}}? Se șterge când salvezi.",
+          "noItems": "Niciun preparat încă.",
+          "addItem": "Adaugă un preparat",
+          "untitled": "Fără nume",
+          "edit": "Editează {name}",
+          "hiddenBadge": "Ascuns",
+          "unavailableBadge": "Indisponibil azi",
+          "allergenCount": "{count, plural, one {un alergen} few {# alergeni} other {# de alergeni}}",
+          "noPrice": "Inclus / la cerere",
+          "itemName": "Nume",
+          "itemNamePlaceholder": "ex. Omletă cu brânză",
+          "price": "Preț ({currency})",
+          "priceHint": "Gol = inclus în preț sau la cerere.",
+          "description": "Descriere",
+          "descriptionPlaceholder": "Din ce e făcut, cât de mare e porția",
+          "photo": "Poză",
+          "photoUpload": "Urcă o poză",
+          "photoUploading": "Se urcă…",
+          "photoRemove": "Fără poză",
+          "photoAll": "Arată toate pozele, nu doar albumul Mâncare",
+          "photoNone": "Nicio poză încă. Ce urci intră în biblioteca de poze, la Mâncare.",
+          "photoPick": "Alege poza",
+          "photoTooLarge": "Poza e prea mare.",
+          "allergens": "Alergeni",
+          "allergensHint": "Legea (Regulamentul UE 1169/2011) cere ca oaspeții să afle alergenii. Bifează ce conține preparatul.",
+          "allergen": {
+            "gluten": "Gluten",
+            "crustaceans": "Crustacee",
+            "eggs": "Ouă",
+            "fish": "Pește",
+            "peanuts": "Arahide",
+            "soy": "Soia",
+            "milk": "Lapte",
+            "nuts": "Fructe cu coajă",
+            "celery": "Țelină",
+            "mustard": "Muștar",
+            "sesame": "Susan",
+            "sulphites": "Sulfiți",
+            "lupin": "Lupin",
+            "molluscs": "Moluște"
+          },
+          "tags": "Mențiuni",
+          "tag": {
+            "vegetarian": "Vegetarian",
+            "vegan": "Vegan",
+            "gluten_free": "Fără gluten",
+            "spicy": "Picant",
+            "local": "Produs local",
+            "house": "Specialitatea casei"
+          },
+          "available": "Disponibil azi",
+          "itemVisible": "Arată oaspeților",
+          "moveTo": "Mută în",
+          "deleteItem": "Șterge preparatul",
+          "done": "Gata",
+          "errors": {
+            "itemName": "Fiecare preparat are nevoie de un nume.",
+            "categoryName": "Fiecare categorie are nevoie de un nume.",
+            "hoursBoth": "Pune și ora de început, și pe cea de sfârșit.",
+            "hoursSame": "Ora de început și cea de sfârșit nu pot fi aceleași.",
+            "tooManyCategories": "Meniul poate avea cel mult 30 de categorii.",
+            "tooManyItems": "Meniul poate avea cel mult 400 de preparate.",
+            "duplicateId": "Un preparat apare de două ori în meniu. Reîncarcă pagina.",
+            "invalid": "Meniul nu a putut fi salvat: un câmp are o valoare greșită.",
+            "photo": "O poză aleasă nu mai e în bibliotecă. Alege alta.",
+            "failed": "Meniul nu a putut fi salvat. Încearcă din nou.",
+            "price": "Prețul nu e un număr (ex. 25 sau 12,50)."
+          },
+          "vat": {
+            "category": "Cota de TVA",
+            "food": "Cota pentru mâncare ({rate}%)",
+            "categoryHint": "Băuturile alcoolice au de obicei cota standard.",
+            "item": "Cota de TVA",
+            "asCategory": "Ca la categorie ({rate}%)",
+            "itemHint": "Doar dacă produsul are altă cotă decât categoria."
+          }
+        },
         "photos": {
           "sectionTitle": "Biblioteca de poze",
           "sectionDesc": "Urci o poză o singură dată și o folosești oriunde. Pozele unei camere se leagă de tipul ei.",
@@ -1286,19 +1532,18 @@
         },
         "overviewEyebrow": "Pensiune",
         "overviewTagline": "Configurează panoul, operațiunile și canalele oaspeților",
-        "overviewIntro": "Alege o secțiune din meniu sau de mai jos.",
-        "overviewEmpty": "Nu ai secțiuni disponibile pentru rolul tău.",
+        "overviewIntro": "Ce mai e de făcut și starea pe scurt. Toate secțiunile sunt în meniu.",
         "completionPublicDraft": "Site public: nepublicat",
         "livePreview": "Previzualizare live",
-        "livePreviewAria": "Previzualizare setări",
+        "livePreviewAria": "Previzualizare site public",
         "unsavedChanges": "Ai modificări nesalvate.",
-        "identityPreviewLabel": "Cum apare identitatea",
+        "identityPreviewLabel": "Cum apare pe site public",
         "identityPreviewEmail": "Expeditor email",
-        "identityPreviewEmailFallback": "contact@domeniu.ro",
+        "identityPreviewEmailFallback": "contact@pensiune.ro",
         "appearanceAdminHint": "Culorile de aici sunt doar pentru panoul tău (calendar, recepție). Vizitatorii văd culorile alese în Site public.",
         "appearanceModeDay": "Zi",
         "appearanceModeNight": "Noapte",
-        "appearancePublicLink": "Configurează site public",
+        "appearancePublicLink": "Temă site public",
         "appearancePreviewAdmin": "Panou admin",
         "appearancePreviewPublic": "Exemplu de site public",
         "appearancePreviewPublicLead": "Cazare pensiune",
@@ -1323,25 +1568,14 @@
         "navSearchEmpty": "Nicio secțiune nu corespunde căutării.",
         "quickJumpAria": "Salt rapid între secțiuni de setări",
         "allSaved": "Toate modificările sunt salvate.",
-        "saveModelHint": "Comutatoarele și alegerile se salvează imediat. Ce scrii (texte, sume, procente) salvezi cu butonul de jos.",
         "saveBarSave": "Salvează",
         "saveBarSaving": "Se salvează…",
         "saveBarDiscard": "Renunță",
         "saveBarAria": "Acțiuni salvare setări",
-        "livePreview": "Previzualizare live",
-        "livePreviewAria": "Previzualizare site public",
-        "unsavedChanges": "Ai modificări nesalvate.",
         "savedGeneric": "Setările au fost salvate.",
         "savedAppearance": "Tema panoului a fost salvată.",
-        "identityPreviewLabel": "Cum apare pe site public",
         "asOnSite": "Așa apare pe site",
         "seeEffectPreview": "Vezi pe site live",
-        "identityPreviewEmail": "Expeditor email",
-        "identityPreviewEmailFallback": "contact@pensiune.ro",
-        "appearanceAdminHint": "Culorile de aici sunt doar pentru panoul tău (calendar, recepție). Vizitatorii văd culorile alese în Site public.",
-        "appearancePublicLink": "Temă site public",
-        "appearanceModeDay": "Zi",
-        "appearanceModeNight": "Noapte",
         "navAppearance": "Panoul meu",
         "navAppearanceDesc": "Culorile panoului și mărimea ecranului",
         "navBooking": "Rezervări & prețuri",
@@ -1370,13 +1604,13 @@
         "navLocation": "Clădiri și camere",
         "navLocationDesc": "Clădiri, etaje, camere și tipuri de camere",
         "loading": "Se încarcă…",
-        "descriptionOperator": "Sunet și culori pentru recepție.",
-        "descriptionAdmin": "Sunet și culori pentru panou.",
+        "descriptionOperator": "Ce poți schimba pentru pensiune, după rolul tău.",
+        "descriptionAdmin": "Pensiunea, camerele, rezervările, canalele și echipa.",
         "saved": "Tema a fost salvată.",
-        "locationLocked": "Administrarea clădirilor și camerelor e închisă.",
+        "locationLocked": "Clădirile și camerele se modifică doar cu acordul proprietarului: el deschide accesul pentru 2 ore, cu parola lui, mai jos.",
         "locationForbidden": "Secțiunea trebuie mai întâi deschisă cu parola proprietarului.",
         "roleForbidden": "Nu ai permisiunea să deschizi această secțiune din setări.",
-        "locationClosed": "Administrarea clădirilor și camerelor s-a închis pentru administratori (au trecut cele 2 ore sau a fost închisă).",
+        "locationClosed": "Accesul la Clădiri și camere s-a închis (au trecut cele 2 ore sau proprietarul l-a închis). Proprietarul îl poate deschide din nou, cu parola lui, mai jos.",
         "locationClosedOwner": "Accesul echipei e închis. Tu, ca proprietar, poți configura în continuare.",
         "notConfigured": "Setările pensiunii nu sunt configurate încă.",
         "property": "Pensiune",
@@ -1409,8 +1643,6 @@
         "displayLayoutProfile_compact-laptop": "laptop compact",
         "displayLayoutProfile_narrow": "îngust",
         "saveTheme": "Salvează tema",
-        "emailTitle": "Notificări email",
-        "emailSubtitle": "Configurează ce emailuri se trimit automat",
         "email": {
           "advancedTitle": "Setări avansate",
           "advancedHint": "Adresa ta de expeditor și textul de la final. De obicei nu trebuie schimbate.",
@@ -1453,7 +1685,9 @@
           "providerNotConfigured": "Trimiterea emailurilor nu e încă activă pentru contul tău. Contactează suportul Zalmox — nu trebuie să schimbi nimic aici.",
           "providerFrom": "Se trimite de la: {from}",
           "saved": "Salvat",
-          "saveError": "Eroare la salvare"
+          "saveError": "Eroare la salvare",
+          "notifyGuestRequest": "Cereri din aplicația oaspeților",
+          "notifyGuestRequestDesc": "Un email la fiecare cerere nouă (prosoape, curățenie, un mesaj) și la fiecare comandă din meniu."
         },
         "teamPermissions": {
           "intro": "Proprietarul are mereu acces complet. Alege ce pot face administratorul și recepționerul.",
@@ -1503,17 +1737,13 @@
           "displayNameHint": "Apare sus pe site și în subiectul emailurilor.",
           "emailHint": "Aici primești răspunsurile oaspeților; apare și jos pe site.",
           "cardBrandTitle": "Numele pensiunii",
-          "cardContactTitle": "Canale contact",
+          "cardContactTitle": "Contact principal",
           "save": "Salvează identitatea",
           "saving": "Se salvează…",
           "saved": "Identitate salvată",
           "saveError": "Nu s-a putut salva identitatea",
-          "cardBrandTitle": "Numele pensiunii",
           "cardBrandDesc": "Apare pe site, în aplicația oaspeților și în emailuri.",
-          "cardContactTitle": "Contact principal",
           "cardContactDesc": "Telefon, email și rețele — folosite pe site și în mesaje, dacă nu pui altceva acolo.",
-          "displayNameHint": "Apare sus pe site și în subiectul emailurilor.",
-          "emailHint": "Aici primești răspunsurile oaspeților; apare și jos pe site.",
           "phoneHint": "Apare în banda de contact și jos pe site.",
           "logoLabel": "Logo",
           "logoHint": "Încarcă orice poză ai. O așezăm noi în pătrat, pe site și în aplicația oaspeților. JPEG, PNG sau WebP, maxim 5 MB.",
@@ -1605,7 +1835,8 @@
           "deposit": "Garanție (depozit)",
           "depositDesc": "Ceri o garanție la sosire",
           "depositAmount": "Suma garanției",
-          "touristSheetAddress": "Adresa imobilului"
+          "touristSheetAddress": "Adresa imobilului",
+          "cnpRuleRo": "În România, fișa de ocupare (OPANAF 381/2026) cere CNP-ul oaspetelui sau, dacă nu îl are, seria și numărul actului de identitate."
         },
         "booking": {
           "saved": "Setări salvate",
@@ -1648,7 +1879,7 @@
           "policyType": "Tip politică",
           "policyTypeDesc": "Afișată pe pagina Termeni și la confirmare",
           "policyFlexible": "Flexibilă — anulare gratuită oricând",
-          "policyModerate": "Moderată — gratuită cu X zile înainte",
+          "policyModerate": "Moderată — gratuită cu până la {days, plural, one {# zi} few {# zile} other {# de zile}} înainte",
           "policyStrict": "Strictă — fără rambursare",
           "policyCustom": "Text personalizat",
           "policyDays": "Zile înainte de sosire",
@@ -1686,10 +1917,6 @@
         },
         "fiscal": {
           "legalDetails": "Detalii legale (autoritate, ordine, TVA)",
-          "pageTitle": "Fiscal & facturare",
-          "pageDesc": "TVA, serie facturi și date pentru fișa turist / ANAF",
-          "title": "Fiscal & facturare",
-          "subtitle": "Datele de pe factură și de pe fișa turistului. Apasă „Editează” ca să le completezi sau să le schimbi.",
           "saved": "Setări fiscale salvate",
           "saveError": "Nu s-a putut salva",
           "saveMissingRow": "Setările pensiunii nu sunt încă create. Contactează suportul Zalmox.",
@@ -1704,7 +1931,7 @@
           "vatRateDesc": "Cota legală: {default}% · moneda {currency}",
           "vatDisabled": "Fără TVA",
           "pricesIncludeVat": "Prețurile includ TVA",
-          "pricesIncludeVatDesc": "Dacă da, prețul camerei conține deja TVA-ul (îl calculăm din total).",
+          "pricesIncludeVatDesc": "Prețul pe care îl vede oaspetele e cel pe care îl plătește; factura arată cât TVA conține.",
           "yes": "Da",
           "no": "Nu",
           "invoiceNextHint": "Următorul număr de factură se alocă automat la emitere.",
@@ -1728,10 +1955,9 @@
           "anafEnv": {
             "test": "Test",
             "prod": "Real"
-          }
+          },
+          "pricesIncludeVatAlways": "Da, mereu"
         },
-        "bookingTitle": "Rezervări & prețuri",
-        "bookingSubtitle": "Politici anulare, prețuri și fiscal pe țara pensiunii",
         "genericError": "Eroare",
         "domainsTitle": "Domenii și adresa site-ului",
         "statisticsAclTitle": "Acces echipă",
@@ -1746,10 +1972,110 @@
           "visibilityOwner": "Doar proprietarul",
           "visibilityAdmin": "Proprietarul și administratorii",
           "visibilityAll": "Toată echipa (inclusiv recepționerii)"
+        },
+        "locationUnlockTitle": "Deschide Clădiri și camere",
+        "locationUnlockDesc": "Proprietarul scrie aici parola lui; tu poți lucra apoi 2 ore la clădiri și camere.",
+        "navGroupRestaurant": "Restaurant",
+        "navRestaurant": "Restaurant",
+        "navRestaurantDesc": "Meniul (ce servești, când și la ce preț) și comenzile oaspeților, pe nota camerei.",
+        "restaurant": {
+          "ordersTitle": "Comenzi de la oaspeți",
+          "ordersSectionDesc": "Oaspeții cazați comandă din meniu în aplicația lor; comanda livrată se trece pe nota camerei și se plătește la plecare.",
+          "ordersLabel": "Oaspeții pot comanda din meniu",
+          "ordersDesc": "De la check-in până la plecare, doar preparatele cu preț, disponibile azi, în orele categoriei lor.",
+          "saving": "Se salvează…",
+          "saved": "Salvat.",
+          "guestAppOff": "Aplicația oaspeților e oprită, deci deocamdată nimeni nu poate comanda.",
+          "guestAppLink": "Pornește aplicația oaspeților",
+          "menuEmpty": "Meniul nu are încă preparate: adaugă-le mai jos, apoi oaspeții pot comanda.",
+          "emailOn": "Primești un email la fiecare comandă.",
+          "emailOff": "Nu primești email la comenzi.",
+          "emailLink": "Schimbă în Email",
+          "handleOrders": "Comenzile se preiau, se livrează sau se anulează din",
+          "handleOrdersLink": "Cereri oaspeți"
         }
       },
       "publicSite": {
         "editor": {
+          "search": {
+            "button": "Caută",
+            "aria": "Caută în editor",
+            "placeholder": "Ce cauți? de ex. galerie, telefon, culori",
+            "empty": "Nimic cu numele ăsta. Încearcă alt cuvânt.",
+            "keys": "↑ ↓ alegi · Enter deschizi · Esc închizi",
+            "groupDo": "De făcut",
+            "groupPlaces": "Locuri",
+            "groupSections": "Pe pagină",
+            "groupCommands": "Comenzi",
+            "tab": "Fila {name}",
+            "save": "Salvează acum",
+            "toAdvanced": "Treci pe Avansat",
+            "toSimple": "Treci pe Simplu"
+          },
+          "mode": {
+            "aria": "Cât din editor vezi",
+            "simple": "Simplu",
+            "advanced": "Avansat",
+            "simpleHint": "Doar ce trebuie pentru un site bun.",
+            "advancedHint": "Toate opțiunile: aranjare, fonturi, meniu, Google, stiluri."
+          },
+          "actions": {
+            "title": "Ce vrei să faci?",
+            "more": "Mai multe",
+            "fewer": "Mai puține",
+            "photo": {
+              "name": "Schimbă poza mare",
+              "desc": "Prima poză pe care o văd oaspeții, cu titlul de sus."
+            },
+            "photos": {
+              "name": "Adaugă poze",
+              "desc": "Camerele, curtea, împrejurimile: galeria site-ului."
+            },
+            "rooms": {
+              "name": "Arată camerele",
+              "desc": "Camerele apar singure din lista ta de camere."
+            },
+            "contact": {
+              "name": "Telefon și adresă",
+              "desc": "Cum te sună și cum te găsesc oaspeții."
+            },
+            "look": {
+              "name": "Schimbă culorile",
+              "desc": "Culorile, literele și aranjarea site-ului."
+            },
+            "booking": {
+              "name": "Rezervări online",
+              "desc": "Pornește sau oprește cererile de rezervare de pe site."
+            },
+            "notice": {
+              "name": "Mesaj la rezervare",
+              "desc": "Ce citesc oaspeții înainte să rezerve: avans, ora sosirii."
+            },
+            "map": {
+              "name": "Arată unde ești",
+              "desc": "Adresa și harta, din datele pensiunii."
+            },
+            "reviews": {
+              "name": "Păreri de la oaspeți",
+              "desc": "Ce au spus cei care au stat la tine."
+            },
+            "menu": {
+              "name": "Schimbă meniul",
+              "desc": "Linkurile din capul paginii."
+            },
+            "google": {
+              "name": "Cum apari pe Google",
+              "desc": "Titlul și descrierea din rezultatele căutării."
+            },
+            "languages": {
+              "name": "Alte limbi",
+              "desc": "Site-ul și în alte limbi, pentru oaspeții străini."
+            },
+            "newPage": {
+              "name": "Pagină nouă",
+              "desc": "O pagină a ta, de exemplu Restaurant sau Evenimente."
+            }
+          },
           "publishButton": "Publică site-ul",
           "unpublishButton": "Ascunde site-ul",
           "publishing": "Se salvează…",
@@ -1826,25 +2152,21 @@
             "back": "Înapoi",
             "next": "Mai departe",
             "finish": "Gata — arată-mi site-ul",
-            "languageNote": "Textele de acum sunt în {language}. Vizitatorii care aleg {others} le văd tot în {language} până le traduci — limbile care mai au lipsuri apar cu procent sus, lângă RO / EN / BG."
+            "languageNote": "Textele de acum sunt în {language}. Vizitatorii care aleg {others} le văd tot în {language} până le traduci în fila Limbi."
           },
           "tabsAria": "Pașii editorului",
           "tabs": {
             "content": "Pagina",
             "design": "Aspect",
             "settings": "Setări",
-            "translate": "Traduceri"
+            "translate": "Limbi"
           },
           "tabHints": {
             "content": "Ce scrie pe pagină, de sus în jos. Apasă pe o secțiune ca s-o completezi.",
             "design": "Cum arată site-ul: așezarea pozelor și culorile. Poți schimba oricând.",
             "settings": "Contact, rezervări și paginile din jurul paginii principale: legale, Google, „în curând”.",
-            "translate": "Toate textele site-ului, cu limba din care traduci alături. Ce scrii aici apare și în ecranul fiecărei secțiuni."
+            "translate": "Alege în ce limbi e site-ul și tradu-l. Pe celelalte file scrii doar în limba principală."
           },
-          "editingLocale": "Scrii în: {language}",
-          "copyFrom": "Copiază din {locale} ce lipsește",
-          "copyFromHint": "Completează câmpurile goale de pe prima pagină cu textul din {locale}, ca să-l traduci apoi pe loc. Se socotește tradus abia după ce îl schimbi.",
-          "localeProgress": "{percent}% completat",
           "advanced": "Setări avansate",
           "advancedHint": "Opțional — site-ul arată bine și fără ele.",
           "sectionStyle": {
@@ -2030,21 +2352,29 @@
           "contentLead": "Pagina ta, de sus în jos. Apasă pe o parte ca s-o scrii, trage de ⋮⋮ ca s-o muți, iar ochiul o ascunde.",
           "dragHandle": "Trage ca să muți „{name}” (sau săgețile sus/jos)",
           "translate": {
-            "from": "Traduci din",
             "pageGroup": "Pagina „{name}”",
-            "into": "în {language}",
             "onlyMissing": "Doar ce mai e de tradus ({count})",
             "allDone": "Totul e tradus în {language}.",
             "nothing": "Niciun text de arătat.",
-            "copied": "copiat, netradus",
-            "same": "la fel ca originalul",
-            "stock": "text implicit, netradus",
             "emptySource": "(gol în această limbă)",
             "inItem": "{label} · rândul {index}",
+            "languagesAria": "Limbile site-ului",
+            "primary": "limba principală",
+            "primaryLabel": "Limba în care scrii site-ul:",
+            "complete": "tradus",
+            "percent": "{percent}% tradus",
+            "add": "+ Adaugă {language}",
+            "remove": "Scoate {language} de pe site",
+            "removeHint": "Vizitatorii nu o mai pot alege. Traducerea rămâne păstrată dacă o adaugi din nou.",
+            "onlyPrimary": "Site-ul e doar în {language}. Adaugă o limbă ca oaspeții din alte țări să-l citească în limba lor.",
+            "fallbackHint": "Ce nu e tradus încă le apare vizitatorilor în limba principală ({language}).",
+            "direction": "{from} → {to}",
+            "todo": "De tradus",
             "parts": {
               "hero": "Partea de sus",
               "chrome": "Antet, subsol și meniu",
               "menu": "Meniul de sus",
+              "notice": "Panoul „Ce trebuie să știi”",
               "pages": "Celelalte pagini",
               "google": "Google și linkuri distribuite"
             },
@@ -2055,6 +2385,10 @@
                 "seoDescription": "Descriere pentru Google"
               },
               "menuLabel": "Link din meniu",
+              "noticeTitle": "Titlul panoului",
+              "noticeItemTitle": "Titlu",
+              "noticeItemText": "Text",
+              "noticeFooter": "Notă de subsol",
               "heroBadge": "Etichetă deasupra titlului",
               "heroTitle": "Titlul mare",
               "heroSubtitle": "Descriere scurtă",
@@ -2343,14 +2677,14 @@
             "heroImage": "Ai pus o poză principală",
             "heroTitle": "Ai scris titlul mare",
             "description": "Ai scris o descriere scurtă",
-            "heroButton": "Butonul de rezervare din partea de sus are text în fiecare limbă",
+            "heroButton": "Butonul de rezervare din partea de sus are text",
             "heroLinks": "Butoanele de sus duc spre secțiuni afișate",
             "rooms": "Pagina de rezervare are camere de ales",
             "searchText": "Descrierea pentru Google e o frază întreagă (cel puțin 50 de caractere)",
             "contact": "Oaspeții au un telefon sau e-mail",
             "privacy": "Ai o politică de confidențialitate",
             "gallery": "Galeria are cel puțin o poză",
-            "locales": "Traducerile în engleză și bulgară (opțional — până atunci, în acele limbi pagina arată doar ce e tradus)"
+            "locales": "Site-ul e tradus în toate limbile alese (opțional — până atunci, ce lipsește apare în limba principală)"
           },
           "checkFix": "Completează",
           "publishedOn": "Site-ul e online",
@@ -2585,8 +2919,7 @@
         "logoManaged": "Logo-ul se încarcă la Identitate pensiune și apare aici în previzualizare.",
         "logoManagedLink": "Deschide identitatea",
         "features": "Funcții",
-        "featuresHint": "Pentru fiecare funcție alegi dacă oaspeții o folosesc, o văd marcată „În curând” sau nu o văd deloc.",
-        "stateMock": "Vizibilă, marcată „În curând”",
+        "featuresHint": "Pentru fiecare funcție alegi dacă oaspeții o văd. O funcție pornită apare abia când are conținut, ca oaspeții să nu dea de pagini goale.",
         "stateLive": "Pornită",
         "stateHidden": "Ascunsă",
         "hotelContent": "Informații despre pensiune",
@@ -2638,7 +2971,17 @@
           "enabledAndRegenerated": "Aplicația e pornită — link nou creat.",
           "sendEmail": "Trimite pe email",
           "emailSent": "Email trimis clientului."
-        }
+        },
+        "quickRequests": "Cereri rapide",
+        "quickRequestsHint": "Butoanele pe care oaspeții le apasă pentru ce cer des. Un mesaj liber pot scrie oricând.",
+        "orders": "Comenzi din meniu",
+        "contactOwn": "Oaspeții văd contactul scris doar pentru aplicație (mai jos, „Alt contact doar pentru aplicația oaspeților”); ce lipsește de acolo vine din Identitate pensiune:",
+        "contactNone": "Aplicația nu ia contactul din Identitate pensiune; oaspeții văd doar ce scrii mai jos:",
+        "email": "Email",
+        "website": "Site web",
+        "ordersOnHere": "Oaspeții pot comanda din meniu. Comenzile se pornesc și se opresc în Restaurant.",
+        "ordersOffHere": "Comenzile din meniu sunt oprite. Se pornesc în Restaurant.",
+        "ordersRestaurantLink": "Deschide Restaurant"
       },
       "guests": {
         "title": "Clienți — Zalmox",
@@ -2863,7 +3206,7 @@
         "exportDownload": "Descarcă CSV"
       },
       "location": {
-        "title": "Administrare locație — Zalmox",
+        "title": "Clădiri și camere — Zalmox",
         "operational": "Operațional",
         "operationalSubtitle": "{name} · ore și paturi extra",
         "displayName": "Nume afișat",
@@ -2973,9 +3316,37 @@
         "night": "noapte",
         "nights": "nopți",
         "guestFeedback": "Feedback oaspete",
-        "guestRequests": "Mesaje de la oaspete",
-        "guestRequestSeen": "Am văzut",
-        "guestRequestAlreadySeen": "Văzut"
+        "guestRequests": "Cereri de la oaspete",
+        "bill": {
+          "title": "Nota șederii",
+          "orderStatus": {
+            "pending": "Comandă nouă",
+            "preparing": "În pregătire"
+          },
+          "fromOrder": "comandă din meniu",
+          "byHand": "adăugat de recepție",
+          "vat": "TVA {rate}%",
+          "voided": "anulat",
+          "invoiced": "facturat",
+          "void": "Anulează",
+          "confirmVoid": "Sigur?",
+          "total": "Consumații",
+          "empty": "Nimic pe notă în afară de cazare.",
+          "description": "Ce se trece pe notă",
+          "descriptionPlaceholder": "De exemplu: Vin roșu, sticlă",
+          "quantity": "Cant.",
+          "unitPrice": "Preț ({currency})",
+          "vatLabel": "TVA",
+          "add": "Adaugă pe notă",
+          "invoiceNote": "Consumațiile intră pe factura care încheie șederea.",
+          "invoiceLink": "Factura →",
+          "errors": {
+            "price": "Scrie prețul unei bucăți, de exemplu 25 sau 12,50.",
+            "invalid": "Verifică descrierea (2–120 de caractere), cantitatea și cota de TVA.",
+            "notFound": "Rezervarea sau consumația nu mai există. Reîncarcă pagina.",
+            "invoiced": "Consumația e deja pe o factură și nu se mai poate anula."
+          }
+        }
       },
       "roomsNew": {
         "title": "Cameră nouă — Zalmox",
@@ -3036,9 +3407,9 @@
           "modularTitle": "2. Tipuri de camere",
           "modularHeadline": "Tipuri, dotări și camere noi.",
           "modularBody": "Tipuri de camere (ex. Dublă), dotări (aer condiționat, frigider) și adăugarea mai multor camere deodată.",
-          "staffTitle": "3. Staff",
-          "staffHeadline": "Parole și acces operațional.",
-          "staffBody": "Operatorul folosește aplicația, adminul configurează din acest hub."
+          "staffTitle": "3. Echipa",
+          "staffHeadline": "Parole și acces.",
+          "staffBody": "Recepționerii folosesc aplicația, administratorii configurează de aici."
         },
         "extraBeds": {
           "title": "Paturi suplimentare și pătuțuri",
@@ -3153,6 +3524,55 @@
         "inviteSuccess": "Invitația a fost trimisă!",
         "passwordsTitle": "Parole echipă",
         "passwordsSubtitle": "Setează sau schimbă parolele conturilor din echipa acestei pensiuni."
+      },
+      "guestRequests": {
+        "title": "Cereri de la oaspeți",
+        "description": "Ce cer oaspeții din aplicație. Preia cererea ca oaspetele să vadă că te ocupi, apoi marcheaz-o rezolvată. Pagina se actualizează singură.",
+        "loadError": "Cererile nu s-au putut încărca. Reîncarcă pagina.",
+        "empty": "Nicio cerere deschisă. Când un oaspete cere ceva din aplicație, apare aici.",
+        "take": "Preiau",
+        "done": "Rezolvat",
+        "reopen": "Redeschide",
+        "noRoom": "Fără cameră",
+        "guestFallback": "Oaspete",
+        "justNow": "chiar acum",
+        "ago": "acum {minutes} min",
+        "agoHours": "acum {hours} h",
+        "doneAt": "rezolvată la {time}",
+        "group": {
+          "pending": "Noi · {count}",
+          "seen": "Preluate · {count}",
+          "done": "Rezolvate în ultima zi · {count}"
+        },
+        "kind": {
+          "message": "Mesaj",
+          "towels": "Prosoape curate",
+          "toiletries": "Articole de toaletă",
+          "bedding": "Pernă sau pătură în plus",
+          "cleaning": "Curățenie în cameră",
+          "maintenance": "Ceva nu funcționează",
+          "late_checkout": "Plecare mai târzie",
+          "taxi": "Taxi"
+        },
+        "status": {
+          "pending": "Nouă",
+          "seen": "Preluată",
+          "done": "Rezolvată"
+        },
+        "orders": {
+          "take": "Preia",
+          "deliver": "Livrată",
+          "cancel": "Anulează",
+          "confirmCancel": "Sigur anulezi?",
+          "toRoom": "Se trece pe nota camerei la livrare",
+          "deliveredAt": "Livrată la {time}, trecută pe notă",
+          "cancelledAt": "Anulată la {time}",
+          "group": {
+            "pending": "Comenzi noi · {count}",
+            "preparing": "Comenzi în pregătire · {count}",
+            "closed": "Comenzi încheiate în ultima zi · {count}"
+          }
+        }
       }
     },
     "common": {
@@ -3393,7 +3813,7 @@
       "summary": "Summary",
       "submitting": "Submitting…",
       "submit": "Submit",
-      "unlockLocation": "Unlock location admin",
+      "unlockLocation": "Deschide accesul la Clădiri și camere",
       "locationPassword": "Admin password",
       "paletteHint": "variants Day and Night on the same",
       "defaultCode": "default",
@@ -3425,8 +3845,8 @@
         "descriptionSuffix": "Zi și Noapte, aceeași așezare.",
         "previewDefault": "Previzualizare temă"
       },
-      "locationUnlocked": "Location admin unlocked",
-      "locationLocked": "Location admin locked",
+      "locationUnlocked": "Acces deschis la Clădiri și camere",
+      "locationLocked": "Acces închis la Clădiri și camere",
       "loginFailed": "Invalid credentials",
       "staffOnly": "Staff access only",
       "requiredField": "Required field",
@@ -3451,7 +3871,7 @@
       "catalogTitle": "Room catalog",
       "catalogSubtitle": "Room types, options (AC, fridge…) — policies per building",
       "staffPasswordSubtitle": "Change Admin or Operator password",
-      "locationAdminTitle": "Location administration — Zalmox",
+      "locationAdminTitle": "Clădiri și camere — Zalmox",
       "noRoomsConfigured": "Încă nu ai camere configurate",
       "achievements": "Realizări",
       "homeEyebrow": "Acasă · panou recepție",
@@ -3831,7 +4251,7 @@
       "saveRoom": "Salvează camera"
     },
     "roomOptionFields": {
-      "noOptionsInCatalog": "Nici o opțiune în catalog — adaugă din Administrare locație.",
+      "noOptionsInCatalog": "Nicio dotare în catalog. Adaug-o din Clădiri și camere → Tipuri de camere și dotări.",
       "allRoomsInBuilding": "· toate camerele clădirii",
       "unavailableInBuilding": "· indisponibil în clădire",
       "defaultFromType": "· implicit din tip",
@@ -3878,8 +4298,8 @@
     "locationStructure": {
       "pageTitle": "Structură locație",
       "pageDescription": "Organizează clădirile, etajele și camerele — modular, pentru orice tip de pensiune sau complex.",
-      "backToLocationHub": "← Hub administrare locație",
-      "workflowHint": "Flux: 1) clădire · 2) etaje · 3) camere. Tipuri și opțiuni modulare: Administrare locație → Creează clădiri, camere și opțiuni modulare.",
+      "backToLocationHub": "← Înapoi la Clădiri și camere",
+      "workflowHint": "Ordinea: 1) clădire · 2) etaje · 3) camere. Tipurile de camere și dotările sunt în Clădiri și camere → Tipuri de camere și dotări.",
       "emptyBuilding": "Niciun etaj încă. Adaugă primul etaj mai jos, apoi camerele.",
       "noRoomsOnFloor": "Nicio cameră pe acest etaj.",
       "withoutFloorSection": "Camere fără etaj atribuit",
@@ -3979,7 +4399,8 @@
           "rejected": "Respins",
           "failed": "Netrimisă"
         }
-      }
+      },
+      "colVat": "TVA"
     },
     "informalInvoice": {
       "printPdf": "Printează / PDF",
@@ -4111,8 +4532,8 @@
       "checkInNotRecorded": "Check-in nu este înregistrat.",
       "adminPasswordIncorrect": "Parolă admin incorectă",
       "ownerPasswordIncorrect": "Parola proprietarului este incorectă",
-      "locationAdminUnlocked": "Administrare locație deblocată",
-      "locationAdminLocked": "Administrare locație închisă",
+      "locationAdminUnlocked": "Acces deschis la Clădiri și camere",
+      "locationAdminLocked": "Acces închis la Clădiri și camere",
       "settingsNotConfigured": "Setările pensiunii nu sunt configurate",
       "settingsMissing": "Setări lipsă",
       "passwordsDoNotMatch": "Parolele nu coincid",
@@ -4149,10 +4570,15 @@
       "publicSiteMediaType": "Folosește o poză JPEG, PNG sau WebP.",
       "publicSiteMediaEmpty": "Alege o poză de încărcat.",
       "publicSiteMediaFailed": "Nu am putut încărca poza. Încearcă din nou.",
+      "publicSiteMediaQuota": "Spațiul pentru pozele site-ului e plin pe planul tău. Șterge poze vechi sau treci pe un plan mai mare.",
+      "mediaLibraryFull": "Biblioteca e plină: planul tău are loc pentru {max} poze. Șterge poze de care nu mai ai nevoie sau treci pe un plan mai mare.",
       "publicSiteVersionConflict": "Altcineva a salvat pagina între timp. Reîncarcă: îți păstrăm modificările peste versiunea lor, apoi poți salva.",
       "identityLogoInvalid": "Logo-ul nu are o adresă validă. Încarcă-l din nou sau scoate-l, apoi salvează.",
       "identitySettingsMissing": "Nu am găsit setările proprietății. Reîncarcă pagina și încearcă din nou.",
-      "genericError": "Nu am putut salva. Verifică conexiunea și încearcă din nou; dacă se repetă, scrie-ne la suport."
+      "genericError": "Nu am putut salva. Verifică conexiunea și încearcă din nou; dacă se repetă, scrie-ne la suport.",
+      "invalidUrl": "Adresa web nu e validă. Scrie-o ca pe site, de exemplu https://pensiunea-mea.ro.",
+      "orderNoLongerOpen": "Comanda a fost deja livrată sau anulată. Reîncarcă pagina.",
+      "invoiceChargesOnFinal": "Consumațiile se facturează pe factura care încheie șederea. Emite factura pentru tot ce a rămas de plată sau o sumă care acoperă doar cazarea."
     },
     "availabilityLightSummary": {
       "minFree": "Minim liber",
@@ -4895,11 +5321,12 @@
         "guest_app_updated": "Setări aplicație oaspeți",
         "public_site_updated": "Setări pagină publică",
         "public_site_published": "Pagina publică pusă online",
-        "public_site_hidden": "Pagina publică ascunsă"
+        "public_site_hidden": "Pagina publică ascunsă",
+        "menu_orders_updated": "Comenzi din meniu pornite/oprite"
       },
       "location_admin": {
-        "unlocked": "Administrare locație deblocată",
-        "locked": "Administrare locație închisă"
+        "unlocked": "Acces deschis la Clădiri și camere",
+        "locked": "Acces închis la Clădiri și camere"
       },
       "staff": {
         "password_changed": "Parolă staff schimbată"
@@ -5020,12 +5447,11 @@
         "retentionLabel": "Datele din acte se șterg după",
         "retentionMonths": "{count, plural, one {o lună} few {# luni} other {# de luni}} de la ultimul sejur",
         "retentionHint": "CNP-ul, numerele actelor, data și locul nașterii și adresa se șterg automat, în fiecare noapte, după această perioadă. Numele și contactul rămân, pentru rezervări viitoare. Alegeți perioada potrivit obligațiilor legale ale pensiunii.",
-        "retentionSaved": "Perioada a fost salvată.",
         "errors": {
           "owner_only": "Doar proprietarul poate face asta.",
           "confirm_mismatch": "Scrieți exact ȘTERGE pentru a confirma.",
-          "guest.not_found": "Oaspetele nu mai există.",
-          "guest.has_open_stay": "Oaspetele are un sejur în curs sau viitor. Ștergeți datele după ce sejurul se încheie sau anulați-l.",
+          "guest_not_found": "Oaspetele nu mai există.",
+          "guest_has_open_stay": "Oaspetele are un sejur în curs sau viitor. Ștergeți datele după ce sejurul se încheie sau anulați-l.",
           "retention_invalid": "Perioada aleasă nu este validă."
         }
       },

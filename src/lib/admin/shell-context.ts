@@ -13,6 +13,8 @@ import {
   type PensionSettings,
 } from "@/services/pension-settings";
 import { countNewRequests } from "@/services/bookings/queries";
+import { countNewGuestRequests } from "@/services/guest-reception-requests";
+import { countNewGuestOrders } from "@/services/guest-orders";
 import { resolvePensionStayTimes } from "@/lib/constants";
 
 const DEFAULT_APPEARANCE: ThemeSettings = {
@@ -24,6 +26,10 @@ type AdminShellContext = {
   staff: Awaited<ReturnType<typeof requireStaff>>;
   pension: PensionSettings | null;
   requestCount: number;
+  /** Guest-app requests no one has taken yet. */
+  guestRequestCount: number;
+  /** Guest orders from the menu no one has taken yet. */
+  guestOrderCount: number;
   isAdmin: boolean;
   locationUnlocked: boolean;
   statisticsAccess: boolean;
@@ -42,10 +48,12 @@ export const loadAdminShellContext = cache(async (): Promise<AdminShellContext> 
   const staffPromise = requireStaff();
   await bindTenantContextFromRequest();
 
-  const [staff, pension, requestCount] = await Promise.all([
+  const [staff, pension, requestCount, guestRequestCount, guestOrderCount] = await Promise.all([
     staffPromise,
     getPensionSettings().catch(() => null),
     countNewRequests().catch(() => 0),
+    countNewGuestRequests().catch(() => 0),
+    countNewGuestOrders().catch(() => 0),
   ]);
 
   const teamPermissions = pensionTeamPermissions(pension);
@@ -57,6 +65,8 @@ export const loadAdminShellContext = cache(async (): Promise<AdminShellContext> 
     staff,
     pension,
     requestCount,
+    guestRequestCount,
+    guestOrderCount,
     isAdmin: staff.role === "admin",
     locationUnlocked,
     statisticsAccess:

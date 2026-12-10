@@ -68,6 +68,8 @@ const MENU_ESTIMATE = { width: 52, height: 132 };
 
 type LanguageSwitcherProps = {
   compact?: boolean;
+  /** The languages offered, when fewer than the app's (a public site's own); one hides the switch. */
+  locales?: readonly string[];
   /** Inline row of flags — reliable inside drawers and nested menus. */
   variant?: "dropdown" | "inline";
 };
@@ -104,14 +106,22 @@ function useLanguageLabels() {
 export function LanguageSwitcher({
   compact = false,
   variant = "dropdown",
+  locales = routing.locales,
 }: LanguageSwitcherProps) {
+  if (locales.length < 2) return null;
   if (variant === "inline") {
-    return <LanguageSwitcherInline compact={compact} />;
+    return <LanguageSwitcherInline compact={compact} locales={locales} />;
   }
-  return <LanguageSwitcherDropdown compact={compact} />;
+  return <LanguageSwitcherDropdown compact={compact} locales={locales} />;
 }
 
-function LanguageSwitcherInline({ compact }: { compact: boolean }) {
+function LanguageSwitcherInline({
+  compact,
+  locales,
+}: {
+  compact: boolean;
+  locales: readonly string[];
+}) {
   const locale = useLocale();
   const gbClipId = useId();
   const switchLocale = useSwitchLocale();
@@ -131,7 +141,7 @@ function LanguageSwitcherInline({ compact }: { compact: boolean }) {
       aria-label={language}
     >
       <div className="language-switcher__inline-options">
-        {routing.locales.map((l) => (
+        {locales.map((l) => (
           <button
             key={l}
             type="button"
@@ -154,7 +164,13 @@ function LanguageSwitcherInline({ compact }: { compact: boolean }) {
   );
 }
 
-function LanguageSwitcherDropdown({ compact }: { compact: boolean }) {
+function LanguageSwitcherDropdown({
+  compact,
+  locales,
+}: {
+  compact: boolean;
+  locales: readonly string[];
+}) {
   const locale = useLocale();
   const gbClipId = useId();
   const switchLocale = useSwitchLocale();
@@ -254,7 +270,7 @@ function LanguageSwitcherDropdown({ compact }: { compact: boolean }) {
           : { visibility: "hidden", pointerEvents: "none" }
       }
     >
-      {routing.locales.map((l) => (
+      {locales.map((l) => (
         <button
           key={l}
           type="button"

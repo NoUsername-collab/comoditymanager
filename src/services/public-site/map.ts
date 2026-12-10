@@ -1,5 +1,6 @@
 import { normalizeBookingNotice } from "@/features/public-site/domain/booking-notice";
 import { normalizePublicChrome, normalizePublicPages } from "@/features/public-site/domain/chrome";
+import { normalizeSiteLocales } from "@/features/public-site/domain/languages";
 import type {
   PublicBookingNoticeConfig,
   PublicBookingNavPosition,
@@ -77,7 +78,10 @@ export function mapPublicSiteSettingsRow(row: {
   chrome?: unknown;
   pages?: unknown;
   untranslated_copy?: unknown;
+  primary_locale?: string | null;
+  locales?: string[] | null;
 }): PublicSiteSettingsRow {
+  const languages = normalizeSiteLocales(row.primary_locale, row.locales);
   return {
     id: row.id,
     version: row.version ?? 0,
@@ -96,6 +100,8 @@ export function mapPublicSiteSettingsRow(row: {
     chrome: normalizePublicChrome(row.chrome),
     pages: normalizePublicPages(row.pages),
     untranslatedCopy: parseUntranslatedCopy(row.untranslated_copy),
+    primaryLocale: languages.primaryLocale,
+    locales: languages.locales,
   };
 }
 

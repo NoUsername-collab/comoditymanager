@@ -38,14 +38,11 @@ export async function GET(): Promise<NextResponse<HealthCheck>> {
   let dbLatency = 0;
 
   try {
-    const { createPublicAdminClient } = await import("@/lib/supabase/admin");
-    const supabase = createPublicAdminClient();
+    const { probeDatabase } = await import("@/services/database-health");
+    const probe = await probeDatabase();
+    dbLatency = probe.latencyMs;
 
-    const dbStart = Date.now();
-    const { error } = await supabase.from("pension_settings").select("id").limit(1).maybeSingle();
-    dbLatency = Date.now() - dbStart;
-
-    if (error) {
+    if (probe.answered === "error") {
       dbStatus = "degraded";
     } else {
       dbStatus = dbLatency > 3000 ? "degraded" : "ok";

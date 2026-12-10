@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   canConvertProforma,
   formatProformaDisplayNumber,
-  resolveDefaultProformaAmount,
   validateProformaAmount,
 } from "../proforma";
 import { sumIssuedInvoiceTotals } from "../invoice-allocation";
@@ -27,17 +26,6 @@ describe("validateProformaAmount", () => {
       ok: true,
       amount: 400,
     });
-  });
-});
-
-describe("resolveDefaultProformaAmount", () => {
-  it("prefers uninvoiced paid", () => {
-    expect(
-      resolveDefaultProformaAmount({
-        remainingToInvoice: 800,
-        uninvoicedPaid: 300,
-      }),
-    ).toBe(300);
   });
 });
 

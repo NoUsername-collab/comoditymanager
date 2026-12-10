@@ -12,12 +12,6 @@ const ROLE_COLORS: Record<string, string> = {
   operator: "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200",
 };
 
-const ROLE_LABELS: Record<string, string> = {
-  owner: "Proprietar",
-  admin: "Admin",
-  operator: "Operator",
-};
-
 export function StaffMemberRow({ member }: { member: TenantMember }) {
   const t = useTranslations("admin.pages.staffManagement");
   const tCommon = useTranslations("admin.common");
@@ -26,6 +20,14 @@ export function StaffMemberRow({ member }: { member: TenantMember }) {
   const [showRoleMenu, setShowRoleMenu] = useState(false);
 
   const isOwner = member.role === "owner";
+  const roleLabel = (role: string) =>
+    role === "owner"
+      ? t("roleOwnerTitle")
+      : role === "admin"
+        ? t("roleAdmin")
+        : role === "operator"
+          ? t("roleOperator")
+          : role;
 
   async function handleChangeRole(newRole: string) {
     setPending(true);
@@ -63,7 +65,7 @@ export function StaffMemberRow({ member }: { member: TenantMember }) {
           <span
             className={`admin-staff-row__role-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${ROLE_COLORS[member.role] ?? ROLE_COLORS.operator}`}
           >
-            {ROLE_LABELS[member.role] ?? member.role}
+            {roleLabel(member.role)}
           </span>
           {!member.accepted_at && (
             <span className="inline-flex items-center rounded-full bg-yellow-50 px-2.5 py-0.5 text-xs font-medium text-yellow-700 ring-1 ring-yellow-200">
@@ -98,7 +100,7 @@ export function StaffMemberRow({ member }: { member: TenantMember }) {
                         onClick={() => handleChangeRole(role)}
                         className="admin-staff-row__role-option block w-full px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50"
                       >
-                        {ROLE_LABELS[role]}
+                        {roleLabel(role)}
                       </button>
                     ))}
                 </div>

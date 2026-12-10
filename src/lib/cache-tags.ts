@@ -9,6 +9,7 @@ export const CACHE_TAGS = {
   bookingPayments: "booking-payments",
   publicSite: "public-site",
   media: "media",
+  menu: "menu",
 } as const;
 
 type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

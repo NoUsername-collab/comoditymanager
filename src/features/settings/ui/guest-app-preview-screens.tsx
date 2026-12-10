@@ -1,11 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type {
-  GuestAppFeatureDef,
-  GuestAppFeatureId,
-  GuestAppSettings,
-} from "@/domain/guest-app/types";
+import { Link } from "@/i18n/navigation";
+import type { GuestAppFeatureId, GuestAppSettings } from "@/domain/guest-app/types";
 import { GuestAppCopyField } from "@/features/guest-app/GuestAppCopyField";
 import { GuestAppEmptyState } from "@/features/guest-app/GuestAppEmptyState";
 import { GuestListItemsPanel } from "@/features/guest-app/GuestListItemsPanel";
@@ -21,7 +18,7 @@ function CallReception({ phone }: { phone?: string }) {
   const normalized = phone?.trim();
   if (!normalized) return null;
   return (
-    <a href={`tel:${normalized}`} className="guest-app__empty__cta">
+    <a href={`tel:${normalized}`} className="guest-btn guest-btn--primary">
       {t("callReception")}
     </a>
   );
@@ -30,11 +27,9 @@ function CallReception({ phone }: { phone?: string }) {
 export function GuestAppPreviewFeatureBody({
   featureId,
   settings,
-  feature,
 }: {
   featureId: GuestAppFeatureId;
   settings: GuestAppSettings;
-  feature: GuestAppFeatureDef | undefined;
 }) {
   const t = useTranslations("guestApp");
   const hotel = settings.content.hotel ?? {};
@@ -43,13 +38,10 @@ export function GuestAppPreviewFeatureBody({
   const facilities = settings.content.facilities ?? [];
   const services = settings.content.services ?? [];
   const green = settings.content.greenStay ?? {};
-  const mock = feature?.state === "mock";
   const reception = hotel.phone;
 
   return (
     <div className="space-y-4">
-      {mock ? <p className="guest-app__banner-mock">{t("feature.mockBanner")}</p> : null}
-
       {featureId === "hotel_info" ? (
         hotel.longDescription ||
         hotel.shortDescription ||
@@ -175,6 +167,19 @@ export function GuestAppPreviewFeatureBody({
             action={<CallReception phone={reception} />}
           />
         )
+      ) : null}
+
+      {featureId === "dining" ? (
+        <GuestAppEmptyState
+          title={t("menu.previewTitle")}
+          description={t("menu.previewDescription")}
+          icon="🍽"
+          action={
+            <Link href="/admin/settings/restaurant" className="guest-btn guest-btn--primary">
+              {t("menu.previewAction")}
+            </Link>
+          }
+        />
       ) : null}
 
       {featureId === "services" ? (

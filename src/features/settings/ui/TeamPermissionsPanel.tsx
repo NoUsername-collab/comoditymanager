@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
+import { useSettingsDraft } from "@/hooks/useSettingsDraft";
+import { SettingsDraftSaveBar } from "@/components/admin/settings/SettingsDraftSaveBar";
 import { updateTeamPermissionsAction } from "@/features/settings/actions";
 import {
   PERMISSION_GROUP_IDS,
@@ -44,24 +45,22 @@ function PermissionToggle({
 export function TeamPermissionsPanel({ permissions: initial }: Props) {
   const t = useTranslations("admin.pages.settings.teamPermissions");
   const { notifySuccess, notifyError } = useSettingsSaveFeedback();
-  const [permissions, setPermissions] = useState(initial);
-  const [pending, startTransition] = useTransition();
+  /** The ticks wait in a draft and are saved together with the bottom bar. */
+  const draft = useSettingsDraft({ permissions: initial }, async (values) => {
+    const fd = new FormData();
+    fd.set("team_permissions", JSON.stringify(values.permissions));
+    const res = await updateTeamPermissionsAction(fd);
+    if (res.ok) notifySuccess(t("saved"));
+    else notifyError(t("saveError"), res.error);
+    return res;
+  });
+  const permissions = draft.values.permissions;
+  const pending = draft.saving;
 
-  /** Each tick saves at once, like every other switch in settings. */
   function setRolePermission(role: "admin" | "operator", group: PermissionGroupId, value: boolean) {
-    const previous = permissions;
-    const next = { ...permissions, [role]: { ...permissions[role], [group]: value } };
-    setPermissions(next);
-    startTransition(async () => {
-      const fd = new FormData();
-      fd.set("team_permissions", JSON.stringify(next));
-      const res = await updateTeamPermissionsAction(fd);
-      if (res.ok) {
-        notifySuccess(t("saved"));
-      } else {
-        notifyError(t("saveError"), res.error);
-        setPermissions(previous);
-      }
+    draft.set("permissions", {
+      ...permissions,
+      [role]: { ...permissions[role], [group]: value },
     });
   }
 
@@ -99,6 +98,7 @@ export function TeamPermissionsPanel({ permissions: initial }: Props) {
           </article>
         ))}
       </div>
+      <SettingsDraftSaveBar draft={draft} errorFallback={t("saveError")} />
     </div>
   );
 }

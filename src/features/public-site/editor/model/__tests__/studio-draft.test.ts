@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { parsePublicSiteSettingsInput } from "@/domain/settings/schemas/public-site";
-import type { PublicSectionType, PublicSiteConfig } from "@/features/public-site/domain/types";
+import type {
+  PublicLocale,
+  PublicSectionType,
+  PublicSiteConfig,
+} from "@/features/public-site/domain/types";
 import {
   addSectionDraft,
   findSectionDraft,
@@ -14,11 +18,14 @@ import {
   setSectionField,
 } from "@/features/public-site/editor/model/section-draft";
 import {
+  addSiteLocale,
   buildPublicSiteStudioDraft,
   mergeStudioDrafts,
   mergeStudioToInput,
   patchStudioCopy,
   patchStudioSection,
+  removeSiteLocale,
+  setPrimaryLocale,
   switchStudioLocale,
   type PublicSiteStudioDraft,
 } from "@/features/public-site/editor/model/studio-draft";
@@ -48,6 +55,8 @@ const config: PublicSiteConfig = {
   chrome: {},
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro",
+  locales: ["ro", "en", "bg"],
   sections: [
     {
       id: "intro-1",
@@ -85,7 +94,7 @@ function editSection(
 
 describe("public site studio draft", () => {
   it("saves one language without wiping the others", () => {
-    let draft = buildPublicSiteStudioDraft(config, "en");
+    let draft = { ...buildPublicSiteStudioDraft(config), editLocale: "en" as "ro" | "en" | "bg" };
     draft = patchStudioCopy(draft, { heroTitle: "EN home" });
     draft = switchStudioLocale(draft, "ro");
     draft = patchStudioCopy(draft, { heroTitle: "RO casa" });
@@ -130,7 +139,7 @@ describe("public site studio draft", () => {
         },
       ],
     };
-    let draft = buildPublicSiteStudioDraft(withBenefits, "ro");
+    let draft = buildPublicSiteStudioDraft(withBenefits);
     const benefits = findSectionDraft(draft.sections, "benefits")!;
     draft = patchStudioSection(draft, benefits.key, (current) =>
       removeSectionItem(current, current.items[1]!.id),
@@ -152,7 +161,7 @@ describe("public site studio draft", () => {
       ...config,
       sections: [{ ...config.sections[0]!, id: savedId }],
     };
-    const base = buildPublicSiteStudioDraft(saved, "ro");
+    const base = buildPublicSiteStudioDraft(saved);
     const draft = { ...base, sections: addSectionDraft(base.sections, "text", newId)! };
     const input = mergeStudioToInput({ config: saved, draft });
 
@@ -171,7 +180,7 @@ describe("public site studio draft", () => {
         { id: "cta-1", sectionType: "cta", sortOrder: 20, visible: true, payload: {} },
       ],
     };
-    const sections = buildPublicSiteStudioDraft(withCta, "ro").sections;
+    const sections = buildPublicSiteStudioDraft(withCta).sections;
     expect(sections.map((section) => section.type)).toEqual([
       "intro",
       "gallery",
@@ -199,7 +208,7 @@ describe("public site studio draft", () => {
         { id: "cta-1", sectionType: "cta", sortOrder: 20, visible: true, payload: {} },
       ],
     };
-    const sections = buildPublicSiteStudioDraft(withCta, "ro").sections;
+    const sections = buildPublicSiteStudioDraft(withCta).sections;
     const place = findSectionDraft(sections, "place")!;
     const intro = findSectionDraft(sections, "intro")!;
     expect(moveSectionDraftTo(sections, place.key, intro.key).map((s) => s.type)).toEqual([
@@ -213,7 +222,7 @@ describe("public site studio draft", () => {
   });
 
   it("follows a layout's rhythm", () => {
-    const sections = buildPublicSiteStudioDraft(config, "ro").sections;
+    const sections = buildPublicSiteStudioDraft(config).sections;
     expect(orderSectionsForTemplate(sections, "immersive").map((section) => section.type)).toEqual([
       "gallery",
       "intro",
@@ -236,7 +245,7 @@ describe("public site studio draft", () => {
           }) as PublicSiteConfig["sections"][number],
       ),
     };
-    let draft = buildPublicSiteStudioDraft(allKinds, "ro");
+    let draft = buildPublicSiteStudioDraft(allKinds);
     for (const type of TITLED_TYPES) draft = editSection(draft, type, "title", `RO ${type}`);
 
     const saved = mergeStudioToInput({ config: allKinds, draft }).sections.map(
@@ -245,7 +254,7 @@ describe("public site studio draft", () => {
         id: `saved-${index}`,
       }),
     ) as PublicSiteConfig["sections"];
-    const reloaded = buildPublicSiteStudioDraft({ ...allKinds, sections: saved }, "ro");
+    const reloaded = buildPublicSiteStudioDraft({ ...allKinds, sections: saved });
     for (const type of TITLED_TYPES) {
       expect(sectionField(findSectionDraft(reloaded.sections, type), "ro", "title")).toBe(
         `RO ${type}`,
@@ -254,7 +263,7 @@ describe("public site studio draft", () => {
   });
 
   it("keeps a text section's photo and what it shows, and drops the photo once removed", () => {
-    const base = buildPublicSiteStudioDraft(config, "ro");
+    const base = buildPublicSiteStudioDraft(config);
     const intro = findSectionDraft(base.sections, "intro")!;
     let withPhoto: typeof intro = {
       ...intro,
@@ -279,7 +288,7 @@ describe("public site studio draft", () => {
   });
 
   it("keeps each room type's words by the room type; photos come from the library", () => {
-    const base = buildPublicSiteStudioDraft(config, "ro");
+    const base = buildPublicSiteStudioDraft(config);
     const stays = findSectionDraft(base.sections, "stays")!;
     let rooms = addSectionItem(stays, {}, "type-double");
     rooms = addSectionItem(rooms, {}, "type-triple");
@@ -294,20 +303,17 @@ describe("public site studio draft", () => {
     expect(saved?.payload.showPrices).toBe(true);
     expect(parsePublicSiteSettingsInput(input).ok).toBe(true);
 
-    const reloaded = buildPublicSiteStudioDraft(
-      {
-        ...config,
-        sections: [
-          { id: "s", sectionType: "stays", sortOrder: 1, visible: true, payload: saved!.payload },
-        ],
-      },
-      "ro",
-    );
+    const reloaded = buildPublicSiteStudioDraft({
+      ...config,
+      sections: [
+        { id: "s", sectionType: "stays", sortOrder: 1, visible: true, payload: saved!.payload },
+      ],
+    });
     expect(findSectionDraft(reloaded.sections, "stays")!.items[0]?.id).toBe("type-double");
   });
 
   it("keeps which albums a gallery shows, how and how many first", () => {
-    const base = buildPublicSiteStudioDraft(config, "ro");
+    const base = buildPublicSiteStudioDraft(config);
     const gallery = findSectionDraft(base.sections, "gallery")!;
     const draft = patchStudioSection(base, gallery.key, (section) => ({
       ...section,
@@ -329,15 +335,12 @@ describe("public site studio draft", () => {
     expect(saved.visible).toBe(true);
     expect(parsePublicSiteSettingsInput(input).ok).toBe(true);
 
-    const reloaded = buildPublicSiteStudioDraft(
-      {
-        ...config,
-        sections: [
-          { id: "g", sectionType: "gallery", sortOrder: 1, visible: true, payload: saved.payload },
-        ],
-      },
-      "ro",
-    );
+    const reloaded = buildPublicSiteStudioDraft({
+      ...config,
+      sections: [
+        { id: "g", sectionType: "gallery", sortOrder: 1, visible: true, payload: saved.payload },
+      ],
+    });
     expect(findSectionDraft(reloaded.sections, "gallery")!.settings).toMatchObject({
       albums: "exterior,food",
       layout: "carousel",
@@ -346,7 +349,7 @@ describe("public site studio draft", () => {
   });
 
   it("adds each new kind once, saves it and lets it be removed", () => {
-    let draft = buildPublicSiteStudioDraft(config, "ro");
+    let draft = buildPublicSiteStudioDraft(config);
     for (const type of ["reviews", "faq", "amenities", "attractions", "video"] as const) {
       const sections = addSectionDraft(
         draft.sections,
@@ -383,9 +386,12 @@ describe("public site studio draft", () => {
       ...config,
       hero: { ...config.hero, overlay: "legacy" },
     } as PublicSiteConfig;
-    const draft = patchStudioCopy(buildPublicSiteStudioDraft(messy, "en"), {
-      heroTitle: "EN home",
-    });
+    const draft = patchStudioCopy(
+      { ...buildPublicSiteStudioDraft(messy), editLocale: "en" as "ro" | "en" | "bg" },
+      {
+        heroTitle: "EN home",
+      },
+    );
     const input = mergeStudioToInput({ config: messy, draft });
     expect(parsePublicSiteSettingsInput(input).ok).toBe(true);
   });
@@ -393,7 +399,7 @@ describe("public site studio draft", () => {
 
 describe("merging after a version conflict", () => {
   it("keeps the operator's edits and takes the colleague's everywhere else", () => {
-    const base = buildPublicSiteStudioDraft(config, "ro");
+    const base = buildPublicSiteStudioDraft(config);
     const mine = patchStudioCopy(
       { ...base, showCheckTimes: !base.showCheckTimes },
       {
@@ -412,11 +418,45 @@ describe("merging after a version conflict", () => {
   });
 
   it("keeps a section the operator added and one the colleague added", () => {
-    const base = buildPublicSiteStudioDraft(config, "ro");
+    const base = buildPublicSiteStudioDraft(config);
     const mine = { ...base, sections: addSectionDraft(base.sections, "text", "mine")! };
     const theirs = { ...base, sections: addSectionDraft(base.sections, "text", "theirs")! };
     const keys = mergeStudioDrafts(base, mine, theirs).sections.map((section) => section.key);
     expect(keys).toContain("mine");
     expect(keys).toContain("theirs");
+  });
+});
+
+describe("the site's languages in the studio", () => {
+  it("adds and removes a language, never the main one, and saves both fields", () => {
+    let draft = { ...buildPublicSiteStudioDraft(config), locales: ["ro"] as PublicLocale[] };
+    draft = addSiteLocale(draft, "bg");
+    draft = addSiteLocale(draft, "en");
+    expect(draft.locales).toEqual(["ro", "en", "bg"]);
+
+    draft = removeSiteLocale(draft, "ro");
+    expect(draft.locales).toEqual(["ro", "en", "bg"]);
+    draft = removeSiteLocale(draft, "bg");
+    expect(draft.locales).toEqual(["ro", "en"]);
+
+    const input = mergeStudioToInput({ config, draft });
+    expect(input).toMatchObject({ primaryLocale: "ro", locales: ["ro", "en"] });
+  });
+
+  it("keeps a removed language's texts, so adding it back brings them back", () => {
+    const start = buildPublicSiteStudioDraft(config);
+    const removed = removeSiteLocale(start, "bg");
+    expect(mergeStudioToInput({ config, draft: removed }).hero.title).toEqual(
+      mergeStudioToInput({ config, draft: start }).hero.title,
+    );
+  });
+
+  it("makes only an offered language the main one", () => {
+    const draft = {
+      ...buildPublicSiteStudioDraft(config),
+      locales: ["ro", "en"] as PublicLocale[],
+    };
+    expect(setPrimaryLocale(draft, "bg")).toBe(draft);
+    expect(setPrimaryLocale(draft, "en").primaryLocale).toBe("en");
   });
 });

@@ -54,6 +54,11 @@ export function IssuedInvoiceView({
       locale === "bg" ? "bg" : locale === "en" ? "en" : "ro"
     ];
   const formatMoney = (amount: number) => formatInvoiceMoney(amount, document.currency, dateTag);
+  // VAT per rate; an invoice issued before rates per line had one rate for everything.
+  const vatGroups = (
+    document.vat_breakdown ?? [{ rate: document.vat_rate, vat: document.vat_amount }]
+  ).filter((group) => group.vat > 0);
+  const severalRates = (document.vat_breakdown?.length ?? 0) > 1;
   const [localIssuing, setLocalIssuing] = useState(false);
   const [localConverting, setLocalConverting] = useState(false);
   const sheetRef = useRef<HTMLElement>(null);
@@ -193,6 +198,7 @@ export function IssuedInvoiceView({
                 <th>{t("colDescription")}</th>
                 <th>{t("colQty")}</th>
                 <th>{t("colUnit")}</th>
+                {severalRates ? <th>{t("colVat")}</th> : null}
                 <th>{t("colTotal")}</th>
               </tr>
             </thead>
@@ -202,6 +208,7 @@ export function IssuedInvoiceView({
                   <td>{line.description}</td>
                   <td>{line.quantity}</td>
                   <td>{formatMoney(line.unit_price)}</td>
+                  {severalRates ? <td>{line.vat_rate ?? document.vat_rate}%</td> : null}
                   <td>{formatMoney(line.line_total)}</td>
                 </tr>
               ))}
@@ -217,10 +224,12 @@ export function IssuedInvoiceView({
                   <span>{t("subtotalNet")}</span>
                   <strong>{formatMoney(document.subtotal_net)}</strong>
                 </div>
-                <div>
-                  <span>{t("vatAmount", { rate: document.vat_rate })}</span>
-                  <strong>{formatMoney(document.vat_amount)}</strong>
-                </div>
+                {vatGroups.map((group) => (
+                  <div key={group.rate}>
+                    <span>{t("vatAmount", { rate: group.rate })}</span>
+                    <strong>{formatMoney(group.vat)}</strong>
+                  </div>
+                ))}
               </>
             ) : (
               <div>

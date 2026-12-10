@@ -9,11 +9,9 @@ import {
 import {
   buildPublicSiteStudioDraft,
   mergeStudioToInput,
+  switchStudioLocale,
 } from "@/features/public-site/editor/model/studio-draft";
-import {
-  fillStudioLocaleFrom,
-  studioLocaleProgress,
-} from "@/features/public-site/editor/model/editor-model";
+import { studioLocaleProgress } from "@/features/public-site/editor/model/editor-model";
 
 const config: PublicSiteConfig = {
   id: "ps-1",
@@ -35,6 +33,8 @@ const config: PublicSiteConfig = {
   chrome: {},
   pages: {},
   untranslatedCopy: {},
+  primaryLocale: "ro",
+  locales: ["ro", "en", "bg"],
   sections: [
     {
       id: "faq-1",
@@ -65,7 +65,7 @@ const config: PublicSiteConfig = {
 
 describe("translating side by side", () => {
   it("lists what has words in either language, the top first, hidden sections left out", () => {
-    const draft = buildPublicSiteStudioDraft(config, "en");
+    const draft = { ...buildPublicSiteStudioDraft(config), editLocale: "en" as "ro" | "en" | "bg" };
     const groups = translationGroups(draft, "ro", "en");
     expect(groups[0]?.part).toBe("hero");
     const hero = groups[0]!.rows;
@@ -82,8 +82,13 @@ describe("translating side by side", () => {
     expect(groups.some((group) => group.section?.type === "intro")).toBe(false);
   });
 
-  it("counts a pasted, untouched text as still to translate", () => {
-    const pasted = fillStudioLocaleFrom(buildPublicSiteStudioDraft(config, "en"), "ro", "en");
+  it("counts a text saved as copied from the main language as still to translate", () => {
+    // Earlier versions of the editor pasted the main language in; the site remembers which.
+    const pasted = buildPublicSiteStudioDraft({
+      ...config,
+      hero: { ...config.hero, subtitle: { ro: "Liniște la munte", en: "Liniște la munte" } },
+      untranslatedCopy: { en: ["Liniște la munte"] },
+    });
     const groups = translationGroups(pasted, "ro", "en");
     const subtitle = groups[0]!.rows.find((row) => row.field === "heroSubtitle")!;
     expect(subtitle).toMatchObject({ target: "Liniște la munte", copied: true });
@@ -98,7 +103,7 @@ describe("translating side by side", () => {
   });
 
   it("writes a translation where its own screen would, and the save keeps both languages", () => {
-    let draft = buildPublicSiteStudioDraft(config, "ro");
+    let draft = buildPublicSiteStudioDraft(config);
     const faq = translationGroups(draft, "ro", "en").find(
       (group) => group.section?.type === "faq",
     )!;
@@ -122,13 +127,13 @@ describe("translating side by side", () => {
   });
 
   it("counts a default text left in place as untranslated when the source is the operator's own", () => {
-    const draft = buildPublicSiteStudioDraft(
-      {
+    const draft = {
+      ...buildPublicSiteStudioDraft({
         ...config,
         hero: { ...config.hero, subtitle: { ro: "Liniște la munte", en: "A warm welcome" } },
-      },
-      "en",
-    );
+      }),
+      editLocale: "en" as "ro" | "en" | "bg",
+    };
     const stock = { ro: ["Bun venit"], en: ["A warm welcome"], bg: [] };
     const subtitle = translationGroups(draft, "ro", "en", stock)[0]!.rows.find(
       (row) => row.field === "heroSubtitle",
@@ -157,7 +162,10 @@ describe("translating the menu", () => {
   };
 
   it("lists the menu's own names, submenu included, and writes them where the menu keeps them", () => {
-    const draft = buildPublicSiteStudioDraft(withMenu, "en");
+    const draft = {
+      ...buildPublicSiteStudioDraft(withMenu),
+      editLocale: "en" as "ro" | "en" | "bg",
+    };
     const menu = translationGroups(draft, "ro", "en").find((group) => group.part === "menu")!;
     expect(menu.rows.map((row) => [row.path, row.source, row.target])).toEqual([
       ["menu.discover", "Descoperă", ""],
@@ -168,7 +176,7 @@ describe("translating the menu", () => {
   });
 
   it("counts a menu name missing in a language against that language", () => {
-    const draft = buildPublicSiteStudioDraft(withMenu, "ro");
+    const draft = buildPublicSiteStudioDraft(withMenu);
     const before = studioLocaleProgress(draft).en;
     const translated = setTranslation(
       setTranslation(draft, "en", "menu.discover", "Discover"),
@@ -177,5 +185,44 @@ describe("translating the menu", () => {
       "Trails",
     );
     expect(studioLocaleProgress(translated).en).toBeGreaterThan(before);
+  });
+});
+
+describe("translating the booking notice", () => {
+  const withNotice: PublicSiteConfig = {
+    ...config,
+    bookingNotice: {
+      enabled: true,
+      title: { ro: "Bine de știut" },
+      items: [
+        {
+          id: "custom-1",
+          preset: "custom",
+          icon: "info",
+          title: { ro: "Parcare" },
+          text: { ro: "Gratuită" },
+        },
+      ],
+      footer: {},
+    },
+  };
+
+  it("lists the panel's own texts and writes a translation into its row", () => {
+    let draft = switchStudioLocale(buildPublicSiteStudioDraft(withNotice), "en");
+    const notice = translationGroups(draft, "ro", "en").find((group) => group.part === "notice")!;
+    expect(notice.rows.map((row) => [row.field, row.itemIndex, row.source])).toEqual([
+      ["noticeTitle", undefined, "Bine de știut"],
+      ["noticeItemTitle", 1, "Parcare"],
+      ["noticeItemText", 1, "Gratuită"],
+    ]);
+
+    for (const row of notice.rows)
+      draft = setTranslation(draft, "en", row.path, `EN ${row.source}`);
+    const saved = mergeStudioToInput({ config: withNotice, draft }).bookingNotice;
+    expect(saved.title).toEqual({ ro: "Bine de știut", en: "EN Bine de știut" });
+    expect(saved.items[0]).toMatchObject({
+      title: { ro: "Parcare", en: "EN Parcare" },
+      text: { ro: "Gratuită", en: "EN Gratuită" },
+    });
   });
 });

@@ -17,6 +17,7 @@ const FEATURE_LABELS: Record<GuestAppFeatureId, string> = {
   online_checkin: "Check-in online",
   wifi: "Wi-Fi",
   facilities: "Facilități",
+  dining: "Meniu",
   services: "Servicii",
   travel_tips: "Sfaturi",
   green_stay: "Opțiune verde",
@@ -56,9 +57,15 @@ export function visibleGuestAppFeaturesForBooking(
   });
 }
 
-export function guestAppFeatureBadge(feature: GuestAppFeatureDef): string | null {
-  if (feature.state === "mock") return "Demo";
-  return null;
+/**
+ * The sections a guest sees: switched on, and with something in them. An
+ * empty one stays out of the menu, the home screen and its own address,
+ * rather than showing a "coming soon" page.
+ */
+export function shownGuestAppFeatures(ctx: GuestAppResolvedContext): GuestAppFeatureDef[] {
+  return visibleGuestAppFeaturesForBooking(ctx.settings, ctx.booking).filter((feature) =>
+    isGuestFeatureReady(feature.id, ctx),
+  );
 }
 
 export function isGuestFeatureReady(
@@ -84,7 +91,10 @@ export function isGuestFeatureReady(
     case "facilities":
       return ctx.facilities.length > 0;
     case "services":
-      return ctx.services.length > 0;
+      // Where guests ask reception for things: always of use, with or without a list of services.
+      return true;
+    case "dining":
+      return ctx.menu.length > 0;
     case "online_checkin":
       return true;
     case "green_stay":

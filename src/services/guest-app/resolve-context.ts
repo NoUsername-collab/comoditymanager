@@ -1,10 +1,14 @@
+import { cache } from "react";
 import { pickLocalized } from "@/features/public-site/domain/localized";
 import { galleryPhotos, readGalleryAlbums } from "@/features/public-site/domain/gallery";
 import type { PublicMediaPhoto } from "@/features/public-site/domain/types";
 import { findSection } from "@/features/public-site/domain/order-sections";
 import type { PublicBenefitItem, PublicSiteConfig } from "@/features/public-site/domain/types";
 import type { GuestPrecheckinPrefill } from "@/domain/guest-app/precheckin-prefill";
-import type { GuestReceptionRequestSnapshot } from "@/domain/guest-app/reception-request";
+import {
+  guestRequestFromRow,
+  type GuestReceptionRequestSnapshot,
+} from "@/domain/guest-app/reception-request";
 import type {
   GuestAccessBookingSnapshot,
   GuestAppContent,
@@ -16,6 +20,11 @@ import { getPublicSiteConfig } from "@/services/public-site/queries";
 import { getPensionIdentity } from "@/services/pension-identity";
 import { resolveHotelContactWithPrimary } from "@/domain/settings/pension-identity";
 import { loadGuestPrecheckinPrefill } from "@/services/guest-app/precheckin-prefill";
+import { loadGuestMenu } from "@/services/guest-app/menu";
+import type { GuestMenuSection } from "@/domain/menu/guest-view";
+import { canOrderNow, orderFromRow, type GuestOrder } from "@/domain/guest-app/order";
+import { chargeFromRow, type BookingCharge } from "@/domain/payments/charges";
+import { getPropertyCurrency } from "@/services/menu";
 
 type GuestGalleryDisplayItem = {
   id: string;
@@ -32,6 +41,8 @@ export type GuestAppResolvedContext = {
   travelTips: string[];
   facilities: GuestAppListItem[];
   services: GuestAppListItem[];
+  /** The property's menu, in the guest's language; empty when it has none. */
+  menu: GuestMenuSection[];
   galleryItems: GuestGalleryDisplayItem[];
   greenStay: GuestAppContent["greenStay"];
   precheckinSubmitted: boolean;
@@ -40,6 +51,14 @@ export type GuestAppResolvedContext = {
   feedbackSubmitted: boolean;
   receptionRequests: GuestReceptionRequestSnapshot[];
   stayHours: { checkIn: string; checkOut: string } | null;
+  /** The currency the property bills in (menu prices, the bill). */
+  currency: string;
+  /** Ordering from the menu: offered by the property, and open to this stay now (guest in). */
+  ordering: { enabled: boolean; open: boolean };
+  /** The stay's orders, newest first. */
+  orders: GuestOrder[];
+  /** What was charged to the stay besides the room, cancelled charges included. */
+  charges: BookingCharge[];
 };
 
 function mapBenefits(items: PublicBenefitItem[], locale: string): GuestAppListItem[] {
@@ -95,64 +114,84 @@ async function loadGuestLiveState(bookingId: string): Promise<{
   greenStayPendingDates: string[];
   feedbackSubmitted: boolean;
   receptionRequests: GuestReceptionRequestSnapshot[];
+  orders: GuestOrder[];
+  charges: BookingCharge[];
+  currency: string;
 }> {
-  try {
+  {
     const { getGuestAppPublicDb } = await import("./public-db");
     const { tenantId, supabase } = await getGuestAppPublicDb();
 
-    const [precheckin, greenRows, feedback, receptionRows] = await Promise.all([
-      supabase
-        .from("guest_precheckin_submissions")
-        .select("id")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .maybeSingle(),
-      supabase
-        .from("guest_green_stay_requests")
-        .select("skip_date")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .eq("status", "pending")
-        .order("skip_date", { ascending: true }),
-      supabase
-        .from("guest_feedback")
-        .select("id")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .maybeSingle(),
-      supabase
-        .from("guest_reception_requests")
-        .select("id, message, status, created_at")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .order("created_at", { ascending: false })
-        .limit(8),
-    ]);
+    const [precheckin, greenRows, feedback, receptionRows, orderRows, chargeRows, currency] =
+      await Promise.all([
+        supabase
+          .from("guest_precheckin_submissions")
+          .select("id")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .maybeSingle(),
+        supabase
+          .from("guest_green_stay_requests")
+          .select("skip_date")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .eq("status", "pending")
+          .order("skip_date", { ascending: true }),
+        supabase
+          .from("guest_feedback")
+          .select("id")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .maybeSingle(),
+        supabase
+          .from("guest_reception_requests")
+          .select("id, kind, message, status, created_at, handled_at")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: false })
+          .limit(8),
+        supabase
+          .from("guest_orders")
+          .select("id, booking_id, status, items, total, note, created_at, handled_at")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: false })
+          .limit(20),
+        supabase
+          .from("booking_charges")
+          .select(
+            "id, booking_id, source, order_id, description, quantity, unit_price, amount, vat_rate, invoice_id, status, created_at, voided_at",
+          )
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: true }),
+        getPropertyCurrency(tenantId),
+      ]);
 
     const precheckinSubmitted = Boolean(precheckin.data);
     const greenStayPendingDates = greenRows.data?.map((row) => String(row.skip_date)) ?? [];
     const feedbackSubmitted = Boolean(feedback.data);
     const receptionRequests: GuestReceptionRequestSnapshot[] = (receptionRows.data ?? []).map(
-      (row) => ({
-        id: String(row.id),
-        message: String(row.message),
-        status: row.status === "seen" ? "seen" : "pending",
-        createdAt: String(row.created_at),
-      }),
+      (row) => guestRequestFromRow(row as Record<string, unknown>),
     );
 
-    return { precheckinSubmitted, greenStayPendingDates, feedbackSubmitted, receptionRequests };
-  } catch {
+    if (orderRows.error) throw new Error(orderRows.error.message);
+    if (chargeRows.error) throw new Error(chargeRows.error.message);
+
     return {
-      precheckinSubmitted: false,
-      greenStayPendingDates: [],
-      feedbackSubmitted: false,
-      receptionRequests: [],
+      precheckinSubmitted,
+      greenStayPendingDates,
+      feedbackSubmitted,
+      receptionRequests,
+      orders: (orderRows.data ?? []).map((row) => orderFromRow(row as Record<string, unknown>)),
+      charges: (chargeRows.data ?? []).map((row) => chargeFromRow(row as Record<string, unknown>)),
+      currency,
     };
   }
 }
 
-export async function resolveGuestAppContext(
+/** Cached per request: the stay's layout (its menu) and its page read the same context. */
+export const resolveGuestAppContext = cache(async function resolveGuestAppContext(
   settings: GuestAppSettings,
   booking: GuestAccessBookingSnapshot,
   locale: string,
@@ -162,11 +201,17 @@ export async function resolveGuestAppContext(
     ? getPensionIdentity().catch(() => null)
     : Promise.resolve(null);
 
-  const [publicConfig, identity, liveState, precheckinPrefill] = await Promise.all([
+  // A menu that cannot be read leaves the section out rather than the whole app.
+  const menuPromise = publicConfigPromise
+    .then((config) => loadGuestMenu(locale, config?.primaryLocale ?? "ro"))
+    .catch(() => []);
+
+  const [publicConfig, identity, liveState, precheckinPrefill, menu] = await Promise.all([
     publicConfigPromise,
     identityPromise,
     loadGuestLiveState(booking.id),
     loadGuestPrecheckinPrefill(booking),
+    menuPromise,
   ]);
   const hotelSource =
     settings.usePrimaryContact && identity
@@ -209,13 +254,21 @@ export async function resolveGuestAppContext(
     travelTips: settings.content.travelTips ?? [],
     facilities: listItemsOrBenefits(settings.content.facilities, benefits),
     services: listItemsOrBenefits(settings.content.services, benefits),
+    menu,
     galleryItems,
     greenStay: settings.content.greenStay,
     precheckinPrefill,
     stayHours: stayHoursFrom(publicConfig?.checkInTime, publicConfig?.checkOutTime),
+    ordering: {
+      enabled: settings.content.orders?.enabled === true && menu.length > 0,
+      open: canOrderNow({
+        checkedInAt: booking.checkedInAt,
+        checkedOutAt: booking.checkedOutAt ?? null,
+      }),
+    },
     ...liveState,
   };
-}
+});
 
 function stayHoursFrom(
   checkIn: string | undefined,

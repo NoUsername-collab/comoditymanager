@@ -2,7 +2,7 @@ import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { stayNightCount } from "@/lib/stay-dates";
 import { buildProformaDocument } from "@/domain/invoice/issued-invoice";
 import type { IssuedInvoiceDocument } from "@/domain/invoice/issued-invoice";
@@ -18,10 +18,12 @@ import { buildAllocatedInvoiceDocument } from "@/domain/invoice/issued-invoice";
 import {
   canConvertProforma,
   nextProformaSequence,
-  resolveDefaultProformaAmount,
   validateProformaAmount,
 } from "@/domain/invoice/proforma";
 import { sumLedgerPayments } from "@/domain/payments/ledger";
+import { defaultStayInvoiceAmount, splitInvoiceAmount } from "@/domain/invoice/invoice-allocation";
+import { chargesForInvoice, stayInvoiceState } from "@/domain/invoice/stay-charges";
+import { listBookingCharges, markChargesInvoiced } from "@/services/booking-charges";
 import { getBookingById } from "@/services/bookings";
 import { listBookingPayments } from "@/services/booking-payments";
 import { listBookingInvoices } from "@/services/issued-invoice";
@@ -58,6 +60,7 @@ const BOOKING_PROFORMA_SELECT = [
   "total",
   "currency",
   "lines",
+  "vat_breakdown",
 ].join(", ");
 
 type ProformaRecord = {
@@ -95,9 +98,11 @@ function mapProformaRow(row: Record<string, unknown>): ProformaRecord {
     subtotal_net: subtotalNet,
     vat_rate: vatRate,
     vat_amount: vatAmount,
+    vat_breakdown: Array.isArray(row.vat_breakdown)
+      ? (row.vat_breakdown as IssuedInvoiceDocument["vat_breakdown"])
+      : undefined,
     total: Number(row.total),
     currency,
-    prices_include_vat: true,
     uses_recorded_total: true,
     legal_note: "",
   };
@@ -117,7 +122,7 @@ function isBookingInvoicesTableMissing(message: string): boolean {
 }
 
 export const listBookingProformas = cache(async (bookingId: string): Promise<ProformaRecord[]> => {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
   const { data, error } = await supabase
     .from("booking_invoices")
@@ -155,17 +160,19 @@ export async function issueBookingProforma(
     fiscalInvoices,
     payments,
     existingProformas,
+    charges,
   ] = await Promise.all([
     getBookingById(bookingId),
     getPensionSettings(),
     getCheckinSettings(),
     getBookingRulesSettings(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
     listBookingProformas(bookingId),
+    listBookingCharges(bookingId),
   ]);
 
   if (!booking) return { ok: false, error: "booking.not_found" };
@@ -173,18 +180,21 @@ export async function issueBookingProforma(
     return { ok: false, error: "invoice.booking_not_confirmed" };
   }
 
-  const totalDue = Math.max(0, Number(booking.total_price ?? 0));
   const totalInvoiced = sumIssuedInvoiceTotals(fiscalInvoices);
+  const state = stayInvoiceState(booking.total_price, totalInvoiced, charges);
+  const totalDue = state.totalDue;
   const financials = computeInvoiceFinancials(totalDue, sumLedgerPayments(payments), totalInvoiced);
 
   if (financials.remainingToInvoice <= 0) {
     return { ok: false, error: "proforma.fully_invoiced" };
   }
 
-  const defaultAmount = resolveDefaultProformaAmount(financials);
+  const defaultAmount = defaultStayInvoiceAmount(state, financials);
   const requestedAmount = options?.amount ?? defaultAmount;
   const amountCheck = validateProformaAmount(requestedAmount, financials.remainingToInvoice);
   if (!amountCheck.ok) return amountCheck;
+  const split = splitInvoiceAmount(state, amountCheck.amount);
+  if (!split.ok) return { ok: false, error: split.error };
 
   const sellerAddress = checkinSettings.fisa_property_address?.trim();
   const sellerCui = checkinSettings.fisa_owner_cui?.trim();
@@ -225,12 +235,12 @@ export async function issueBookingProforma(
     buyer_phone: booking.guest_phone,
     check_in: booking.check_in,
     check_out: booking.check_out,
-    target_amount: amountCheck.amount,
+    target_amount: split.accommodation,
+    charges: split.includeCharges ? chargesForInvoice(charges, localeTag) : [],
     locale: localeTag,
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 
   const proformaSequence = nextProformaSequence(existingProformas);
@@ -261,6 +271,7 @@ export async function issueBookingProforma(
       total: document.total,
       currency: document.currency,
       lines: document.lines,
+      vat_breakdown: document.vat_breakdown ?? null,
       status: "issued",
     })
     .select("*")
@@ -298,30 +309,35 @@ export async function previewBookingProforma(
     tenantCountry,
     fiscalInvoices,
     payments,
+    charges,
   ] = await Promise.all([
     getBookingById(bookingId),
     getPensionSettings(),
     getCheckinSettings(),
     getBookingRulesSettings(),
     getLocale(),
-    resolveTenantIdForData(),
+    requireTenantIdForData(),
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
+    listBookingCharges(bookingId),
   ]);
 
   if (!booking) return null;
 
-  const totalDue = Math.max(0, Number(booking.total_price ?? 0));
   const totalInvoiced = sumIssuedInvoiceTotals(fiscalInvoices);
+  const state = stayInvoiceState(booking.total_price, totalInvoiced, charges);
+  const totalDue = state.totalDue;
   const financials = computeInvoiceFinancials(totalDue, sumLedgerPayments(payments), totalInvoiced);
 
   if (financials.remainingToInvoice <= 0) return null;
 
-  const defaultAmount = resolveDefaultProformaAmount(financials);
+  const defaultAmount = defaultStayInvoiceAmount(state, financials);
   const requestedAmount = options?.amount ?? defaultAmount;
   const amountCheck = validateProformaAmount(requestedAmount, financials.remainingToInvoice);
   if (!amountCheck.ok) return null;
+  const split = splitInvoiceAmount(state, amountCheck.amount);
+  if (!split.ok) return null;
 
   const pensionName =
     pension?.display_name?.trim() ||
@@ -343,19 +359,19 @@ export async function previewBookingProforma(
     buyer_phone: booking.guest_phone,
     check_in: booking.check_in,
     check_out: booking.check_out,
-    target_amount: amountCheck.amount,
+    target_amount: split.accommodation,
+    charges: split.includeCharges ? chargesForInvoice(charges, localeTag) : [],
     locale: localeTag,
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 }
 
 export async function convertProformaToInvoice(
   proformaId: string,
 ): Promise<{ ok: true; invoiceId: string; displayNumber: string } | { ok: false; error: string }> {
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const supabase = createPublicAdminClient();
 
   const { data: proformaRow, error: loadError } = await supabase
@@ -372,7 +388,7 @@ export async function convertProformaToInvoice(
   const proforma = mapProformaRow(proformaRow as Record<string, unknown>);
   const bookingId = proforma.booking_id;
 
-  const [booking, bookingRules, locale, tenantCountry, fiscalInvoices, payments] =
+  const [booking, bookingRules, locale, tenantCountry, fiscalInvoices, payments, charges] =
     await Promise.all([
       getBookingById(bookingId),
       getBookingRulesSettings(),
@@ -380,13 +396,15 @@ export async function convertProformaToInvoice(
       resolveTenantCountryForRequest(),
       listBookingInvoices(bookingId),
       listBookingPayments(bookingId),
+      listBookingCharges(bookingId),
     ]);
 
   if (!booking) return { ok: false, error: "booking.not_found" };
 
-  const totalDue = Math.max(0, Number(booking.total_price ?? 0));
   const totalPaid = sumLedgerPayments(payments);
   const totalInvoiced = sumIssuedInvoiceTotals(fiscalInvoices);
+  const state = stayInvoiceState(booking.total_price, totalInvoiced, charges);
+  const totalDue = state.totalDue;
   const financials = computeInvoiceFinancials(totalDue, totalPaid, totalInvoiced);
 
   const convertCheck = canConvertProforma({
@@ -401,6 +419,8 @@ export async function convertProformaToInvoice(
   const invoiceAmount = proforma.document.total;
   const amountCheck = validateInvoiceAmount(invoiceAmount, financials.remainingToInvoice);
   if (!amountCheck.ok) return amountCheck;
+  const split = splitInvoiceAmount(state, amountCheck.amount);
+  if (!split.ok) return { ok: false, error: split.error };
 
   const issuedCount = fiscalInvoices.length;
   const invoiceKind = resolveNextInvoiceKind({
@@ -425,6 +445,7 @@ export async function convertProformaToInvoice(
   };
 
   const localeTag: "ro" | "en" | "bg" = locale === "bg" ? "bg" : locale === "en" ? "en" : "ro";
+  const invoiceCharges = split.includeCharges ? chargesForInvoice(charges, localeTag) : [];
   const document = buildAllocatedInvoiceDocument({
     series: numberData.series,
     invoice_number: numberData.number,
@@ -438,13 +459,13 @@ export async function convertProformaToInvoice(
     buyer_phone: proforma.document.buyer_phone,
     check_in: proforma.document.check_in,
     check_out: proforma.document.check_out,
-    target_amount: invoiceAmount,
+    target_amount: split.accommodation,
     invoice_kind: invoiceKind,
+    charges: invoiceCharges,
     locale: localeTag,
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 
   const { data: inserted, error: insertError } = await supabase
@@ -474,6 +495,7 @@ export async function convertProformaToInvoice(
       total: document.total,
       currency: document.currency,
       lines: document.lines,
+      vat_breakdown: document.vat_breakdown ?? null,
       status: "issued",
     })
     .select("id, display_number")
@@ -484,6 +506,10 @@ export async function convertProformaToInvoice(
   }
 
   const invoiceId = String(inserted.id);
+  await markChargesInvoiced(
+    invoiceCharges.map((charge) => charge.charge_id),
+    invoiceId,
+  );
 
   const { error: linkProformaError } = await supabase
     .from("booking_invoices")

@@ -95,14 +95,6 @@
   font: inherit;
 }
 
-.guest-app-preview .guest-app__primary-cta {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  width: 100%;
-}
-
 .guest-app-preview .guest-app__header-back {
   appearance: none;
   background: transparent;
@@ -124,4 +116,9 @@
   .guest-app-preview {
     width: 100%;
   }
+}
+
+/* The reception button sits in the phone, as it does on a guest's screen, not on the admin page. */
+.guest-app-preview__phone .guest-app-preview__fab {
+  position: absolute;
 }

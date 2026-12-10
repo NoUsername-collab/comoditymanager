@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { cachedStaffContext, requireStaff } from "@/lib/auth/require-staff";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { ensureTenantContextFromRequest } from "@/lib/tenant/bind-request-context";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import type { PaymentMethod } from "@/domain/payments/types";
 import { logAdminActivityFromSession } from "@/services/activity-log";
 import { listBookingPayments, recordBookingPayment } from "@/services/booking-payments";
@@ -90,7 +90,7 @@ export async function recordPaymentAction(
     },
   });
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
   revalidateTag(CACHE_TAGS.bookingPayments, "max");
   revalidatePath(`/admin/bookings/${bookingId}`);

@@ -1,0 +1,306 @@
+/* Guest requests page (/admin/cereri) and the request rows on a stay's file. */
+
+.guest-requests {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.guest-requests__group {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #71717a);
+}
+
+.guest-requests__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-requests__item {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
+  border-left-width: 4px;
+  border-radius: 0.6rem;
+  background: var(--surface, #fff);
+}
+
+.guest-requests__item--pending {
+  border-left-color: #dc2626;
+}
+
+.guest-requests__item--seen {
+  border-left-color: #f59e0b;
+}
+
+.guest-requests__item--done {
+  border-left-color: #16a34a;
+  opacity: 0.75;
+}
+
+.guest-requests__room {
+  margin: 0;
+  font-weight: 700;
+}
+
+.guest-requests__guest {
+  font-size: 0.8rem;
+  color: var(--text-muted, #71717a);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.guest-requests__what {
+  min-width: 0;
+}
+
+.guest-requests__kind {
+  margin: 0;
+  font-weight: 600;
+}
+
+.guest-requests__message {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guest-requests__side {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.guest-requests__age {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted, #71717a);
+}
+
+.guest-requests__age--late {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.guest-requests__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.guest-requests__error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #dc2626;
+}
+
+.guest-requests__empty {
+  margin: 0;
+  padding: 1.5rem 0;
+  text-align: center;
+  color: var(--text-muted, #71717a);
+}
+
+@media (max-width: 640px) {
+  .guest-requests__item {
+    grid-template-columns: 1fr;
+  }
+
+  .guest-requests__side {
+    justify-items: start;
+  }
+
+  .guest-requests__actions {
+    justify-content: flex-start;
+  }
+}
+
+/* On a stay's file the rows are already in a card: buttons sit with the date. */
+.bd-guest-requests__meta .guest-requests__actions {
+  justify-content: flex-end;
+}
+
+.guest-requests__item {
+  color: var(--text, inherit);
+}
+
+.guest-requests__btn {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 0.45rem;
+  border: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
+  background: transparent;
+  color: var(--text, #18181b);
+  cursor: pointer;
+}
+
+.guest-requests__btn:hover:not(:disabled) {
+  background: var(--surface-2, color-mix(in srgb, currentColor 8%, transparent));
+}
+
+.guest-requests__btn--primary {
+  border-color: transparent;
+  background: var(--admin-btn-primary-bg, var(--admin-accent, #059669));
+  color: var(--admin-btn-primary-text, #fff);
+}
+
+.guest-requests__btn--primary:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--admin-btn-primary-bg, var(--admin-accent, #059669)) 88%,
+    black
+  );
+}
+
+.guest-requests__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Menu orders (above the requests) ── */
+
+.guest-requests--orders {
+  margin-bottom: 1.5rem;
+}
+
+.guest-requests__item--order-pending {
+  border-left-color: #dc2626;
+}
+
+.guest-requests__item--order-preparing {
+  border-left-color: #f59e0b;
+}
+
+.guest-requests__item--order-delivered {
+  border-left-color: #16a34a;
+  opacity: 0.75;
+}
+
+.guest-requests__item--order-cancelled {
+  border-left-color: var(--admin-panel-border, var(--border, #e4e4e7));
+  opacity: 0.6;
+}
+
+.guest-requests__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.guest-requests__order-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.guest-requests__order-total {
+  margin: 0;
+  color: var(--text-muted, #71717a);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-requests__btn--danger {
+  border-color: var(--admin-tint-danger-border, #fca5a5);
+  background: var(--admin-tint-danger-bg, #fef2f2);
+  color: var(--admin-tint-danger-text, #b91c1c);
+}
+
+/* ── A stay's bill: what was charged besides the room ── */
+
+.stay-charges__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stay-charges__line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
+  color: var(--text, inherit);
+  font-size: 0.9rem;
+}
+
+.stay-charges__line[data-void] .stay-charges__what,
+.stay-charges__line[data-void] .stay-charges__amount {
+  text-decoration: line-through;
+  color: var(--text-muted, #71717a);
+}
+
+.stay-charges__meta {
+  display: block;
+  color: var(--text-muted, #71717a);
+  font-size: 0.75rem;
+}
+
+.stay-charges__amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stay-charges__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6rem 0 0;
+  color: var(--text, inherit);
+  font-weight: 700;
+}
+
+.stay-charges__form {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 6.5rem 6rem auto;
+  gap: 0.5rem;
+  align-items: end;
+  margin-top: 0.9rem;
+}
+
+.stay-charges__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--text-muted, #71717a);
+  font-size: 0.75rem;
+}
+
+.stay-charges__form input,
+.stay-charges__form select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
+  border-radius: 0.45rem;
+  background: var(--surface, #fff);
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .stay-charges__form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stay-charges__form label:first-child {
+    grid-column: 1 / -1;
+  }
+}

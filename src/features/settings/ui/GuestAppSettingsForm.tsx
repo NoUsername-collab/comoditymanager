@@ -1,5 +1,6 @@
 "use client";
 
+import type { GuestSiteBrand } from "@/features/guest-app/themes/loader";
 import type { ReactNode } from "react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -27,6 +28,10 @@ import {
   type GuestAppStudioDraft,
 } from "@/features/settings/ui/guest-app-preview-model";
 import { useSettingsUnsavedWarning } from "@/hooks/useSettingsUnsavedWarning";
+import {
+  GUEST_QUICK_REQUEST_KINDS,
+  GUEST_REQUEST_ICONS,
+} from "@/domain/guest-app/reception-request";
 
 function FormSection({
   title,
@@ -50,6 +55,7 @@ export function GuestAppSettingsForm({
   settings,
   displayName,
   publicThemeId,
+  siteBrand,
   logoUrl,
   primaryContact,
   primaryAddress,
@@ -59,6 +65,8 @@ export function GuestAppSettingsForm({
   settings: GuestAppSettings;
   displayName: string;
   publicThemeId: string;
+  /** The site's own colour and heading font. */
+  siteBrand?: GuestSiteBrand | null;
   logoUrl: string;
   /** Contact and address from Property identity, shown unless overridden here. */
   primaryContact: PensionContact;
@@ -70,6 +78,7 @@ export function GuestAppSettingsForm({
   const tCommon = useTranslations("admin.common");
   const tThemes = useTranslations("admin.pages.publicSite.themes");
   const tSettings = useTranslations("admin.pages.settings");
+  const tRequests = useTranslations("admin.pages.guestRequests");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +96,13 @@ export function GuestAppSettingsForm({
   const initialSnapshot = useRef(JSON.stringify(studioDraftToGuestAppSettings(draft)));
   const dirty = JSON.stringify(studioDraftToGuestAppSettings(draft)) !== initialSnapshot.current;
   useSettingsUnsavedWarning(dirty && !pending && !readOnly);
+
+  // The app shows a contact written for it alone before the one in Property identity.
+  const hasOwnContact = Boolean(
+    draft.hotelPhone.trim() || draft.hotelEmail.trim() || draft.address.trim(),
+  );
+  // Opened once, when the page loads with such a contact, so clearing a field does not shut it.
+  const [ownContactOnLoad] = useState(hasOwnContact);
 
   function patchDraft(partial: Partial<GuestAppStudioDraft>) {
     setDraft((d) => ({ ...d, ...partial }));
@@ -117,6 +133,7 @@ export function GuestAppSettingsForm({
           settings={previewSettings}
           displayName={displayName}
           publicThemeId={publicThemeId}
+          siteBrand={siteBrand}
         />
       }
       saveControl={
@@ -189,7 +206,13 @@ export function GuestAppSettingsForm({
                     address={
                       draft.address.trim() || (draft.usePrimaryContact ? primaryAddress : null)
                     }
-                    lead={t("contactFromIdentity")}
+                    lead={
+                      hasOwnContact
+                        ? t("contactOwn")
+                        : draft.usePrimaryContact
+                          ? t("contactFromIdentity")
+                          : t("contactNone")
+                    }
                   />
                 </div>
                 <label className="admin-settings-fields__full">
@@ -209,13 +232,16 @@ export function GuestAppSettingsForm({
                   />
                 </label>
                 <label className="admin-settings-fields__full">
-                  <span>Website</span>
+                  <span>{t("website")}</span>
                   <input
                     value={draft.website}
                     onChange={(e) => patchDraft({ website: e.target.value })}
                   />
                 </label>
-                <details className="admin-settings-fields__full identity-contact-override">
+                <details
+                  className="admin-settings-fields__full identity-contact-override"
+                  open={ownContactOnLoad || undefined}
+                >
                   <summary>{t("contactOverrideTitle")}</summary>
                   <div className="admin-settings-fields admin-settings-fields--2col">
                     <label className="pub-settings-section-toggle admin-settings-fields__full">
@@ -241,7 +267,7 @@ export function GuestAppSettingsForm({
                       />
                     </label>
                     <label>
-                      <span>Email</span>
+                      <span>{t("email")}</span>
                       <input
                         type="email"
                         value={draft.hotelEmail}
@@ -321,6 +347,38 @@ export function GuestAppSettingsForm({
                   />
                 </label>
               </div>
+            </FormSection>
+
+            <FormSection
+              title={t("quickRequests")}
+              description={t("quickRequestsHint")}
+              defaultOpen={false}
+            >
+              <div className="admin-settings-fields">
+                {GUEST_QUICK_REQUEST_KINDS.map((kind) => (
+                  <label key={kind} className="pub-settings-section-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.requestKinds.includes(kind)}
+                      onChange={(e) =>
+                        patchDraft({
+                          requestKinds: e.target.checked
+                            ? [...draft.requestKinds, kind]
+                            : draft.requestKinds.filter((k) => k !== kind),
+                        })
+                      }
+                    />
+                    <span>{`${GUEST_REQUEST_ICONS[kind]} ${tRequests(`kind.${kind}`)}`}</span>
+                  </label>
+                ))}
+              </div>
+            </FormSection>
+
+            <FormSection title={t("orders")} defaultOpen={false}>
+              <p className="admin-settings-hint">
+                {settings.content.orders?.enabled === true ? t("ordersOnHere") : t("ordersOffHere")}{" "}
+                <Link href="/admin/settings/restaurant">{t("ordersRestaurantLink")}</Link>
+              </p>
             </FormSection>
 
             <FormSection title={t("greenStay")} defaultOpen={false}>
@@ -448,7 +506,6 @@ export function GuestAppSettingsForm({
                         setFeatureState(feature.id, e.target.value as GuestAppFeatureState)
                       }
                     >
-                      <option value="mock">{t("stateMock")}</option>
                       <option value="live">{t("stateLive")}</option>
                       <option value="hidden">{t("stateHidden")}</option>
                     </select>

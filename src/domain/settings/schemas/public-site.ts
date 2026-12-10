@@ -432,7 +432,9 @@ const publicUntranslatedCopySchema = z
   .object({ ro: untranslatedTextsSchema, en: untranslatedTextsSchema, bg: untranslatedTextsSchema })
   .strip();
 
-const publicSiteSettingsInputSchema = z
+const publicLocaleSchema = z.enum(["ro", "en", "bg"]);
+
+export const publicSiteSettingsInputSchema = z
   .object({
     templateId: publicTemplateIdSchema,
     themeId: publicThemeIdSchema,
@@ -447,11 +449,20 @@ const publicSiteSettingsInputSchema = z
     chrome: publicChromeConfigSchema.default({}),
     pages: publicPagesConfigSchema.default({}),
     untranslatedCopy: publicUntranslatedCopySchema.default({}),
+    primaryLocale: publicLocaleSchema,
+    locales: z.array(publicLocaleSchema).min(1).max(3),
     sections: z.array(publicSiteSectionInputSchema).max(50),
     sitePages: z.array(sitePageSchema).max(MAX_SITE_PAGES).default([]),
   })
   .strict()
   .superRefine((input, ctx) => {
+    // The main language is one the site is offered in, each language once.
+    if (
+      !input.locales.includes(input.primaryLocale) ||
+      new Set(input.locales).size !== input.locales.length
+    ) {
+      ctx.addIssue({ code: "custom", path: ["locales"], message: "invalid_locales" });
+    }
     // Each page needs an address of its own that the app does not already use.
     input.sitePages.forEach((page, index) => {
       const others = input.sitePages.filter((_, other) => other !== index).map((row) => row.slug);

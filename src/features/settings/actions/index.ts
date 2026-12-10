@@ -9,3 +9,5 @@ export * from "./staff";
 export * from "./domains";
 export * from "./catalog";
 export * from "./media";
+export * from "./menu";
+export * from "./restaurant";

@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { GuestAppFeatureDef, GuestAppFeatureId } from "@/domain/guest-app/types";
 import { guestAppFeatureHref } from "@/domain/guest-app/routes";
-import { guestAppFeatureBadge } from "@/features/guest-app/feature-labels";
 import { ChevronRightIcon, GuestFeatureIcon } from "@/features/guest-app/icons";
 
 type Props = {
@@ -14,7 +13,6 @@ type Props = {
 
 export function GuestFeatureLink({ accessCode, feature }: Props) {
   const t = useTranslations("guestApp");
-  const badge = guestAppFeatureBadge(feature);
 
   return (
     <Link href={guestAppFeatureHref(accessCode, feature.id)} className="guest-app__feature-link">
@@ -28,7 +26,6 @@ export function GuestFeatureLink({ accessCode, feature }: Props) {
         </span>
       </span>
       <span className="guest-app__feature-link__meta">
-        {badge ? <span className="guest-app__badge-mock">{t("badges.demo")}</span> : null}
         <ChevronRightIcon className="guest-app__feature-link__chevron h-4 w-4" />
       </span>
     </Link>

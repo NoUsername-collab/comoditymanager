@@ -1,5 +1,9 @@
 import { pickOwnLocalized } from "@/features/public-site/domain/localized";
-import { PUBLIC_LOCALES, type PublicSiteConfig } from "@/features/public-site/domain/types";
+import {
+  PUBLIC_LOCALES,
+  type PublicLocale,
+  type PublicSiteConfig,
+} from "@/features/public-site/domain/types";
 
 /** Shapes of Next's MetadataRoute.Robots / Sitemap, kept here so domain code needs no framework import. */
 export type PublicRobots = {
@@ -69,7 +73,7 @@ export function platformSitemap(baseUrl: string): PublicSitemapEntry[] {
   });
 }
 
-/** Every public page in every language, each listing its translations. */
+/** Every public page in each language the site is offered in, each listing its translations. */
 export function publicSiteSitemap(config: PublicSiteConfig, baseUrl: string): PublicSitemapEntry[] {
   if (!config.published) return [];
 
@@ -86,9 +90,9 @@ export function publicSiteSitemap(config: PublicSiteConfig, baseUrl: string): Pu
 
   return paths.flatMap((path) => {
     const languages = Object.fromEntries(
-      PUBLIC_LOCALES.map((locale) => [locale, localizedUrl(baseUrl, path, locale)]),
+      config.locales.map((locale) => [locale, localizedUrl(baseUrl, path, locale)]),
     );
-    return PUBLIC_LOCALES.map((locale) => ({
+    return config.locales.map((locale) => ({
       url: localizedUrl(baseUrl, path, locale),
       changeFrequency: path === "/calendar" ? ("daily" as const) : ("weekly" as const),
       priority: path === "/" ? 1 : path === "/calendar" ? 0.8 : 0.3,
@@ -105,12 +109,16 @@ export function publicPageAlternates(
   baseUrl: string,
   path: string,
   locale: string,
+  site: { primaryLocale: PublicLocale; locales: readonly PublicLocale[] } = {
+    primaryLocale: "ro",
+    locales: PUBLIC_LOCALES,
+  },
 ): { canonical: string; languages: Record<string, string> } {
-  const own = (PUBLIC_LOCALES as readonly string[]).includes(locale) ? locale : "ro";
+  const own = (site.locales as readonly string[]).includes(locale) ? locale : site.primaryLocale;
   const languages: Record<string, string> = Object.fromEntries(
-    PUBLIC_LOCALES.map((code) => [code, localizedUrl(baseUrl, path, code)]),
+    site.locales.map((code) => [code, localizedUrl(baseUrl, path, code)]),
   );
-  languages["x-default"] = localizedUrl(baseUrl, path, "ro");
+  languages["x-default"] = localizedUrl(baseUrl, path, site.primaryLocale);
   return { canonical: localizedUrl(baseUrl, path, own), languages };
 }
 

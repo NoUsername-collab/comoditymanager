@@ -52,6 +52,15 @@ export async function uploadMediaAction(formData: FormData): Promise<Result<Medi
   if (!(file instanceof Blob) || file.size === 0)
     return { ok: false, error: t("publicSiteMediaEmpty") };
 
+  // The plan's photo count, checked before the file is stored.
+  const { mediaLibraryRoom } = await import("@/services/media-library");
+  try {
+    const room = await mediaLibraryRoom();
+    if (room.full) return { ok: false, error: t("mediaLibraryFull", { max: room.max }) };
+  } catch {
+    return { ok: false, error: t("publicSiteMediaFailed") };
+  }
+
   const { uploadPublicSiteImage } = await import("@/services/public-site/media");
   const uploaded = await uploadPublicSiteImage({
     tenantId,
@@ -66,7 +75,9 @@ export async function uploadMediaAction(formData: FormData): Promise<Result<Medi
           ? t("publicSiteMediaTooLarge")
           : uploaded.reason === "type" || uploaded.reason === "kind"
             ? t("publicSiteMediaType")
-            : t("publicSiteMediaFailed"),
+            : uploaded.reason === "quota"
+              ? t("publicSiteMediaQuota")
+              : t("publicSiteMediaFailed"),
     };
   }
   try {

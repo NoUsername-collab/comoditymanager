@@ -1,7 +1,15 @@
 "use server";
 
 import { headers } from "next/headers";
-import { createPublicAdminClient } from "@/lib/supabase/admin";
+import {
+  assertSignupConfigured,
+  checkOwnerEmailForSignup,
+  createOwnerAccount,
+  deleteOwnerAccount,
+  hasActiveOwnerMembership,
+  isTenantSlugTaken,
+  onboardNewTenant,
+} from "@/services/signup";
 import { buildTenantLoginUrl, platformDomainFromRequestHost } from "@/lib/tenant/host";
 import { getTranslations } from "next-intl/server";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -109,9 +117,8 @@ function mapSignupFailure(
 export async function signupAction(formData: FormData): Promise<SignupResult> {
   const t = await getTranslations("signup");
 
-  let supabase;
   try {
-    supabase = createPublicAdminClient();
+    assertSignupConfigured();
   } catch (err) {
     console.error("[SIGNUP] Config error:", err);
     const mapped = mapSignupFailure(t, "config", String(err));
@@ -197,13 +204,7 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
     };
   }
 
-  const { data: existingTenant } = await supabase
-    .from("tenants")
-    .select("id")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (existingTenant) {
+  if (await isTenantSlugTaken(slug)) {
     const suffix = Math.random().toString(36).slice(2, 6);
     slug = `${slug}-${suffix}`;
     if (!validateSlug(slug)) {
@@ -216,56 +217,28 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
     }
   }
 
-  const { data: emailStatus, error: emailStatusError } = await supabase.rpc(
-    "check_owner_email_for_signup",
-    { p_email: email },
-  );
-
-  if (!emailStatusError) {
-    if (emailStatus === "login_required") {
-      return {
-        ok: false,
-        error: t("emailAlreadyRegistered"),
-        field: "email",
-        errorCode: "email_taken",
-      };
-    }
-    if (emailStatus === "stale_owner_row") {
-      return {
-        ok: false,
-        error: t("emailStaleOwnerRow"),
-        field: "email",
-        errorCode: "stale_owner",
-      };
-    }
-  } else {
-    const { data: userByEmail } = await supabase
-      .from("tenant_members")
-      .select("id")
-      .eq("email", email)
-      .eq("role", "owner")
-      .maybeSingle();
-
-    if (userByEmail) {
-      return {
-        ok: false,
-        error: t("emailAlreadyRegistered"),
-        field: "email",
-        errorCode: "email_taken",
-      };
-    }
+  const emailStatus = await checkOwnerEmailForSignup(email);
+  if (emailStatus === "login_required") {
+    return {
+      ok: false,
+      error: t("emailAlreadyRegistered"),
+      field: "email",
+      errorCode: "email_taken",
+    };
+  }
+  if (emailStatus === "stale_owner_row") {
+    return {
+      ok: false,
+      error: t("emailStaleOwnerRow"),
+      field: "email",
+      errorCode: "stale_owner",
+    };
   }
 
-  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    app_metadata: { role: "owner" },
-  });
-
-  if (authError || !authData.user) {
-    console.error("[SIGNUP] Auth error:", authError?.message ?? "no user");
-    const mapped = mapSignupFailure(t, "auth", authError?.message ?? "auth failed");
+  const account = await createOwnerAccount(email, password);
+  if ("error" in account) {
+    console.error("[SIGNUP] Auth error:", account.error);
+    const mapped = mapSignupFailure(t, "auth", account.error);
     return {
       ok: false,
       error: mapped.error,
@@ -274,7 +247,7 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
     };
   }
 
-  const userId = authData.user.id;
+  const userId = account.userId;
 
   const timezoneMap: Record<string, string> = {
     RO: "Europe/Bucharest",
@@ -284,21 +257,21 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
 
   const requestHost = (await headers()).get("x-forwarded-host") ?? (await headers()).get("host");
 
-  const { data: tenantId, error: rpcError } = await supabase.rpc("onboard_new_tenant", {
-    p_slug: slug,
-    p_display_name: pensionName,
-    p_owner_id: userId,
-    p_owner_email: email,
-    p_locale: locale,
-    p_country: country,
-    p_timezone: timezoneMap[country] ?? "Europe/Bucharest",
-    p_platform_domain: platformDomainFromRequestHost(requestHost),
+  const onboarded = await onboardNewTenant({
+    slug,
+    displayName: pensionName,
+    ownerId: userId,
+    ownerEmail: email,
+    locale,
+    country,
+    timezone: timezoneMap[country] ?? "Europe/Bucharest",
+    platformDomain: platformDomainFromRequestHost(requestHost),
   });
 
-  if (rpcError || !tenantId) {
-    console.error("[SIGNUP] RPC error:", rpcError?.message ?? "empty tenant id");
-    await supabase.auth.admin.deleteUser(userId).catch(() => {});
-    const mapped = mapSignupFailure(t, "rpc", rpcError?.message ?? "empty tenant id");
+  if ("error" in onboarded) {
+    console.error("[SIGNUP] RPC error:", onboarded.error);
+    await deleteOwnerAccount(userId);
+    const mapped = mapSignupFailure(t, "rpc", onboarded.error);
     return {
       ok: false,
       error: mapped.error,
@@ -307,21 +280,11 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
     };
   }
 
-  const { data: ownerMember, error: memberError } = await supabase
-    .from("tenant_members")
-    .select("id")
-    .eq("tenant_id", String(tenantId))
-    .eq("user_id", userId)
-    .eq("role", "owner")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (memberError || !ownerMember) {
-    console.error(
-      "[SIGNUP] owner membership missing after onboard:",
-      memberError?.message ?? "no row",
-    );
-    await supabase.auth.admin.deleteUser(userId).catch(() => {});
+  const tenantId = onboarded.tenantId;
+  const membership = await hasActiveOwnerMembership(tenantId, userId);
+  if (!membership.ok) {
+    console.error("[SIGNUP] owner membership missing after onboard:", membership.reason);
+    await deleteOwnerAccount(userId);
     return {
       ok: false,
       error: t("errorDatabase"),
@@ -331,7 +294,7 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
 
   return {
     ok: true,
-    tenantId: String(tenantId),
+    tenantId,
     slug,
     email,
     pensionName,

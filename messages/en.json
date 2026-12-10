@@ -80,6 +80,41 @@
     "genericError": "Something went wrong. Please try again."
   },
   "guestApp": {
+    "menu": {
+      "previewTitle": "The menu is edited on its own page",
+      "previewDescription": "The preview does not show the dishes. Guests see this section once the menu has at least one dish.",
+      "previewAction": "Open the menu",
+      "jump": "Menu categories",
+      "served": "Served {hours}",
+      "included": "Included",
+      "unavailable": "Not available today",
+      "allergens": "Allergens: {list}",
+      "askAllergies": "An allergy or a question about a dish? Ask at reception.",
+      "tag": {
+        "vegetarian": "Vegetarian",
+        "vegan": "Vegan",
+        "gluten_free": "Gluten-free",
+        "spicy": "Spicy",
+        "local": "Local produce",
+        "house": "House special"
+      },
+      "allergen": {
+        "gluten": "gluten",
+        "crustaceans": "crustaceans",
+        "eggs": "eggs",
+        "fish": "fish",
+        "peanuts": "peanuts",
+        "soy": "soy",
+        "milk": "milk",
+        "nuts": "tree nuts",
+        "celery": "celery",
+        "mustard": "mustard",
+        "sesame": "sesame",
+        "sulphites": "sulphites",
+        "lupin": "lupin",
+        "molluscs": "molluscs"
+      }
+    },
     "meta": {
       "fallbackName": "Stay",
       "title": "{name} — your stay",
@@ -99,6 +134,7 @@
         "online_checkin": "Online check-in",
         "wifi": "Wi-Fi",
         "facilities": "Facilities",
+        "dining": "Menu",
         "services": "Services",
         "travel_tips": "Tips",
         "green_stay": "Green stay",
@@ -127,7 +163,6 @@
       "ctaCheckinToday": "Check in today",
       "ctaConnectWifi": "Connect to Wi-Fi",
       "ctaSeeTips": "See local tips",
-      "ctaCheckoutInfo": "Departure details",
       "checkInFrom": "Check-in from {time}",
       "checkOutBy": "Check-out by {time}",
       "departureTitle": "Leaving today",
@@ -182,6 +217,7 @@
       "online_checkin": "Complete your details before arrival",
       "wifi": "Network and password — quick copy",
       "facilities": "Shared spaces and amenities",
+      "dining": "What is served, when and at what price",
       "services": "A short note to reception, plus the service list",
       "travel_tips": "Local recommendations",
       "green_stay": "Sustainable stay options",
@@ -237,25 +273,17 @@
       "unavailableTitle": "Card unavailable",
       "unavailableBody": "Please contact reception."
     },
-    "milestones": {
-      "ariaLabel": "Stay milestones",
-      "confirmed": "Confirmed",
-      "checkedIn": "Check-in",
-      "checkedOut": "Check-out"
-    },
     "features": {
       "hotel_info": "About the property",
       "gallery": "Photo gallery",
       "online_checkin": "Online check-in",
       "wifi": "Wi-Fi",
       "facilities": "Facilities",
+      "dining": "Menu",
       "services": "Services",
       "travel_tips": "Tips & recommendations",
       "green_stay": "Green stay",
       "online_payment": "Balance"
-    },
-    "badges": {
-      "demo": "Coming soon"
     },
     "copy": {
       "copy": "Copy",
@@ -293,12 +321,11 @@
       }
     },
     "feature": {
-      "mockBanner": "Details for this section are coming soon.",
       "address": "Address",
       "phone": "Phone",
       "email": "Email",
       "website": "Website",
-      "servicesNote": "The list below is informational. The message above lands on your stay file.",
+      "servicesNote": "Below is what the property offers. What you ask for above goes straight to reception.",
       "wifiNetwork": "Wi-Fi network",
       "wifiPassword": "Wi-Fi password",
       "checkinBody": "Online check-in for {name} — demo form. Official details will be completed at reception.",
@@ -433,24 +460,52 @@
       "statusPartial": "A deposit is recorded. Pay the balance at reception.",
       "statusUnpaid": "No payment is recorded yet. Pay the balance at reception.",
       "callToPay": "Call reception to pay",
-      "receptionNote": "Pay the balance at reception."
+      "receptionNote": "Pay the balance at reception.",
+      "room": "Accommodation"
     },
     "receptionRequest": {
-      "title": "Message reception",
-      "lead": "A short note. Reception sees it on your stay file.",
+      "title": "Ask reception",
+      "lead": "Tap what you need or write a message. Reception gets it at once, and you see here when they take it.",
       "message": "Message",
       "placeholder": "Towels, parking, a later departure…",
       "submit": "Send message",
       "submitting": "Sending…",
       "sentToast": "Message sent to reception",
-      "pending": "Sent",
-      "seen": "Seen by reception",
       "errors": {
         "validation": "Write at least two characters.",
         "tooMany": "You have sent enough messages. Call reception if it is urgent.",
         "migration": "Messages are not available in this environment.",
         "rateLimited": "Too many attempts. Wait a moment and try again.",
-        "generic": "Could not send. Please try again."
+        "generic": "Could not send. Please try again.",
+        "alreadyOpen": "You already asked for this; reception is on it."
+      },
+      "quickTitle": "Quick requests",
+      "details": "Details (optional)",
+      "detailsPlaceholder": {
+        "towels": "How many? For how many people?",
+        "toiletries": "What are you missing?",
+        "bedding": "A pillow, a blanket, sheets…",
+        "cleaning": "When would suit you?",
+        "maintenance": "What isn't working?",
+        "late_checkout": "What time would you like to leave?",
+        "taxi": "Where to, and when?"
+      },
+      "submitKind": "Ask for: {kind}",
+      "requestedToast": "Your request reached reception",
+      "alreadyAsked": "Already asked",
+      "kind": {
+        "towels": "Fresh towels",
+        "toiletries": "Toiletries",
+        "bedding": "Extra pillow or blanket",
+        "cleaning": "Room cleaning",
+        "maintenance": "Something isn't working",
+        "late_checkout": "Late check-out",
+        "taxi": "Taxi"
+      },
+      "status": {
+        "pending": "Sent",
+        "seen": "Taken by reception",
+        "done": "Done"
       }
     },
     "greenStay": {
@@ -505,6 +560,52 @@
         "showers": "Showers",
         "snowShowers": "Snow showers",
         "thunderstorm": "Thunderstorm"
+      }
+    },
+    "order": {
+      "barLabel": "Your order",
+      "title": "Your order",
+      "close": "Close",
+      "noteLabel": "Note for the kitchen (optional)",
+      "notePlaceholder": "For example: no onions, at 7:30 pm",
+      "chargedToRoom": "Charged to your room and paid when you leave.",
+      "sending": "Sending…",
+      "send": "Send order · {total}",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "see": "See order",
+      "less": "One less: {name}",
+      "more": "One more: {name}",
+      "addNamed": "Add to order: {name}",
+      "add": "Add",
+      "sentToast": "Your order is sent. You will see here when it is on its way.",
+      "cancelledToast": "Your order is cancelled.",
+      "cancel": "Cancel order",
+      "yours": "Your orders",
+      "status": {
+        "pending": "Sent",
+        "preparing": "Being prepared",
+        "delivered": "Delivered · on your bill",
+        "cancelled": "Cancelled"
+      },
+      "intro": {
+        "open": "Pick what you would like and send the order; we charge it to your room.",
+        "notYet": "You can order from the menu once you have checked in.",
+        "ended": "Ordering from the menu ended when you checked out."
+      },
+      "errors": {
+        "generic": "The order could not be sent. Try again or call reception.",
+        "validation": "The order is not complete. Check the items and try again.",
+        "rateLimited": "Too many tries. Wait a minute and try again.",
+        "disabled": "Ordering from the menu is not available now.",
+        "notIn": "You can order only during your stay, after check-in.",
+        "tooManyOpen": "You already have a few orders on the way. Wait for them and order again.",
+        "empty": "Add at least one item.",
+        "tooMany": "The order has too many items; split it in two.",
+        "unknown": "An item is no longer on the menu. Reload the page.",
+        "unavailable": "“{name}” is not available today.",
+        "notPriced": "“{name}” cannot be ordered here; ask reception.",
+        "closed": "“{name}” is served only {hours}.",
+        "orderTaken": "The kitchen has already taken the order; to change it, call reception."
       }
     }
   },
@@ -856,7 +957,8 @@
       "setupIssuesAria": "{count, plural, one {More — # setup issue} other {More — # setup issues}}",
       "drawerGroupOperations": "Operations",
       "drawerGroupConfig": "Configuration",
-      "drawerGroupOther": "Other"
+      "drawerGroupOther": "Other",
+      "guestRequests": "Guest requests"
     },
     "devlog": {
       "paginationPrev": "← Previous",
@@ -868,7 +970,8 @@
       "title": "Admin dashboard",
       "publicSite": "Public site",
       "settings": "Settings",
-      "brandFallback": "Zalmox"
+      "brandFallback": "Zalmox",
+      "guestRequests": "Guest requests"
     },
     "setupIssues": {
       "mfaNotEnabled": "Two-factor authentication is not active on this account",
@@ -1199,7 +1302,11 @@
     },
     "layout": {
       "pendingCount": "{count, plural, one {# new request} other {# new requests}}",
-      "pendingSuffix": "to process"
+      "pendingSuffix": "to process",
+      "guestRequestCount": "{count, plural, one {# guest request} other {# guest requests}}",
+      "guestRequestSuffix": "to take",
+      "guestOrderCount": "{count, plural, one {# menu order} other {# menu orders}}",
+      "guestAlertAnd": " and "
     },
     "pages": {
       "bookings": {
@@ -1247,6 +1354,145 @@
         "navIdentityDesc": "Property name, logo, contact and address",
         "navPhotos": "Photos",
         "navPhotosDesc": "All the property's photos, by album: for the site, the rooms and the guest app.",
+        "navMenu": "Menu",
+        "navMenuDesc": "What you serve: breakfast, dishes and drinks, with prices, photos and allergens. Guests see it in the app.",
+        "menu": {
+          "sectionTitle": "The menu",
+          "sectionDesc": "Guests see the categories in this order, each with the hours it is served. A dish without a price shows as included or on request.",
+          "languageLabel": "Writing in",
+          "languageHint": "What you leave empty shows to guests in {language}.",
+          "language": {
+            "ro": "Romanian",
+            "en": "English",
+            "bg": "Bulgarian"
+          },
+          "emptyTitle": "The menu is empty",
+          "emptyHint": "Add what you serve, so guests see in the app what they can eat and when.",
+          "startWith": "Start with a category:",
+          "starters": {
+            "breakfast": "Breakfast",
+            "lunch": "Lunch",
+            "dinner": "Dinner",
+            "drinks": "Drinks",
+            "desserts": "Desserts"
+          },
+          "starterNames": {
+            "breakfast": {
+              "ro": "Mic dejun",
+              "en": "Breakfast",
+              "bg": "Закуска"
+            },
+            "lunch": {
+              "ro": "Prânz",
+              "en": "Lunch",
+              "bg": "Обяд"
+            },
+            "dinner": {
+              "ro": "Cină",
+              "en": "Dinner",
+              "bg": "Вечеря"
+            },
+            "drinks": {
+              "ro": "Băuturi",
+              "en": "Drinks",
+              "bg": "Напитки"
+            },
+            "desserts": {
+              "ro": "Deserturi",
+              "en": "Desserts",
+              "bg": "Десерти"
+            }
+          },
+          "addCategory": "Add a category",
+          "categoryName": "Category name",
+          "categoryNamePlaceholder": "e.g. Breakfast",
+          "note": "Note under the name",
+          "notePlaceholder": "e.g. Included in the room rate",
+          "hours": "Served",
+          "hoursSet": "At set hours",
+          "hoursFrom": "From",
+          "hoursUntil": "Until",
+          "categoryVisible": "Show to guests",
+          "moveUp": "Move up",
+          "moveDown": "Move down",
+          "deleteCategory": "Delete category",
+          "deleteCategoryConfirm": "Delete the category “{name}” with {count, plural, one {one dish} other {# dishes}}? It goes when you save.",
+          "noItems": "No dishes yet.",
+          "addItem": "Add a dish",
+          "untitled": "Untitled",
+          "edit": "Edit {name}",
+          "hiddenBadge": "Hidden",
+          "unavailableBadge": "Not available today",
+          "allergenCount": "{count, plural, one {one allergen} other {# allergens}}",
+          "noPrice": "Included / on request",
+          "itemName": "Name",
+          "itemNamePlaceholder": "e.g. Cheese omelette",
+          "price": "Price ({currency})",
+          "priceHint": "Empty = included or on request.",
+          "description": "Description",
+          "descriptionPlaceholder": "What it is made of, how big the portion is",
+          "photo": "Photo",
+          "photoUpload": "Upload a photo",
+          "photoUploading": "Uploading…",
+          "photoRemove": "No photo",
+          "photoAll": "Show all photos, not only the Food album",
+          "photoNone": "No photos yet. What you upload goes into the photo library, under Food.",
+          "photoPick": "Pick this photo",
+          "photoTooLarge": "The photo is too large.",
+          "allergens": "Allergens",
+          "allergensHint": "The law (EU Regulation 1169/2011) asks that guests can learn the allergens. Tick what the dish contains.",
+          "allergen": {
+            "gluten": "Gluten",
+            "crustaceans": "Crustaceans",
+            "eggs": "Eggs",
+            "fish": "Fish",
+            "peanuts": "Peanuts",
+            "soy": "Soy",
+            "milk": "Milk",
+            "nuts": "Tree nuts",
+            "celery": "Celery",
+            "mustard": "Mustard",
+            "sesame": "Sesame",
+            "sulphites": "Sulphites",
+            "lupin": "Lupin",
+            "molluscs": "Molluscs"
+          },
+          "tags": "Marks",
+          "tag": {
+            "vegetarian": "Vegetarian",
+            "vegan": "Vegan",
+            "gluten_free": "Gluten-free",
+            "spicy": "Spicy",
+            "local": "Local produce",
+            "house": "House special"
+          },
+          "available": "Available today",
+          "itemVisible": "Show to guests",
+          "moveTo": "Move to",
+          "deleteItem": "Delete dish",
+          "done": "Done",
+          "errors": {
+            "itemName": "Every dish needs a name.",
+            "categoryName": "Every category needs a name.",
+            "hoursBoth": "Set both the start and the end time.",
+            "hoursSame": "The start and end times cannot be the same.",
+            "tooManyCategories": "A menu can have at most 30 categories.",
+            "tooManyItems": "A menu can have at most 400 dishes.",
+            "duplicateId": "A dish appears twice in the menu. Reload the page.",
+            "invalid": "The menu could not be saved: a field has a wrong value.",
+            "photo": "A chosen photo is no longer in the library. Pick another.",
+            "failed": "The menu could not be saved. Try again.",
+            "price": "The price is not a number (e.g. 25 or 12.50)."
+          },
+          "vat": {
+            "category": "VAT rate",
+            "food": "Food rate ({rate}%)",
+            "categoryHint": "Alcoholic drinks usually take the standard rate.",
+            "item": "VAT rate",
+            "asCategory": "As the category ({rate}%)",
+            "itemHint": "Only if this item has a different rate from its category."
+          }
+        },
         "photos": {
           "sectionTitle": "Photo library",
           "sectionDesc": "Upload a photo once and use it anywhere. A room's photos belong to its room type.",
@@ -1286,16 +1532,15 @@
         },
         "overviewEyebrow": "Property",
         "overviewTagline": "Configure your dashboard, operations, and guest channels",
-        "overviewIntro": "Pick a section from the menu or below.",
-        "overviewEmpty": "No sections available for your role.",
+        "overviewIntro": "What is left to do, and where things stand. Every section is in the menu.",
         "completionPublicDraft": "Public site: unpublished (draft)",
-        "identityPreviewLabel": "How identity appears",
+        "identityPreviewLabel": "As shown on the public site",
         "identityPreviewEmail": "Email sender",
-        "identityPreviewEmailFallback": "contact@yourdomain.ro",
-        "appearanceAdminHint": "Admin theme applies in the dashboard. The public site has its own theme — see Public site.",
+        "identityPreviewEmailFallback": "contact@guesthouse.com",
+        "appearanceAdminHint": "This theme applies to the admin panel (Gantt, reception). Visitors see the theme under Public site.",
         "appearanceModeDay": "Day",
         "appearanceModeNight": "Night",
-        "appearancePublicLink": "Configure public site",
+        "appearancePublicLink": "Public site theme",
         "appearancePreviewAdmin": "Admin panel",
         "appearancePreviewPublic": "Public site snippet",
         "appearancePreviewPublicLead": "Guesthouse stay",
@@ -1320,7 +1565,6 @@
         "navSearchEmpty": "No sections match your search.",
         "quickJumpAria": "Quick jump between settings sections",
         "allSaved": "All changes saved.",
-        "saveModelHint": "Switches and choices save right away. What you type (text, amounts, percentages) you save with the button below.",
         "saveBarSave": "Save",
         "saveBarSaving": "Saving…",
         "saveBarDiscard": "Discard",
@@ -1330,15 +1574,8 @@
         "unsavedChanges": "You have unsaved changes.",
         "savedGeneric": "Settings saved.",
         "savedAppearance": "Dashboard theme saved.",
-        "identityPreviewLabel": "As shown on the public site",
         "asOnSite": "As it appears on the site",
         "seeEffectPreview": "View live site",
-        "identityPreviewEmail": "Email sender",
-        "identityPreviewEmailFallback": "contact@guesthouse.com",
-        "appearanceAdminHint": "This theme applies to the admin panel (Gantt, reception). Visitors see the theme under Public site.",
-        "appearancePublicLink": "Public site theme",
-        "appearanceModeDay": "Day",
-        "appearanceModeNight": "Night",
         "navAppearance": "My panel",
         "navAppearanceDesc": "Panel colours and screen size",
         "navBooking": "Bookings & pricing",
@@ -1367,21 +1604,21 @@
         "navLocation": "Buildings & rooms",
         "navLocationDesc": "Buildings, floors, rooms and room types",
         "loading": "Loading…",
-        "descriptionOperator": "Sound and theme for operators.",
-        "descriptionAdmin": "Sound and theme for dashboard.",
+        "descriptionOperator": "What you can change for the property, by your role.",
+        "descriptionAdmin": "Your property, rooms, bookings, channels and team.",
         "saved": "Theme saved.",
-        "locationLocked": "Location admin is locked.",
+        "locationLocked": "Buildings and rooms change only with the owner's consent: they open access for 2 hours with their password, below.",
         "locationForbidden": "This section requires unlock.",
         "roleForbidden": "You do not have permission to open this settings section.",
-        "locationClosed": "Location administration is locked for staff admins (the 2-hour session expired or was closed manually).",
+        "locationClosed": "Access to Buildings and rooms has closed (the 2 hours passed or the owner closed it). The owner can open it again with their password, below.",
         "locationClosedOwner": "The team lock is closed. As the owner, your access to configuration stays open.",
         "notConfigured": "Property settings are not configured yet.",
         "property": "Property",
         "checkTimes": "Check-in / out",
         "activeTheme": "Active theme",
         "role": "Role",
-        "roleAdmin": "Admin",
-        "roleOperator": "Operator",
+        "roleAdmin": "Administrator",
+        "roleOperator": "Receptionist",
         "roleOwner": "Owner",
         "fxTitle": "Feedback & sound",
         "fxSubtitle": "Local confirmation effects",
@@ -1406,8 +1643,6 @@
         "displayLayoutProfile_compact-laptop": "compact laptop",
         "displayLayoutProfile_narrow": "narrow",
         "saveTheme": "Save theme",
-        "emailTitle": "Email notifications",
-        "emailSubtitle": "Configure which emails are sent automatically",
         "email": {
           "advancedTitle": "Advanced settings",
           "advancedHint": "Your own sender address and the footer text. Usually fine as they are.",
@@ -1450,7 +1685,9 @@
           "providerNotConfigured": "Email sending isn't active for your account yet. Contact Zalmox support — there's nothing to change here.",
           "providerFrom": "Will send from: {from}",
           "saved": "Saved",
-          "saveError": "Save error"
+          "saveError": "Save error",
+          "notifyGuestRequest": "Guest app requests",
+          "notifyGuestRequestDesc": "An email for each new request (towels, cleaning, a message) and each menu order."
         },
         "teamPermissions": {
           "intro": "Owner always has full access. Adjust what employed admin and receptionist can do.",
@@ -1619,7 +1856,8 @@
           "deposit": "Security deposit",
           "depositDesc": "Require deposit at check-in",
           "depositAmount": "Deposit amount",
-          "touristSheetAddress": "Property address"
+          "touristSheetAddress": "Property address",
+          "cnpRuleRo": "In Romania, the occupancy form (OPANAF 381/2026) asks for the guest's CNP or, if they have none, the series and number of their identity document."
         },
         "booking": {
           "saved": "Settings saved",
@@ -1662,7 +1900,7 @@
           "policyType": "Policy type",
           "policyTypeDesc": "Shown on Terms page and at confirmation",
           "policyFlexible": "Flexible — free cancellation anytime",
-          "policyModerate": "Moderate — free up to X days before",
+          "policyModerate": "Moderate — free up to {days, plural, one {# day} other {# days}} before",
           "policyStrict": "Strict — non-refundable",
           "policyCustom": "Custom text",
           "policyDays": "Days before check-in",
@@ -1700,10 +1938,6 @@
         },
         "fiscal": {
           "legalDetails": "Legal details (authority, regulations, VAT)",
-          "pageTitle": "Fiscal & billing",
-          "pageDesc": "VAT, invoice series, and tourist register / ANAF data",
-          "title": "Tax & billing",
-          "subtitle": "The details on your invoices and the tourist sheet. Press “Edit” to fill them in or change them.",
           "saved": "Fiscal settings saved",
           "saveError": "Could not save",
           "saveMissingRow": "Your property settings aren't set up yet. Contact Zalmox support.",
@@ -1718,7 +1952,7 @@
           "vatRateDesc": "Official default: {default}% · currency {currency}",
           "vatDisabled": "No VAT",
           "pricesIncludeVat": "Prices include VAT",
-          "pricesIncludeVatDesc": "If yes, room totals are gross; VAT is extracted.",
+          "pricesIncludeVatDesc": "The price a guest sees is the price they pay; the invoice shows how much VAT it contains.",
           "yes": "Yes",
           "no": "No",
           "invoiceNextHint": "Next invoice number is assigned when you issue.",
@@ -1742,11 +1976,10 @@
           "anafEnv": {
             "test": "Test",
             "prod": "Production"
-          }
+          },
+          "pricesIncludeVatAlways": "Yes, always"
         },
-        "bookingTitle": "Bookings & pricing",
-        "bookingSubtitle": "Cancellation, pricing and country-specific tax & billing",
-        "locationTitle": "Location administration",
+        "locationTitle": "Buildings and rooms",
         "genericError": "Error",
         "domainsTitle": "Domains & site",
         "statisticsAclTitle": "Team access",
@@ -1761,10 +1994,110 @@
           "visibilityOwner": "Owner only",
           "visibilityAdmin": "Owner + admins",
           "visibilityAll": "All staff (including operators)"
+        },
+        "locationUnlockTitle": "Open Buildings and rooms",
+        "locationUnlockDesc": "The owner types their password here; you can then work on buildings and rooms for 2 hours.",
+        "navGroupRestaurant": "Restaurant",
+        "navRestaurant": "Restaurant",
+        "navRestaurantDesc": "The menu (what you serve, when and at what price) and guests' orders, charged to the room.",
+        "restaurant": {
+          "ordersTitle": "Orders from guests",
+          "ordersSectionDesc": "Guests who are staying order from the menu in their app; a delivered order goes on the room bill and is paid at check-out.",
+          "ordersLabel": "Guests can order from the menu",
+          "ordersDesc": "From check-in to check-out, only dishes with a price, available today, during their category's hours.",
+          "saving": "Saving…",
+          "saved": "Saved.",
+          "guestAppOff": "The guest app is off, so for now nobody can order.",
+          "guestAppLink": "Turn on the guest app",
+          "menuEmpty": "The menu has no dishes yet: add them below, then guests can order.",
+          "emailOn": "You get an email for every order.",
+          "emailOff": "You get no email for orders.",
+          "emailLink": "Change in Email",
+          "handleOrders": "Orders are taken, delivered or cancelled in",
+          "handleOrdersLink": "Guest requests"
         }
       },
       "publicSite": {
         "editor": {
+          "search": {
+            "button": "Search",
+            "aria": "Search the editor",
+            "placeholder": "What are you looking for? e.g. gallery, phone, colours",
+            "empty": "Nothing by that name. Try another word.",
+            "keys": "↑ ↓ choose · Enter opens · Esc closes",
+            "groupDo": "To do",
+            "groupPlaces": "Places",
+            "groupSections": "On the page",
+            "groupCommands": "Commands",
+            "tab": "{name} tab",
+            "save": "Save now",
+            "toAdvanced": "Switch to Advanced",
+            "toSimple": "Switch to Simple"
+          },
+          "mode": {
+            "aria": "How much of the editor shows",
+            "simple": "Simple",
+            "advanced": "Advanced",
+            "simpleHint": "Only what a good site needs.",
+            "advancedHint": "Every option: layout, fonts, menu, Google, styles."
+          },
+          "actions": {
+            "title": "What do you want to do?",
+            "more": "More",
+            "fewer": "Fewer",
+            "photo": {
+              "name": "Change the big photo",
+              "desc": "The first photo guests see, with the title on top."
+            },
+            "photos": {
+              "name": "Add photos",
+              "desc": "Rooms, garden, surroundings: the site's gallery."
+            },
+            "rooms": {
+              "name": "Show the rooms",
+              "desc": "Rooms appear on their own from your room list."
+            },
+            "contact": {
+              "name": "Phone and address",
+              "desc": "How guests call you and find you."
+            },
+            "look": {
+              "name": "Change the colours",
+              "desc": "The site's colours, lettering and layout."
+            },
+            "booking": {
+              "name": "Online booking",
+              "desc": "Turn booking requests from the site on or off."
+            },
+            "notice": {
+              "name": "Booking message",
+              "desc": "What guests read before they book: deposit, arrival time."
+            },
+            "map": {
+              "name": "Show where you are",
+              "desc": "Address and map, from your guesthouse details."
+            },
+            "reviews": {
+              "name": "Guest reviews",
+              "desc": "What people who stayed with you said."
+            },
+            "menu": {
+              "name": "Change the menu",
+              "desc": "The links at the top of the page."
+            },
+            "google": {
+              "name": "How you look on Google",
+              "desc": "The title and description in search results."
+            },
+            "languages": {
+              "name": "Other languages",
+              "desc": "The site in more languages, for guests from abroad."
+            },
+            "newPage": {
+              "name": "New page",
+              "desc": "A page of your own, such as Restaurant or Events."
+            }
+          },
           "publishButton": "Publish the site",
           "unpublishButton": "Hide the site",
           "publishing": "Saving…",
@@ -1841,25 +2174,21 @@
             "back": "Back",
             "next": "Next",
             "finish": "Done — show me the site",
-            "languageNote": "These texts are in {language}. Visitors who choose {others} see them in {language} until you translate them — languages with gaps show a percentage at the top, next to RO / EN / BG."
+            "languageNote": "These texts are in {language}. Visitors who choose {others} see them in {language} until you translate them on the Languages tab."
           },
           "tabsAria": "Editor steps",
           "tabs": {
             "content": "Page",
             "design": "Look",
             "settings": "Settings",
-            "translate": "Translations"
+            "translate": "Languages"
           },
           "tabHints": {
             "content": "What the page says, top to bottom. Tap a section to fill it in.",
             "design": "How the site looks: photo layout and colours. You can change it any time.",
             "settings": "Contact, bookings and the pages around the homepage: legal, Google, coming soon.",
-            "translate": "Every text on the site, with the language you translate from beside it. What you write here also shows in each section's own screen."
+            "translate": "Choose which languages the site is in and translate it. The other tabs write in the main language only."
           },
-          "editingLocale": "Writing in: {language}",
-          "copyFrom": "Copy missing text from {locale}",
-          "copyFromHint": "Fills empty homepage fields with the {locale} text so you can translate it in place. It counts as translated only once you change it.",
-          "localeProgress": "{percent}% complete",
           "advanced": "Advanced settings",
           "advancedHint": "Optional — the site looks fine without them.",
           "sectionStyle": {
@@ -2045,21 +2374,29 @@
           "contentLead": "Your page, top to bottom. Tap a part to write it, drag ⋮⋮ to move it, and the eye hides it.",
           "dragHandle": "Drag to move “{name}” (or use the up/down arrows)",
           "translate": {
-            "from": "Translating from",
             "pageGroup": "Page “{name}”",
-            "into": "into {language}",
             "onlyMissing": "Only what is left to translate ({count})",
             "allDone": "Everything is translated into {language}.",
             "nothing": "No texts to show.",
-            "copied": "copied, not translated",
-            "same": "same as the original",
-            "stock": "default text, not translated",
             "emptySource": "(empty in this language)",
             "inItem": "{label} · row {index}",
+            "languagesAria": "The site's languages",
+            "primary": "main language",
+            "primaryLabel": "Language you write the site in:",
+            "complete": "translated",
+            "percent": "{percent}% translated",
+            "add": "+ Add {language}",
+            "remove": "Remove {language} from the site",
+            "removeHint": "Visitors can no longer choose it. The translation is kept if you add it back.",
+            "onlyPrimary": "The site is in {language} only. Add a language so guests from other countries can read it in theirs.",
+            "fallbackHint": "Anything not translated yet shows to visitors in the main language ({language}).",
+            "direction": "{from} → {to}",
+            "todo": "To translate",
             "parts": {
               "hero": "Top of the page",
               "chrome": "Header, footer and menu",
               "menu": "Header menu",
+              "notice": "The “Good to know” panel",
               "pages": "The other pages",
               "google": "Google and shared links"
             },
@@ -2070,6 +2407,10 @@
                 "seoDescription": "Description for Google"
               },
               "menuLabel": "Menu link",
+              "noticeTitle": "Panel title",
+              "noticeItemTitle": "Title",
+              "noticeItemText": "Text",
+              "noticeFooter": "Footnote",
               "heroBadge": "Label above the title",
               "heroTitle": "Big title",
               "heroSubtitle": "Short description",
@@ -2358,14 +2699,14 @@
             "heroImage": "You added a main photo",
             "heroTitle": "You wrote the big title",
             "description": "You wrote a short description",
-            "heroButton": "The booking button at the top has a label in every language",
+            "heroButton": "The booking button at the top has a label",
             "heroLinks": "The buttons at the top lead to sections that are shown",
             "rooms": "The booking page has rooms to choose from",
             "searchText": "The description for Google is a full sentence (at least 50 characters)",
             "contact": "Guests have a phone or email",
             "privacy": "You have a privacy policy",
             "gallery": "The gallery has at least one photo",
-            "locales": "Translations into the other languages (optional — until then, pages in those languages show only what is translated)"
+            "locales": "The site is translated into every language you chose (optional — until then, what is missing shows in the main language)"
           },
           "checkFix": "Fill in",
           "publishedOn": "The site is online",
@@ -2601,8 +2942,7 @@
         "logoManaged": "The logo is uploaded under Property identity and shows here in the preview.",
         "logoManagedLink": "Open identity",
         "features": "Features",
-        "featuresHint": "For each feature, choose whether guests use it, see it marked “Coming soon”, or don't see it at all.",
-        "stateMock": "Shown as “Coming soon”",
+        "featuresHint": "For each feature, choose whether guests see it. A feature that is on shows up only once it has content, so guests never land on an empty page.",
         "stateLive": "On",
         "stateHidden": "Hidden",
         "hotelContent": "Property info",
@@ -2654,7 +2994,17 @@
           "enabledAndRegenerated": "Guest app enabled — new link generated.",
           "sendEmail": "Send by email",
           "emailSent": "Email sent to guest."
-        }
+        },
+        "quickRequests": "Quick requests",
+        "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too.",
+        "orders": "Menu orders",
+        "contactOwn": "Guests see the contact written for the app only (below, “A different contact for the guest app only”); what is missing there comes from Property identity:",
+        "contactNone": "The app does not use the contact from Property identity; guests see only what you write below:",
+        "email": "Email",
+        "website": "Website",
+        "ordersOnHere": "Guests can order from the menu. Ordering is turned on and off in Restaurant.",
+        "ordersOffHere": "Ordering from the menu is off. It is turned on in Restaurant.",
+        "ordersRestaurantLink": "Open Restaurant"
       },
       "guests": {
         "title": "Guests — Zalmox",
@@ -2879,7 +3229,7 @@
         "exportDownload": "Download CSV"
       },
       "location": {
-        "title": "Location administration — Zalmox",
+        "title": "Buildings and rooms — Zalmox",
         "operational": "Operational",
         "operationalSubtitle": "{name} · hours and extra beds",
         "displayName": "Display name",
@@ -2989,9 +3339,37 @@
         "night": "night",
         "nights": "nights",
         "guestFeedback": "Guest feedback",
-        "guestRequests": "Messages from the guest",
-        "guestRequestSeen": "Mark seen",
-        "guestRequestAlreadySeen": "Seen"
+        "guestRequests": "Guest requests",
+        "bill": {
+          "title": "Stay bill",
+          "orderStatus": {
+            "pending": "New order",
+            "preparing": "Being prepared"
+          },
+          "fromOrder": "menu order",
+          "byHand": "added by reception",
+          "vat": "VAT {rate}%",
+          "voided": "cancelled",
+          "invoiced": "invoiced",
+          "void": "Cancel",
+          "confirmVoid": "Sure?",
+          "total": "Charges",
+          "empty": "Nothing on the bill besides the room.",
+          "description": "What to charge",
+          "descriptionPlaceholder": "For example: Red wine, bottle",
+          "quantity": "Qty",
+          "unitPrice": "Price ({currency})",
+          "vatLabel": "VAT",
+          "add": "Add to bill",
+          "invoiceNote": "Charges go on the invoice that completes the stay.",
+          "invoiceLink": "Invoice →",
+          "errors": {
+            "price": "Type the price of one, for example 25 or 12.50.",
+            "invalid": "Check the description (2–120 characters), the quantity and the VAT rate.",
+            "notFound": "The booking or charge no longer exists. Reload the page.",
+            "invoiced": "The charge is already on an invoice and can no longer be cancelled."
+          }
+        }
       },
       "roomsNew": {
         "title": "New room — Zalmox",
@@ -3037,24 +3415,24 @@
         "descriptionSuffix": "Color appears in calendar."
       },
       "settingsLocation": {
-        "title": "Location administration — Zalmox",
-        "description": "Buildings, rooms, and the modular catalog.",
+        "title": "Buildings and rooms",
+        "description": "Buildings, floors, rooms and room types.",
         "roomsHubDescription": "Buildings, floors, rooms and room types. Arrival times, team passwords and data reset are in other sections.",
         "backToSettings": "← Back to settings",
-        "unlockedForTwoHours": "Location administration unlocked for 2 hours.",
+        "unlockedForTwoHours": "Access open for 2 hours.",
         "operationalSaved": "Operational settings saved.",
         "resetCompleted": "Full reset done. You can configure buildings and rooms again.",
         "catalogUnavailable": "Catalog unavailable",
         "steps": {
-          "structureTitle": "1. Structure",
-          "structureHeadline": "Configure spaces and rooms.",
-          "structureBody": "This is the single starting point for setup.",
-          "modularTitle": "2. Modular catalog",
-          "modularHeadline": "Types, options, new rooms.",
-          "modularBody": "All modular setup (AC, fridge, bulk) lives on the dedicated page.",
-          "staffTitle": "3. Staff",
-          "staffHeadline": "Passwords and operational access.",
-          "staffBody": "Operator uses the app, admin configures from this hub."
+          "structureTitle": "1. Buildings and floors",
+          "structureHeadline": "How the property is organised.",
+          "structureBody": "Start here: buildings, their floors and the rooms on them.",
+          "modularTitle": "2. Room types",
+          "modularHeadline": "Types, amenities and new rooms.",
+          "modularBody": "Room types (e.g. Double), amenities (air conditioning, fridge) and adding several rooms at once.",
+          "staffTitle": "3. Team",
+          "staffHeadline": "Passwords and access.",
+          "staffBody": "Receptionists use the app; administrators set things up here."
         },
         "extraBeds": {
           "title": "Extra beds and cots",
@@ -3074,29 +3452,29 @@
           "save": "Save operational"
         },
         "structure": {
-          "title": "Location structure",
-          "subtitle": "Room and space organization from one place",
-          "hint": "To keep it simple for operator and clear for admin, every create/edit starts from this hub.",
-          "cardStructureTitle": "Organize structure",
-          "cardStructureBody": "Buildings → floors → rooms on one clear page.",
+          "title": "Buildings and floors",
+          "subtitle": "How rooms are organised, in one place",
+          "hint": "Every building and room is created and changed here.",
+          "cardStructureTitle": "Buildings and floors",
+          "cardStructureBody": "Buildings → floors → rooms, on one page.",
           "recommended": "Recommended",
-          "cardModularTitle": "Create buildings, rooms and modular options",
-          "cardModularBody": "Room types, AC/fridge options and adding rooms.",
-          "cardRoomsBody": "Room list with availability for the selected date."
+          "cardModularTitle": "Room types and amenities",
+          "cardModularBody": "Room types, amenities (air conditioning, fridge) and adding rooms.",
+          "cardRoomsBody": "Every room and its availability on a chosen date."
         },
         "setup": {
-          "title": "Buildings, rooms and modular catalog",
-          "description": "Configure room types, modular options and add rooms.",
+          "title": "Room types and amenities",
+          "description": "Create room types and amenities, and add rooms.",
           "addRoomsTitle": "+ New rooms",
-          "addRoomsBody": "Single or bulk with preview and duplicate checks."
+          "addRoomsBody": "One or several at once, with a name preview and a duplicate check."
         },
-        "backToLocationHub": "← Location admin hub",
+        "backToLocationHub": "← Back to Buildings and rooms",
         "catalog": {
-          "subtitle": "Room types, options (AC, fridge...) — per-building policies"
+          "subtitle": "Room types and amenities (air conditioning, fridge…) — rules per building"
         },
         "staff": {
           "subtitle": "Passwords for this property's team",
-          "manageTeamLink": "Manage team (invite admin / operator) →"
+          "manageTeamLink": "Manage the team (invite an administrator / receptionist) →"
         },
         "danger": {
           "title": "Danger zone"
@@ -3106,69 +3484,118 @@
           "adminPassword": "Admin password",
           "ownerPassword": "Owner password",
           "checking": "Checking…",
-          "openLocationAdmin": "Open location administration",
+          "openLocationAdmin": "Open access (2 hours)",
           "closing": "Closing…",
-          "closeLocationAdmin": "Close location administration",
-          "ownerLockHint": "You are the owner: this hub stays permanently available to you. The 2-hour lock only applies to staff administrators.",
-          "sessionActive": "Configuration session active until {time}",
-          "ownerLockClosed": "The lock for staff administrators is closed. As the owner, your hub access is unchanged."
+          "closeLocationAdmin": "Close team access",
+          "ownerLockHint": "You are the owner: you always have access here. Hired administrators need your password, for 2 hours.",
+          "sessionActive": "Access open until {time}",
+          "ownerLockClosed": "Hired administrators' access is closed. As the owner, you still have access."
         },
         "staffPanel": {
           "passwordUpdated": "Password was updated.",
-          "staffAccount": "Account for this property",
+          "staffAccount": "Team account",
           "tenantStaffHint": "Only this property's team accounts.",
-          "noStaffForTenant": "No staff accounts for this property yet (besides owner).",
-          "inviteStaffLink": "Invite team → Settings → Team",
+          "noStaffForTenant": "There is nobody in your team yet (besides you).",
+          "inviteStaffLink": "Invite someone → Settings → Team",
           "newPassword": "New password",
           "minLength": "Minimum 8 characters.",
           "confirmPassword": "Confirm password",
           "changePassword": "Change password"
         },
         "factoryReset": {
-          "warningHtml": "Permanently deletes buildings, rooms, bookings, guests, holds, blocks and activity history. Admin login accounts remain.",
-          "trigger": "Full pension data reset…",
-          "confirmTitle": "Factory reset confirmation",
+          "warningHtml": "Deletes <strong>permanently</strong> buildings, rooms, bookings, guests, room blocks and history. Login accounts stay.",
+          "trigger": "Delete all property data…",
+          "confirmTitle": "Delete everything?",
           "bullet1": "All buildings and rooms are deleted",
           "bullet2": "All bookings and guests are deleted",
-          "bullet3": "Holds, blocks and activity journal are deleted",
-          "bullet4": "Pension settings return to defaults",
+          "bullet3": "Room blocks and the activity history are deleted",
+          "bullet4": "Property settings go back to their defaults",
           "ack": "I understand this action is irreversible",
           "typeReset": "Type RESET to confirm",
-          "resetError": "Reset error",
+          "resetError": "Could not delete",
           "deleting": "Deleting…",
-          "confirmButton": "Yes, full reset"
+          "confirmButton": "Yes, delete everything"
         }
       },
       "staffManagement": {
         "title": "Team",
         "backToSettings": "Settings",
-        "description": "Manage your team members. Invite new operators or admins.",
+        "description": "The people who work with you in the app. Invite receptionists or administrators.",
         "currentStaffTitle": "Team members",
         "currentStaffSubtitle": "{count} active members",
-        "inviteTitle": "Invite new member",
-        "inviteSubtitle": "Add an operator or admin",
-        "rolesExplainTitle": "About roles",
-        "rolesExplainSubtitle": "What each role can do",
+        "inviteTitle": "Invite someone",
+        "inviteSubtitle": "Add a receptionist or an administrator",
+        "rolesExplainTitle": "What each role can do",
+        "rolesExplainSubtitle": "Team roles",
         "roleOwnerTitle": "Owner",
-        "roleOwnerDesc": "Full access. Manages billing, pension settings, and team. One owner per pension.",
-        "roleAdminTitle": "Admin",
-        "roleAdminDesc": "Manages bookings, calendar, confirmations. Receives email notifications. Cannot change billing.",
-        "roleOperatorTitle": "Operator (Receptionist)",
-        "roleOperatorDesc": "Check-in, check-out, view calendar. Cannot confirm or cancel bookings. Ideal for front desk staff.",
-        "noMembers": "No team members.",
-        "pendingInvite": "Pending invite",
+        "roleOwnerDesc": "Full access: billing, property settings and the team. A property has a single owner.",
+        "roleAdminTitle": "Administrator",
+        "roleAdminDesc": "Manages bookings, the calendar and confirmations. Receives booking request emails. Cannot change billing.",
+        "roleOperatorTitle": "Receptionist",
+        "roleOperatorDesc": "Arrivals, departures and the calendar. Cannot confirm or cancel bookings.",
+        "noMembers": "There is nobody in your team yet.",
+        "pendingInvite": "Invitation sent, not accepted yet",
         "changeRole": "Change role",
         "deactivate": "Deactivate",
         "emailLabel": "Email",
-        "emailPlaceholder": "operator@example.com",
+        "emailPlaceholder": "reception@example.com",
         "roleLabel": "Role",
-        "roleOperator": "Operator (Receptionist)",
-        "roleAdmin": "Admin",
-        "roleHint": "Operator can do check-in/out. Admin manages bookings.",
-        "inviteButton": "Invite",
-        "inviteSuccess": "Invitation sent successfully!",
-        "passwordsTitle": "Staff passwords",
-        "passwordsSubtitle": "Set or rotate passwords for team accounts on this property."
+        "roleOperator": "Receptionist",
+        "roleAdmin": "Administrator",
+        "roleHint": "Receptionists handle arrivals and departures. Administrators manage bookings.",
+        "inviteButton": "Send invitation",
+        "inviteSuccess": "Invitation sent!",
+        "passwordsTitle": "Team passwords",
+        "passwordsSubtitle": "Set or change the passwords of this property's team accounts."
+      },
+      "guestRequests": {
+        "title": "Guest requests",
+        "description": "What guests ask for in the guest app. Take a request so the guest sees someone is on it, then mark it done. The page refreshes by itself.",
+        "loadError": "The requests could not be loaded. Reload the page.",
+        "empty": "No open requests. When a guest asks for something in the app, it shows here.",
+        "take": "Take",
+        "done": "Done",
+        "reopen": "Reopen",
+        "noRoom": "No room",
+        "guestFallback": "Guest",
+        "justNow": "just now",
+        "ago": "{minutes} min ago",
+        "agoHours": "{hours} h ago",
+        "doneAt": "done at {time}",
+        "group": {
+          "pending": "New · {count}",
+          "seen": "Taken · {count}",
+          "done": "Done in the last day · {count}"
+        },
+        "kind": {
+          "message": "Message",
+          "towels": "Fresh towels",
+          "toiletries": "Toiletries",
+          "bedding": "Extra pillow or blanket",
+          "cleaning": "Room cleaning",
+          "maintenance": "Something isn't working",
+          "late_checkout": "Late check-out",
+          "taxi": "Taxi"
+        },
+        "status": {
+          "pending": "New",
+          "seen": "Taken",
+          "done": "Done"
+        },
+        "orders": {
+          "take": "Take",
+          "deliver": "Delivered",
+          "cancel": "Cancel",
+          "confirmCancel": "Cancel it?",
+          "toRoom": "Charged to the room when delivered",
+          "deliveredAt": "Delivered at {time}, on the bill",
+          "cancelledAt": "Cancelled at {time}",
+          "group": {
+            "pending": "New orders · {count}",
+            "preparing": "Orders being prepared · {count}",
+            "closed": "Orders closed in the last day · {count}"
+          }
+        }
       }
     },
     "common": {
@@ -3409,7 +3836,7 @@
       "summary": "Summary",
       "submitting": "Submitting…",
       "submit": "Submit",
-      "unlockLocation": "Unlock location admin",
+      "unlockLocation": "Open access to Buildings and rooms",
       "locationPassword": "Admin password",
       "paletteHint": "variants Day and Night on the same",
       "defaultCode": "default",
@@ -3441,8 +3868,8 @@
         "night": "Night",
         "previewDefault": "Theme preview"
       },
-      "locationUnlocked": "Location admin unlocked",
-      "locationLocked": "Location admin locked",
+      "locationUnlocked": "Buildings and rooms access opened",
+      "locationLocked": "Buildings and rooms access closed",
       "loginFailed": "Invalid credentials",
       "staffOnly": "Staff access only",
       "requiredField": "Required field",
@@ -3467,7 +3894,7 @@
       "catalogTitle": "Room catalog",
       "catalogSubtitle": "Room types, options (AC, fridge…) — policies per building",
       "staffPasswordSubtitle": "Change Admin or Operator password",
-      "locationAdminTitle": "Location administration — Zalmox",
+      "locationAdminTitle": "Buildings and rooms — Zalmox",
       "noRoomsConfigured": "No rooms configured yet",
       "achievements": "Achievements",
       "homeEyebrow": "Home · reception panel",
@@ -3847,7 +4274,7 @@
       "saveRoom": "Save room"
     },
     "roomOptionFields": {
-      "noOptionsInCatalog": "No options in catalog — add them from Location Administration.",
+      "noOptionsInCatalog": "No amenities in the catalog. Add them from Buildings and rooms → Room types and amenities.",
       "allRoomsInBuilding": "· all rooms in building",
       "unavailableInBuilding": "· unavailable in building",
       "defaultFromType": "· default from type",
@@ -3894,8 +4321,8 @@
     "locationStructure": {
       "pageTitle": "Location structure",
       "pageDescription": "Organize buildings, floors and rooms — modular for any property type.",
-      "backToLocationHub": "← Location admin hub",
-      "workflowHint": "Recommended flow: 1) add building · 2) floors · 3) rooms per floor. Room types and options (AC, fridge…) stay in the location hub.",
+      "backToLocationHub": "← Back to Buildings and rooms",
+      "workflowHint": "Order: 1) building · 2) floors · 3) rooms. Room types and amenities are in Buildings and rooms → Room types and amenities.",
       "emptyBuilding": "No floors yet. Add the first floor below, then rooms.",
       "noRoomsOnFloor": "No rooms on this floor.",
       "withoutFloorSection": "Rooms without a floor",
@@ -3995,7 +4422,8 @@
           "rejected": "Rejected",
           "failed": "Not sent"
         }
-      }
+      },
+      "colVat": "VAT"
     },
     "informalInvoice": {
       "printPdf": "Print / PDF",
@@ -4127,8 +4555,8 @@
       "checkInNotRecorded": "Check-in is not recorded.",
       "adminPasswordIncorrect": "Incorrect admin password",
       "ownerPasswordIncorrect": "Incorrect owner password",
-      "locationAdminUnlocked": "Location admin unlocked",
-      "locationAdminLocked": "Location admin locked",
+      "locationAdminUnlocked": "Buildings and rooms access opened",
+      "locationAdminLocked": "Buildings and rooms access closed",
       "settingsNotConfigured": "Property settings are not configured",
       "settingsMissing": "Settings missing",
       "passwordsDoNotMatch": "Passwords do not match",
@@ -4165,10 +4593,15 @@
       "publicSiteMediaType": "Use a JPEG, PNG or WebP photo.",
       "publicSiteMediaEmpty": "Choose a photo to upload.",
       "publicSiteMediaFailed": "Could not upload the photo. Try again.",
+      "publicSiteMediaQuota": "The room for your site's photos is full on your plan. Delete old photos or move to a larger plan.",
+      "mediaLibraryFull": "The library is full: your plan has room for {max} photos. Delete photos you no longer need or move to a larger plan.",
       "publicSiteVersionConflict": "Someone else saved the page in the meantime. Reload: we keep your changes on top of their version, then you can save.",
       "identityLogoInvalid": "The logo address is not valid. Upload it again or remove it, then save.",
       "identitySettingsMissing": "Property settings were not found. Reload the page and try again.",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "invalidUrl": "The web address isn't valid. Write it as it appears online, for example https://my-guesthouse.com.",
+      "orderNoLongerOpen": "The order was already delivered or cancelled. Reload the page.",
+      "invoiceChargesOnFinal": "Charges go on the invoice that completes the stay. Invoice everything left to pay, or an amount that covers only the accommodation."
     },
     "availabilityLightSummary": {
       "minFree": "Minimum free",
@@ -4427,7 +4860,6 @@
         "pasteLabel": "MRZ lines",
         "pastePlaceholder": "I<UTOD23145890<1233<<<<<<<<<<<\n7408122F1204159UTO<<<<<<<<<<<2\nERIKSSON<<ANNA<MARIA<<<<<<<<<<",
         "parse": "Parse MRZ",
-        "loading": "Loading scanner…",
         "cameraStarting": "Starting camera…",
         "cameraStop": "Stop camera",
         "cameraRetry": "Retry camera",
@@ -4912,11 +5344,12 @@
         "guest_app_updated": "Guest app settings",
         "public_site_updated": "Public site settings",
         "public_site_published": "Public site published",
-        "public_site_hidden": "Public site hidden"
+        "public_site_hidden": "Public site hidden",
+        "menu_orders_updated": "Menu ordering on/off"
       },
       "location_admin": {
-        "unlocked": "Location admin unlocked",
-        "locked": "Location admin locked"
+        "unlocked": "Buildings and rooms access opened",
+        "locked": "Buildings and rooms access closed"
       },
       "staff": {
         "password_changed": "Staff password changed"
@@ -5037,12 +5470,11 @@
         "retentionLabel": "Identity document details are erased",
         "retentionMonths": "{count, plural, one {one month} other {# months}} after the last stay",
         "retentionHint": "The personal ID number, document numbers, date and place of birth and the address are erased automatically each night after this period. Name and contact stay, for future bookings. Choose the period that fits the property's legal obligations.",
-        "retentionSaved": "The period was saved.",
         "errors": {
           "owner_only": "Only the owner can do this.",
           "confirm_mismatch": "Type exactly ERASE to confirm.",
-          "guest.not_found": "The guest no longer exists.",
-          "guest.has_open_stay": "The guest has a current or upcoming stay. Erase the data once the stay ends, or cancel it.",
+          "guest_not_found": "The guest no longer exists.",
+          "guest_has_open_stay": "The guest has a current or upcoming stay. Erase the data once the stay ends, or cancel it.",
           "retention_invalid": "The chosen period is not valid."
         }
       },

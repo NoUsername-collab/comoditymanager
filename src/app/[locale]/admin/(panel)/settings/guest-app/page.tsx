@@ -20,7 +20,16 @@ export default async function GuestAppSettingsPage({
     t,
     params,
     ctx,
-    { tenant, settings, displayName, publicThemeId, logoUrl, primaryContact, primaryAddress },
+    {
+      tenant,
+      settings,
+      displayName,
+      publicThemeId,
+      siteBrand,
+      logoUrl,
+      primaryContact,
+      primaryAddress,
+    },
   ] = await Promise.all([
     getTranslations("admin.pages.guestApp"),
     searchParams,
@@ -49,6 +58,7 @@ export default async function GuestAppSettingsPage({
         settings={settings}
         displayName={displayName}
         publicThemeId={publicThemeId}
+        siteBrand={siteBrand}
         logoUrl={logoUrl}
         primaryContact={primaryContact}
         primaryAddress={primaryAddress}

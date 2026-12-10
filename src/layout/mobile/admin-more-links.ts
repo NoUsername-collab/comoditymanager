@@ -3,13 +3,21 @@ import type { HudIconName } from "@/components/admin/AdminHudIcons";
 export type AdminMoreLink = {
   href: string;
   labelKey:
-    "reception" | "statistics" | "settings" | "availability" | "buildings" | "rooms" | "devlog";
+    | "reception"
+    | "guestRequests"
+    | "statistics"
+    | "settings"
+    | "availability"
+    | "buildings"
+    | "rooms"
+    | "devlog";
   icon: HudIconName;
   locationConfig?: boolean;
 };
 
 export const ADMIN_MORE_LINKS: AdminMoreLink[] = [
   { href: "/receptie", labelKey: "reception", icon: "phone" },
+  { href: "/admin/cereri", labelKey: "guestRequests", icon: "inbox" },
   { href: "/admin/statistics", labelKey: "statistics", icon: "chart" },
   { href: "/admin/disponibilitate", labelKey: "availability", icon: "grid" },
   { href: "/admin/settings", labelKey: "settings", icon: "gear" },

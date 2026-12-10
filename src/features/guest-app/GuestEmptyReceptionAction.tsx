@@ -11,7 +11,7 @@ export async function GuestEmptyReceptionAction({ phone }: Props) {
   const t = await getTranslations("guestApp.empty");
 
   return (
-    <a href={`tel:${normalized}`} className="guest-app__empty__cta">
+    <a href={`tel:${normalized}`} className="guest-btn guest-btn--primary">
       {t("callReception")}
     </a>
   );

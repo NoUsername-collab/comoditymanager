@@ -18,6 +18,8 @@ type LayerRule = {
 
 const SRC = path.resolve(process.cwd(), "src");
 
+const ADMIN_CLIENT_IMPORT = /^@\/lib\/supabase\/(?:admin|admin-public)$/;
+
 /** Allowed import directions — see ARCHITECTURE.md */
 const LAYER_RULES: LayerRule[] = [
   {
@@ -60,9 +62,17 @@ const LAYER_RULES: LayerRule[] = [
     layer: "features",
     forbidden: [/^@\/lib\/supabase\/client$/],
   },
+  // The service-role client skips row level security; only services (and lib) may hold it.
+  ...(["app", "features", "components", "layout"] as const).map((layer) => ({
+    id: `${layer}-no-admin-client`,
+    layer,
+    forbidden: [ADMIN_CLIENT_IMPORT],
+  })),
 ];
 
-const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?(?:[\w*{}\s,]+\s+from\s+)?["'](@\/[^"']+)["']/g;
+/** Static imports and re-exports, and dynamic import("…") calls. */
+const IMPORT_RE =
+  /(?:(?:import|export)\s+(?:type\s+)?(?:[\w*{}\s,]+\s+from\s+)?|import\(\s*)["'](@\/[^"']+)["']/g;
 
 function listSourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -161,6 +171,44 @@ export function auditDualServiceModules(root = SRC): DualModuleViolation[] {
       directory: path.relative(process.cwd(), dir).replace(/\\/g, "/"),
       rule: "services-no-dual-module",
     });
+  }
+  return violations;
+}
+
+type DirectQueryViolation = {
+  file: string;
+  line: number;
+  call: string;
+  rule: "queries-only-in-services";
+};
+
+/** Layers that reach the database only through services. */
+const NO_DIRECT_QUERY_LAYERS = ["app", "features", "components", "layout"];
+
+const DIRECT_QUERY_RE = /\.(?:from|rpc)\(\s*["'`][\w.]+["'`]|\.storage\b|\.auth\.admin\b/g;
+
+/**
+ * Table reads and writes, database functions, storage and user administration live in
+ * src/services; app routes, features, components and layout call those services.
+ */
+export function auditDirectQueries(root = SRC): DirectQueryViolation[] {
+  const violations: DirectQueryViolation[] = [];
+  for (const layer of NO_DIRECT_QUERY_LAYERS) {
+    const dir = path.join(root, layer);
+    if (!fs.existsSync(dir)) continue;
+    for (const file of listSourceFiles(dir)) {
+      const content = fs.readFileSync(file, "utf8");
+      DIRECT_QUERY_RE.lastIndex = 0;
+      let match: RegExpExecArray | null;
+      while ((match = DIRECT_QUERY_RE.exec(content)) !== null) {
+        violations.push({
+          file: path.relative(process.cwd(), file).replace(/\\/g, "/"),
+          line: lineNumberAt(content, match.index),
+          call: match[0],
+          rule: "queries-only-in-services",
+        });
+      }
+    }
   }
   return violations;
 }

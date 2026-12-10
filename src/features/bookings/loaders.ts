@@ -16,6 +16,34 @@ import { attachCheckinRecordState } from "@/services/checkin/attach-booking-stat
 import { getFiscalStatusMapForInvoices } from "@/services/fiscal-submission";
 import { getGuestFeedbackByBookingId } from "@/services/guest-feedback";
 import { listGuestReceptionRequests } from "@/services/guest-reception-requests";
+import { listBookingCharges } from "@/services/booking-charges";
+import { listBookingGuestOrders } from "@/services/guest-orders";
+import { getBookingRulesSettings } from "@/services/booking-rules-settings";
+import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
+import { getCountryFiscalProfile } from "@/domain/fiscal/country-fiscal-profile";
+import { isOpenOrder } from "@/domain/guest-app/order";
+import type { StayBillData } from "@/domain/payments/charges";
+
+/** The stay's bill besides the room: charges, open orders, and how VAT is shown. */
+async function loadStayBill(bookingId: string): Promise<StayBillData> {
+  const [charges, orders, country, rules] = await Promise.all([
+    listBookingCharges(bookingId),
+    listBookingGuestOrders(bookingId),
+    resolveTenantCountryForRequest(),
+    getBookingRulesSettings(),
+  ]);
+  const profile = getCountryFiscalProfile(country);
+  return {
+    charges,
+    openOrders: orders.filter(isOpenOrder),
+    currency: profile.currency,
+    vat: {
+      enabled: rules.invoiceVatEnabled,
+      choices: profile.vatRateChoices,
+      defaultRate: profile.defaultFoodVatRate,
+    },
+  };
+}
 import { dedupInputFromBooking, findDedupCandidates } from "@/services/guest-dedup";
 import { listBookingInvoices, previewBookingInvoice } from "@/services/issued-invoice";
 import { getTenantFiscalSettings } from "@/services/tenant-fiscal-settings";
@@ -53,6 +81,7 @@ export async function loadBookingDetailPage(bookingId: string) {
         guestFeedback: null as Awaited<ReturnType<typeof getGuestFeedbackByBookingId>>,
         receptionRequests: [] as Awaited<ReturnType<typeof listGuestReceptionRequests>>,
         financialSnapshot: null as Awaited<ReturnType<typeof loadFinancialSnapshot>>,
+        stayBill: null as StayBillData | null,
       };
     }
     const { booking } = ctx;
@@ -72,6 +101,7 @@ export async function loadBookingDetailPage(bookingId: string) {
       booking.status === "confirmata"
         ? loadFinancialSnapshot(booking.id).catch(() => null)
         : Promise.resolve(null),
+      booking.status === "confirmata" ? loadStayBill(booking.id) : Promise.resolve(null),
     ]).then(
       ([
         dedupCandidates,
@@ -79,12 +109,14 @@ export async function loadBookingDetailPage(bookingId: string) {
         guestFeedback,
         receptionRequests,
         financialSnapshot,
+        stayBill,
       ]) => ({
         dedupCandidates,
         existingCheckin,
         guestFeedback,
         receptionRequests,
         financialSnapshot,
+        stayBill,
       }),
     );
   });
@@ -102,8 +134,14 @@ export async function loadBookingDetailPage(bookingId: string) {
   if (!ctx) return null;
 
   const { booking } = ctx;
-  const { dedupCandidates, existingCheckin, guestFeedback, receptionRequests, financialSnapshot } =
-    bookingExtras;
+  const {
+    dedupCandidates,
+    existingCheckin,
+    guestFeedback,
+    receptionRequests,
+    financialSnapshot,
+    stayBill,
+  } = bookingExtras;
   const effectiveCheckinSettings = checkinSettings ?? DEFAULT_CHECKIN_SETTINGS;
 
   const [bookingWithCheckin] = await attachCheckinRecordState([booking], {
@@ -122,6 +160,7 @@ export async function loadBookingDetailPage(bookingId: string) {
     guestFeedback,
     receptionRequests,
     financialSnapshot,
+    stayBill,
     checkinSettings: effectiveCheckinSettings,
     postCheckoutPolicy,
     pricingRules,
@@ -131,6 +170,7 @@ export async function loadBookingDetailPage(bookingId: string) {
     hasCheckinRecord,
     bookingForCheckin: mapBookingToForCheckin({
       ...booking,
+      total_price: financialSnapshot?.totalDue ?? booking.total_price,
       checked_in_rooms: checkedInRooms,
     }),
   };

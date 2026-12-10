@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { SettingsPreviewLink } from "@/components/admin/settings/SettingsPreviewLink";
 
 type Props = {
-  title: string;
+  /** Leave out when the page title already names the card: the card then has no header. */
+  title?: string;
   description?: string;
   children: ReactNode;
   className?: string;
@@ -27,6 +28,18 @@ export function SettingsSection({
   collapsible = true,
   defaultOpen = true,
 }: Props) {
+  if (!title) {
+    return (
+      <section
+        className={["settings-section", "settings-section--plain", className]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <div className="settings-section__body">{children}</div>
+      </section>
+    );
+  }
+
   const head = (
     <>
       <div className="settings-section__head-text">

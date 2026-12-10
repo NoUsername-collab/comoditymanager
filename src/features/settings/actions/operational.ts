@@ -14,7 +14,7 @@ import { enforceRateLimit, getClientIp, RATE_LIMIT_PASSWORD_VERIFY } from "@/lib
 import { bustPensionSettingsCache } from "@/lib/cache/revalidate-settings";
 import { CACHE_TAGS, tenantTag } from "@/lib/cache-tags";
 import { optionalUrlSchema } from "@/domain/settings/schemas/shared";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { updateBedStock, updatePensionSettings } from "@/services/pension-settings";
 import {
   parseFee,
@@ -124,7 +124,7 @@ export async function updateOperationalSettingsAction(formData: FormData) {
     },
   });
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   bustPensionSettingsCache(tenantId);
   revalidateTag(checkinSettingsCacheTag(tenantId), "max");
   revalidatePath("/admin/settings");
@@ -164,7 +164,7 @@ export async function updateBedStockAction(formData: FormData) {
     },
   });
 
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   bustPensionSettingsCache(tenantId);
   revalidatePath("/admin/settings/location");
   await redirect("/admin/settings/location?extraBeds=1");
@@ -213,7 +213,7 @@ export async function updatePensionIdentityAction(
       summary: "Property identity updated",
       metadata: { displayName: input.displayName },
     });
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     bustPensionSettingsCache(tenantId);
     // The address also feeds check-in (tourist sheet) and invoices.
     revalidateTag(checkinSettingsCacheTag(tenantId), "max");
@@ -307,7 +307,7 @@ export async function updateBookingRulesSettingsAction(
       entityType: "settings",
       summary: "Booking and pricing rules updated",
     });
-    bustPensionSettingsCache(await resolveTenantIdForData());
+    bustPensionSettingsCache(await requireTenantIdForData());
     revalidatePath("/termeni");
     return { ok: true };
   } catch (e) {
@@ -329,7 +329,7 @@ export async function geocodePropertyAddressAction(
     return { ok: false, error: t("roleForbidden") };
   }
   const { enforceRateLimit } = await import("@/lib/rate-limit");
-  const tenantId = await resolveTenantIdForData();
+  const tenantId = await requireTenantIdForData();
   const rl = await enforceRateLimit(`geocode:${tenantId}`, 6, 60_000);
   if (!rl.allowed) return { ok: false, error: t("geocodeTooOften") };
   try {

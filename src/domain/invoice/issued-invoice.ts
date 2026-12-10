@@ -16,6 +16,10 @@ type IssuedInvoiceLine = {
   unit_price: number;
   line_total: number;
   room_id: string | null;
+  /** The line's VAT rate (absent on invoices issued before rates per line). */
+  vat_rate?: number;
+  /** The stay charge this line bills (migration 133). */
+  charge_id?: string;
   meta?: {
     nights?: Array<{
       date: string;
@@ -46,9 +50,10 @@ export type IssuedInvoiceDocument = {
   subtotal_net: number;
   vat_rate: number;
   vat_amount: number;
+  /** VAT per rate; absent on invoices issued before rates per line, which had one rate. */
+  vat_breakdown?: InvoiceVatGroup[];
   total: number;
   currency: FiscalCurrency;
-  prices_include_vat: boolean;
   uses_recorded_total: boolean;
   legal_note: string;
 };
@@ -176,7 +181,26 @@ function proformaLineDescription(locale: "ro" | "en" | "bg"): string {
   return PROFORMA_LINE_RO;
 }
 
-export function buildProformaDocument(input: {
+/** A charge on the stay's bill (migration 133) as an invoice lists it. */
+export type InvoiceChargeInput = {
+  charge_id: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+  vat_rate: number;
+};
+
+/** VAT of all lines at one rate. */
+export type InvoiceVatGroup = { rate: number; net: number; vat: number; gross: number };
+
+type InvoiceVatInput = {
+  country?: TenantCountry;
+  vat_enabled?: boolean;
+  vat_rate?: number | null;
+};
+
+type InvoiceHeaderInput = {
   series: string;
   invoice_number: number;
   display_number: string;
@@ -190,189 +214,88 @@ export function buildProformaDocument(input: {
   buyer_phone: string | null;
   check_in: string;
   check_out: string;
-  target_amount: number;
   locale?: "ro" | "en" | "bg";
-  country?: TenantCountry;
-  vat_enabled?: boolean;
-  vat_rate?: number | null;
-  prices_include_vat?: boolean;
-}): IssuedInvoiceDocument {
-  const locale = input.locale ?? "ro";
-  const country = input.country ?? "RO";
-  const profile = getCountryFiscalProfile(country);
-  const vatEnabled = input.vat_enabled ?? true;
-  const vatRate = resolveInvoiceVatRate(country, input.vat_rate);
-  const pricesIncludeVat = input.prices_include_vat ?? true;
-  const grossBase = Math.round(input.target_amount * 100) / 100;
-  const breakdown = computeVatBreakdown(grossBase, vatRate, {
-    enabled: vatEnabled,
-    pricesIncludeVat,
-  });
+};
 
+const roundMoney = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Totals with VAT worked out once per rate: the room at the accommodation
+ * rate, each charge at its own (food, alcohol). Amounts are what the lines
+ * say: with VAT in them when prices include VAT, before VAT otherwise. Not
+ * registered for VAT: everything at 0.
+ */
+export function summarizeInvoiceVat(
+  parts: Array<{ rate: number; amount: number }>,
+  options: { enabled: boolean },
+): {
+  groups: InvoiceVatGroup[];
+  subtotal: number;
+  subtotal_net: number;
+  vat_amount: number;
+  total: number;
+} {
+  const byRate = new Map<number, number>();
+  for (const part of parts) {
+    const rate = options.enabled ? part.rate : 0;
+    byRate.set(rate, roundMoney((byRate.get(rate) ?? 0) + part.amount));
+  }
+  const groups = [...byRate.entries()].map(([rate, amount]) => {
+    const b = computeVatBreakdown(amount, rate, options);
+    return { rate: b.rate, net: b.net, vat: b.vat, gross: b.gross };
+  });
+  const total = roundMoney(groups.reduce((sum, g) => sum + g.gross, 0));
   return {
-    series: input.series,
-    invoice_number: input.invoice_number,
-    display_number: input.display_number,
-    issued_at: input.issued_at ?? new Date().toISOString(),
-    seller_name: input.seller_name,
-    seller_cui: input.seller_cui,
-    seller_reg_com: input.seller_reg_com,
-    seller_address: input.seller_address,
-    buyer_name: input.buyer_name,
-    buyer_email: input.buyer_email,
-    buyer_phone: input.buyer_phone,
-    check_in: input.check_in,
-    check_out: input.check_out,
-    nights: stayNightCount(input.check_in, input.check_out),
-    lines: [
-      {
-        description: proformaLineDescription(locale),
-        quantity: 1,
-        unit_price: breakdown.gross,
-        line_total: breakdown.gross,
-        room_id: null,
-      },
-    ],
-    subtotal: breakdown.gross,
-    subtotal_net: breakdown.net,
-    vat_rate: breakdown.rate,
-    vat_amount: breakdown.vat,
-    total: breakdown.gross,
-    currency: profile.currency,
-    prices_include_vat: pricesIncludeVat,
-    uses_recorded_total: true,
-    legal_note: buildProformaLegalNote(locale),
+    groups,
+    subtotal: total,
+    subtotal_net: roundMoney(groups.reduce((sum, g) => sum + g.net, 0)),
+    vat_amount: roundMoney(groups.reduce((sum, g) => sum + g.vat, 0)),
+    total,
   };
 }
 
-export function buildAllocatedInvoiceDocument(input: {
-  series: string;
-  invoice_number: number;
-  display_number: string;
-  issued_at?: string;
-  seller_name: string;
-  seller_cui: string | null;
-  seller_reg_com: string | null;
-  seller_address: string | null;
-  buyer_name: string;
-  buyer_email: string;
-  buyer_phone: string | null;
-  check_in: string;
-  check_out: string;
-  target_amount: number;
-  invoice_kind: InvoiceKind;
-  locale?: "ro" | "en" | "bg";
-  country?: TenantCountry;
-  vat_enabled?: boolean;
-  vat_rate?: number | null;
-  prices_include_vat?: boolean;
-}): IssuedInvoiceDocument {
-  const locale = input.locale ?? "ro";
-  const country = input.country ?? "RO";
-  const profile = getCountryFiscalProfile(country);
-  const vatEnabled = input.vat_enabled ?? true;
-  const vatRate = resolveInvoiceVatRate(country, input.vat_rate);
-  const pricesIncludeVat = input.prices_include_vat ?? true;
-  const grossBase = Math.round(input.target_amount * 100) / 100;
-  const breakdown = computeVatBreakdown(grossBase, vatRate, {
-    enabled: vatEnabled,
-    pricesIncludeVat,
-  });
-
+function chargeLine(charge: InvoiceChargeInput, enabled: boolean): IssuedInvoiceLine {
   return {
-    series: input.series,
-    invoice_number: input.invoice_number,
-    display_number: input.display_number,
-    issued_at: input.issued_at ?? new Date().toISOString(),
-    seller_name: input.seller_name,
-    seller_cui: input.seller_cui,
-    seller_reg_com: input.seller_reg_com,
-    seller_address: input.seller_address,
-    buyer_name: input.buyer_name,
-    buyer_email: input.buyer_email,
-    buyer_phone: input.buyer_phone,
-    check_in: input.check_in,
-    check_out: input.check_out,
-    nights: stayNightCount(input.check_in, input.check_out),
-    lines: [
-      {
-        description: invoiceKindLineDescription(input.invoice_kind, locale),
-        quantity: 1,
-        unit_price: breakdown.gross,
-        line_total: breakdown.gross,
-        room_id: null,
-      },
-    ],
-    subtotal: breakdown.gross,
-    subtotal_net: breakdown.net,
-    vat_rate: breakdown.rate,
-    vat_amount: breakdown.vat,
-    total: breakdown.gross,
-    currency: profile.currency,
-    prices_include_vat: pricesIncludeVat,
-    uses_recorded_total: true,
-    legal_note: buildLegalNote(locale, country),
+    description: charge.description,
+    quantity: charge.quantity,
+    unit_price: charge.unit_price,
+    line_total: roundMoney(charge.amount),
+    room_id: null,
+    vat_rate: enabled ? charge.vat_rate : 0,
+    charge_id: charge.charge_id,
   };
 }
 
-export function buildIssuedInvoiceDocument(input: {
-  series: string;
-  invoice_number: number;
-  display_number: string;
-  issued_at?: string;
-  seller_name: string;
-  seller_cui: string | null;
-  seller_reg_com: string | null;
-  seller_address: string | null;
-  buyer_name: string;
-  buyer_email: string;
-  buyer_phone: string | null;
-  check_in: string;
-  check_out: string;
-  total_price: number | null;
-  rooms: Array<{
-    room_id: string;
-    room_name: string;
-    building_name: string;
-    price_per_night: number;
-  }>;
-  pricing_rules?: StayPricingRules | null;
-  /** Extra beds and cots the stay uses, invoiced when the property charges for them. */
-  usage?: { extraBeds: number; cots: number };
-  locale?: "ro" | "en" | "bg";
-  country?: TenantCountry;
-  vat_enabled?: boolean;
-  vat_rate?: number | null;
-  prices_include_vat?: boolean;
-}): IssuedInvoiceDocument {
-  const roomLines = input.rooms.map((room) =>
-    buildLineFromRoomPricing(
-      room,
-      computeRoomStayPricing(room, input.check_in, input.check_out, input.pricing_rules),
-    ),
-  );
+/**
+ * The document: the accommodation lines (worth `accommodationAmount` at the
+ * accommodation rate) and the charges, each at its rate.
+ */
+function assembleDocument(
+  input: InvoiceHeaderInput & InvoiceVatInput,
+  accommodation: { lines: IssuedInvoiceLine[]; amount: number },
+  charges: InvoiceChargeInput[],
+  extra: { uses_recorded_total: boolean; legal_note: string },
+): IssuedInvoiceDocument {
+  const country = input.country ?? "RO";
+  const profile = getCountryFiscalProfile(country);
+  const enabled = input.vat_enabled ?? true;
+  const accommodationRate = resolveInvoiceVatRate(country, input.vat_rate);
+  const options = { enabled };
+  const roomRate = enabled ? accommodationRate : 0;
+
   const lines = [
-    ...roomLines,
-    ...buildExtraLines(
-      input.usage,
-      stayNightCount(input.check_in, input.check_out),
-      input.pricing_rules,
-      input.locale ?? "ro",
-    ),
+    ...accommodation.lines.map((line) => ({ ...line, vat_rate: roomRate })),
+    ...charges.map((charge) => chargeLine(charge, enabled)),
   ];
-  const linesTotal = Math.round(lines.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
-  const uses_recorded_total = input.total_price != null && input.total_price > 0;
-  const grossBase = uses_recorded_total ? input.total_price! : linesTotal;
-  const locale = input.locale ?? "ro";
-  const country = input.country ?? "RO";
-  const profile = getCountryFiscalProfile(country);
-  const vatEnabled = input.vat_enabled ?? true;
-  const vatRate = resolveInvoiceVatRate(country, input.vat_rate);
-  const pricesIncludeVat = input.prices_include_vat ?? true;
-  const breakdown = computeVatBreakdown(grossBase, vatRate, {
-    enabled: vatEnabled,
-    pricesIncludeVat,
-  });
+  const summary = summarizeInvoiceVat(
+    [
+      ...(accommodation.amount > 0
+        ? [{ rate: accommodationRate, amount: accommodation.amount }]
+        : []),
+      ...charges.map((charge) => ({ rate: charge.vat_rate, amount: charge.amount })),
+    ],
+    options,
+  );
 
   return {
     series: input.series,
@@ -390,16 +313,108 @@ export function buildIssuedInvoiceDocument(input: {
     check_out: input.check_out,
     nights: stayNightCount(input.check_in, input.check_out),
     lines,
-    subtotal: breakdown.gross,
-    subtotal_net: breakdown.net,
-    vat_rate: breakdown.rate,
-    vat_amount: breakdown.vat,
-    total: breakdown.gross,
+    subtotal: summary.subtotal,
+    subtotal_net: summary.subtotal_net,
+    vat_rate: roomRate,
+    vat_amount: summary.vat_amount,
+    vat_breakdown: summary.groups,
+    total: summary.total,
     currency: profile.currency,
-    prices_include_vat: pricesIncludeVat,
-    uses_recorded_total,
-    legal_note: buildLegalNote(locale, country),
+    uses_recorded_total: extra.uses_recorded_total,
+    legal_note: extra.legal_note,
   };
+}
+
+/** One accommodation line worth `amount`, or none when the room is not on this document. */
+function amountLine(description: string, amount: number): IssuedInvoiceLine[] {
+  const value = roundMoney(amount);
+  if (value <= 0) return [];
+  return [{ description, quantity: 1, unit_price: value, line_total: value, room_id: null }];
+}
+
+export function buildProformaDocument(
+  input: InvoiceHeaderInput &
+    InvoiceVatInput & {
+      /** The accommodation part of the proforma. */
+      target_amount: number;
+      charges?: InvoiceChargeInput[];
+    },
+): IssuedInvoiceDocument {
+  const locale = input.locale ?? "ro";
+  return assembleDocument(
+    input,
+    {
+      lines: amountLine(proformaLineDescription(locale), input.target_amount),
+      amount: roundMoney(input.target_amount),
+    },
+    input.charges ?? [],
+    { uses_recorded_total: true, legal_note: buildProformaLegalNote(locale) },
+  );
+}
+
+export function buildAllocatedInvoiceDocument(
+  input: InvoiceHeaderInput &
+    InvoiceVatInput & {
+      /** The accommodation part of the invoice. */
+      target_amount: number;
+      invoice_kind: InvoiceKind;
+      charges?: InvoiceChargeInput[];
+    },
+): IssuedInvoiceDocument {
+  const locale = input.locale ?? "ro";
+  return assembleDocument(
+    input,
+    {
+      lines: amountLine(
+        invoiceKindLineDescription(input.invoice_kind, locale),
+        input.target_amount,
+      ),
+      amount: roundMoney(input.target_amount),
+    },
+    input.charges ?? [],
+    { uses_recorded_total: true, legal_note: buildLegalNote(locale, input.country ?? "RO") },
+  );
+}
+
+export function buildIssuedInvoiceDocument(
+  input: InvoiceHeaderInput &
+    InvoiceVatInput & {
+      total_price: number | null;
+      rooms: Array<{
+        room_id: string;
+        room_name: string;
+        building_name: string;
+        price_per_night: number;
+      }>;
+      pricing_rules?: StayPricingRules | null;
+      /** Extra beds and cots the stay uses, invoiced when the property charges for them. */
+      usage?: { extraBeds: number; cots: number };
+      charges?: InvoiceChargeInput[];
+    },
+): IssuedInvoiceDocument {
+  const roomLines = input.rooms.map((room) =>
+    buildLineFromRoomPricing(
+      room,
+      computeRoomStayPricing(room, input.check_in, input.check_out, input.pricing_rules),
+    ),
+  );
+  const lines = [
+    ...roomLines,
+    ...buildExtraLines(
+      input.usage,
+      stayNightCount(input.check_in, input.check_out),
+      input.pricing_rules,
+      input.locale ?? "ro",
+    ),
+  ];
+  const linesTotal = roundMoney(lines.reduce((sum, line) => sum + line.line_total, 0));
+  const uses_recorded_total = input.total_price != null && input.total_price > 0;
+  const accommodationAmount = uses_recorded_total ? input.total_price! : linesTotal;
+
+  return assembleDocument(input, { lines, amount: accommodationAmount }, input.charges ?? [], {
+    uses_recorded_total,
+    legal_note: buildLegalNote(input.locale ?? "ro", input.country ?? "RO"),
+  });
 }
 
 export function formatInvoiceMoney(

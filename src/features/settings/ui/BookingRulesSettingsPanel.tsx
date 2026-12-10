@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import "@/features/checkin/ui/import-checkin-styles";
 import { updateBookingRulesSettingsAction } from "@/features/settings/actions";
-import { settingsPartialChanged, useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
+import { useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
 import { useSettingsDraft, type SettingsSaveResult } from "@/hooks/useSettingsDraft";
 import { SettingsDraftSaveBar } from "@/components/admin/settings/SettingsDraftSaveBar";
 import {
@@ -92,7 +92,6 @@ function SeasonMonthDay({
 
 export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) {
   const t = useTranslations("admin.pages.settings.booking");
-  const tSettings = useTranslations("admin.pages.settings");
   const months = useMemo(() => monthLabels(locale), [locale]);
   const { notifySuccess, notifyError } = useSettingsSaveFeedback();
   const [settings, setSettings] = useState(initial);
@@ -139,19 +138,13 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
     return result;
   }
 
-  /** Pickers and switches save as soon as they change. */
-  function saveNow(partial: Partial<BookingRulesSettings>) {
-    if (!settingsPartialChanged(settings, partial)) return;
-    const previous = settings;
-    setSettings((current) => ({ ...current, ...partial }));
-    void send(partial).then((result) => {
-      if (!result.ok) setSettings(previous);
-    });
-  }
-
-  /** Typed values wait for the Save button in the bottom bar. */
+  /** Every rule on the page, choices and typed values alike, waits for the bottom bar's Save. */
   const draft = useSettingsDraft(
     {
+      cancellationPolicyType: settings.cancellationPolicyType,
+      childPolicy: settings.childPolicy,
+      pricingWeekendEnabled: settings.pricingWeekendEnabled,
+      pricingWeekendMode: settings.pricingWeekendMode,
       cancellationPolicyDays: settings.cancellationPolicyDays,
       cancellationPolicyCustomText: settings.cancellationPolicyCustomText ?? "",
       pricingWeekendMultiplier: settings.pricingWeekendMultiplier,
@@ -214,29 +207,26 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
 
   return (
     <div className="checkin-settings">
-      <p className="checkin-settings__autosave" role="note">
-        {tSettings("saveModelHint")}
-      </p>
       <h3 className="checkin-settings__title">{t("cancellationTitle")}</h3>
 
       <SettingRow label={t("policyType")} description={t("policyTypeDesc")}>
         <select
           className="checkin-field__input"
-          value={settings.cancellationPolicyType}
+          value={view.cancellationPolicyType}
           onChange={(e) =>
-            saveNow({
-              cancellationPolicyType: e.target.value as CancellationPolicyType,
-            })
+            draft.set("cancellationPolicyType", e.target.value as CancellationPolicyType)
           }
         >
           <option value="flexible">{t("policyFlexible")}</option>
-          <option value="moderate">{t("policyModerate")}</option>
+          <option value="moderate">
+            {t("policyModerate", { days: view.cancellationPolicyDays })}
+          </option>
           <option value="strict">{t("policyStrict")}</option>
           <option value="custom">{t("policyCustom")}</option>
         </select>
       </SettingRow>
 
-      {settings.cancellationPolicyType === "moderate" ? (
+      {view.cancellationPolicyType === "moderate" ? (
         <SettingRow label={t("policyDays")} description={t("policyDaysDesc")}>
           <input
             type="number"
@@ -254,7 +244,7 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
         </SettingRow>
       ) : null}
 
-      {settings.cancellationPolicyType === "custom" ? (
+      {view.cancellationPolicyType === "custom" ? (
         <SettingRow label={t("policyCustomText")} description={t("policyCustomTextDesc")}>
           <textarea
             className="checkin-field__input checkin-field__input--wide"
@@ -268,8 +258,8 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
       <p className="settings-policy-preview">{policyPreview}</p>
 
       <ChildPolicySettings
-        policy={settings.childPolicy}
-        onChange={(childPolicy) => saveNow({ childPolicy })}
+        policy={view.childPolicy}
+        onChange={(childPolicy) => draft.set("childPolicy", childPolicy)}
         extraBedFee={view.extraBedFeePerNight}
         cotFee={view.cotFeePerNight}
         onFeeChange={(key, value) => draft.set(key, value)}
@@ -281,21 +271,21 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
         <label className="checkin-toggle">
           <input
             type="checkbox"
-            checked={settings.pricingWeekendEnabled}
-            onChange={(e) => saveNow({ pricingWeekendEnabled: e.target.checked })}
+            checked={view.pricingWeekendEnabled}
+            onChange={(e) => draft.set("pricingWeekendEnabled", e.target.checked)}
           />
-          <span>{settings.pricingWeekendEnabled ? t("enabled") : t("disabled")}</span>
+          <span>{view.pricingWeekendEnabled ? t("enabled") : t("disabled")}</span>
         </label>
       </SettingRow>
 
-      {settings.pricingWeekendEnabled ? (
+      {view.pricingWeekendEnabled ? (
         <>
           <SettingRow label={t("weekendMode")} description={t("weekendModeDesc")}>
             <select
               className="checkin-field__input"
-              value={settings.pricingWeekendMode}
+              value={view.pricingWeekendMode}
               onChange={(e) =>
-                saveNow({ pricingWeekendMode: e.target.value as WeekendPricingMode })
+                draft.set("pricingWeekendMode", e.target.value as WeekendPricingMode)
               }
             >
               <option value="fri_sat">{t("weekendFriSat")}</option>

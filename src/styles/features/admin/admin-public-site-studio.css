@@ -280,59 +280,6 @@
   }
 }
 
-.pub-locale-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin: 0 0 0.75rem;
-  padding: 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--admin-panel-border, #e4e4e7) 90%, transparent);
-  border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--admin-panel-bg, #fff) 92%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.pub-locale-tabs__tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  min-height: 2.7rem;
-  padding: 0.35rem 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 0.65rem;
-  background: transparent;
-  color: var(--admin-text-muted, #52525b);
-  cursor: pointer;
-}
-
-.pub-locale-tabs__tab:hover:not(:disabled) {
-  color: var(--admin-text, #18181b);
-  background: color-mix(in srgb, var(--admin-page-bg, #f4f4f5) 80%, transparent);
-}
-
-.pub-locale-tabs__tab--active {
-  color: var(--admin-text, #18181b);
-  background: var(--admin-panel-bg, #fff);
-  border-color: color-mix(in srgb, var(--admin-accent, #059669) 45%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--admin-accent, #059669) 18%, transparent);
-}
-
-.pub-locale-tabs__code {
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.pub-locale-tabs__name {
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
 .pub-site-studio__locale {
   margin: 0;
   padding: 0.2rem 0.55rem;
@@ -454,29 +401,6 @@
   padding: 0.5rem 0.7rem;
   font-size: 0.8125rem;
   color: var(--admin-text, #18181b);
-}
-
-@media (max-width: 1099px) {
-  .pub-locale-tabs {
-    position: sticky;
-    top: 0;
-  }
-}
-
-.pub-locale-tabs--chrome {
-  position: static;
-  display: inline-flex;
-  width: auto;
-  margin: 0;
-  padding: 0.18rem;
-  gap: 0.2rem;
-  flex-shrink: 0;
-}
-
-.pub-locale-tabs--chrome .pub-locale-tabs__tab {
-  min-height: 0;
-  flex-direction: row;
-  padding: 0.32rem 0.55rem;
 }
 
 .pub-site-studio.pub-site-studio--immersive {

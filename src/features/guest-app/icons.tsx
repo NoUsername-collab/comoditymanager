@@ -118,6 +118,13 @@ export function GuestFeatureIcon({
           <path d="M12 3v18M8 7h8M7 21h10" />
         </Svg>
       );
+    case "dining":
+      return (
+        <Svg className={className}>
+          <path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6a2 2 0 0 1-2 2M7 3v6" />
+          <path d="M17 21V3c-2 1.5-3 4-3 7v3h3" />
+        </Svg>
+      );
     case "services":
       return (
         <Svg className={className}>

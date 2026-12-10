@@ -145,7 +145,7 @@ export function GuestOnlineCheckinForm({ accessCode, booking, prefill, alreadySu
           <p className="guest-app__checkin-mrz__lead">{t("mrz.leadShort")}</p>
           <button
             type="button"
-            className="guest-app__btn-primary guest-app__mrz-trigger"
+            className="guest-btn guest-btn--primary guest-btn--block"
             onClick={() => setMrzOpen(true)}
           >
             {t("mrz.scanButton")}
@@ -271,7 +271,11 @@ export function GuestOnlineCheckinForm({ accessCode, booking, prefill, alreadySu
 
           {error ? <p className="guest-app__form-error">{error}</p> : null}
 
-          <button type="submit" className="guest-app__btn-primary" disabled={pending}>
+          <button
+            type="submit"
+            className="guest-btn guest-btn--primary guest-btn--block"
+            disabled={pending}
+          >
             {pending ? t("submitting") : t("submit")}
           </button>
         </section>

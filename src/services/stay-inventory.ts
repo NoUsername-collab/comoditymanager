@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createPublicAdminClient } from "@/lib/supabase/admin";
-import { resolveTenantIdForData } from "@/lib/tenant/resolve-id";
+import { requireTenantIdForData } from "@/lib/tenant/guards";
 import { partyFromBooking, type ChildPolicy } from "@/domain/availability/party";
 import {
   inventoryInUse,
@@ -24,7 +24,7 @@ const loadFreeStock = cache(
     policyKey: string,
   ): Promise<SharedInventory> => {
     const policy = JSON.parse(policyKey) as ChildPolicy;
-    const tenantId = await resolveTenantIdForData();
+    const tenantId = await requireTenantIdForData();
     const [settings, segments, rooms] = await Promise.all([
       getPensionSettings(),
       getRoomOccupancy(checkIn, checkOut, {

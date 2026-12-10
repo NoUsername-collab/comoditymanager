@@ -13,11 +13,19 @@ import { AdminMobileBottomNav } from "@/layout/components/AdminMobileBottomNav";
 import { MobileShell } from "@/layout/components/MobileShell";
 import { PwaInstallBanner } from "@/components/pwa/PwaInstallBanner";
 import { AreaMessages } from "@/i18n/AreaMessages";
+import { GuestRequestsAlert } from "@/features/guest-requests/ui/GuestRequestsAlert";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const [shell, t] = await Promise.all([loadAdminShellContext(), getTranslations("admin.layout")]);
 
-  const { requestCount, locationUnlocked, statisticsAccess, appearanceSettings } = shell;
+  const {
+    requestCount,
+    guestRequestCount,
+    guestOrderCount,
+    locationUnlocked,
+    statisticsAccess,
+    appearanceSettings,
+  } = shell;
 
   return (
     // The panel: every admin text (the sign-in pages around it send only their own).
@@ -38,6 +46,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {t("pendingSuffix")}
             </div>
           )}
+
+          <GuestRequestsAlert initialRequests={guestRequestCount} initialOrders={guestOrderCount} />
 
           <AdminShellClient>
             <div className="admin-page-main ml-main flex-1">{children}</div>

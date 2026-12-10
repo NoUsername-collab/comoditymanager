@@ -4,6 +4,7 @@ import { OperationalHoursForm } from "@/features/settings/ui/OperationalHoursFor
 import { SettingsPageLayout } from "@/components/admin/settings/SettingsPageLayout";
 import { SettingsSection } from "@/components/admin/settings/SettingsSection";
 import { loadCheckinSettingsPage } from "@/features/checkin/loaders";
+import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
 import {
   buildSettingsAlerts,
   guardSettingsPermission,
@@ -17,11 +18,12 @@ export default async function SettingsCheckinPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const [t, params, ctx, checkinSettings] = await Promise.all([
+  const [t, params, ctx, checkinSettings, country] = await Promise.all([
     getTranslations("admin.pages.settings"),
     searchParams,
     guardSettingsPermission("pension_settings"),
     loadCheckinSettingsPage(),
+    resolveTenantCountryForRequest(),
   ]);
 
   const alerts = await buildSettingsAlerts(params);
@@ -37,7 +39,7 @@ export default async function SettingsCheckinPage({
         </SettingsSection>
       ) : null}
       <SettingsSection title={t("checkin.title")}>
-        <CheckinSettingsPanel settings={checkinSettings} />
+        <CheckinSettingsPanel settings={checkinSettings} country={country} />
       </SettingsSection>
     </SettingsPageLayout>
   );

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ADMIN_MORE_LINKS, filterAdminMoreLinks } from "@/layout/mobile/admin-more-links";
-import { filterSettingsNav, SETTINGS_NAV_GROUPS } from "@/domain/settings/settings-nav";
+import {
+  filterSettingsNav,
+  legacySettingsRedirect,
+  SETTINGS_NAV_GROUPS,
+} from "@/domain/settings/settings-nav";
 import { pathPermissionGroup, pathRequiresOwner } from "@/domain/settings/team-permission-paths";
 import { DEFAULT_TEAM_PERMISSIONS } from "@/domain/settings/team-permissions";
 
@@ -111,6 +115,7 @@ describe("settings nav information architecture", () => {
       "rooms",
       "channels",
       "stay",
+      "restaurant",
       "money",
       "team",
       "account",
@@ -128,6 +133,21 @@ describe("settings nav information architecture", () => {
     expect(ids(false)).toContain("team");
     expect(ids(true)).toContain("team-permissions");
     expect(ids()).toContain("team-permissions");
+  });
+});
+
+describe("restaurant settings", () => {
+  it("sends the old menu address to Restaurant", () => {
+    expect(legacySettingsRedirect("/admin/settings/menu", new URLSearchParams())).toBe(
+      "/admin/settings/restaurant",
+    );
+    expect(legacySettingsRedirect("/admin/settings/menu/", new URLSearchParams())).toBe(
+      "/admin/settings/restaurant",
+    );
+  });
+
+  it("needs the property settings permission, like the menu did", () => {
+    expect(pathPermissionGroup("/admin/settings/restaurant")).toBe("pension_settings");
   });
 });
 
@@ -149,8 +169,8 @@ describe("pathPermissionGroup alignment", () => {
 
 describe("pathRequiresOwner", () => {
   it("flags owner-only settings routes", () => {
-    expect(pathRequiresOwner("/admin/settings/statistics")).toBe(true);
     expect(pathRequiresOwner("/admin/settings/team-permissions")).toBe(true);
+    expect(pathRequiresOwner("/admin/settings/billing")).toBe(true);
   });
 
   it("does not flag general settings routes", () => {
@@ -174,5 +194,25 @@ describe("filterAdminMoreLinks statistics entry", () => {
       statisticsAccess: true,
     });
     expect(links.some((l) => l.href === "/admin/statistics")).toBe(true);
+  });
+});
+
+describe("old settings addresses", () => {
+  const none = new URLSearchParams();
+  it("send the statistics page and ?section= to where they live now", () => {
+    expect(legacySettingsRedirect("/admin/settings/statistics", none)).toBe(
+      "/admin/settings/team-permissions",
+    );
+    expect(legacySettingsRedirect("/admin/settings", new URLSearchParams("section=email"))).toBe(
+      "/admin/settings/email",
+    );
+  });
+
+  it("leave every other address alone", () => {
+    expect(legacySettingsRedirect("/admin/settings", none)).toBeNull();
+    expect(
+      legacySettingsRedirect("/admin/settings", new URLSearchParams("section=nope")),
+    ).toBeNull();
+    expect(legacySettingsRedirect("/admin/settings/email", none)).toBeNull();
   });
 });

@@ -15,7 +15,7 @@ import { isEmailDeliveryConfigured } from "@/lib/email/provider";
 import { notifyOwnerDailySummary } from "@/lib/email/notify";
 import { buildDailySummaryForTenant } from "@/services/daily-summary-cron";
 import { getEmailSettingsForTenant } from "@/services/email-settings";
-import { getTenantNotificationEmails } from "@/services/tenants";
+import { getTenantNotificationEmails, listOperationalTenants } from "@/services/tenants";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -40,22 +40,20 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const { createPublicAdminClient } = await import("@/lib/supabase/admin");
-    const supabase = createPublicAdminClient();
-
-    const { data: tenants, error: tenantsError } = await supabase
-      .from("tenants")
-      .select("id, slug, timezone, status")
-      .in("status", ["active", "trial"]);
-
-    if (tenantsError) {
+    let tenants: Awaited<ReturnType<typeof listOperationalTenants>>;
+    try {
+      tenants = await listOperationalTenants();
+    } catch (error) {
       return NextResponse.json(
-        { error: "Failed to list tenants", details: tenantsError.message },
+        {
+          error: "Failed to list tenants",
+          details: error instanceof Error ? error.message : String(error),
+        },
         { status: 500 },
       );
     }
 
-    if (!tenants?.length) {
+    if (!tenants.length) {
       return NextResponse.json({ ok: true, tenants: 0, sent: 0 });
     }
 

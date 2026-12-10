@@ -205,11 +205,30 @@ async function loadUninvoicedBookingsForPeriod(
 
   if (error) throw new Error(error.message);
 
+  // What each stay owes besides the room (menu orders, minibar), cancelled charges left out.
+  const chargesByBooking = new Map<string, number>();
+  const bookingIds = (data ?? []).map((row) => String(row.id));
+  if (bookingIds.length > 0) {
+    const charges = await supabase
+      .from("booking_charges")
+      .select("booking_id, amount")
+      .eq("tenant_id", tenantId)
+      .eq("status", "active")
+      .in("booking_id", bookingIds);
+    if (charges.error) throw new Error(charges.error.message);
+    for (const charge of charges.data ?? []) {
+      const id = String(charge.booking_id);
+      chargesByBooking.set(id, (chargesByBooking.get(id) ?? 0) + Number(charge.amount));
+    }
+  }
+
   const rows: AccountingExportRow[] = [];
   for (const row of data ?? []) {
     const bookingId = String(row.id);
-    const total = row.total_price != null ? Number(row.total_price) : null;
-    if (total == null || total <= 0) continue;
+    const room = row.total_price != null ? Number(row.total_price) : 0;
+    const total =
+      Math.round((Math.max(0, room) + (chargesByBooking.get(bookingId) ?? 0)) * 100) / 100;
+    if (total <= 0) continue;
 
     const invoicedTotal = invoicedTotalsByBooking.get(bookingId) ?? 0;
     const remaining = Math.round((total - invoicedTotal) * 100) / 100;

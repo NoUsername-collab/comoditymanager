@@ -169,3 +169,19 @@ const loadBookingStayParams = cache(async (id: string): Promise<BookingStayParam
 export async function getBookingStayParams(id: string): Promise<BookingStayParams | null> {
   return loadBookingStayParams(id);
 }
+
+/** Whether the booking belongs to the tenant, read without a staff session (guest app links). */
+export async function bookingBelongsToTenant(
+  tenantId: string,
+  bookingId: string,
+): Promise<boolean> {
+  const { createPublicAdminClient } = await import("@/lib/supabase/admin");
+  const { data, error } = await createPublicAdminClient()
+    .from("bookings")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("id", bookingId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return !!data;
+}
