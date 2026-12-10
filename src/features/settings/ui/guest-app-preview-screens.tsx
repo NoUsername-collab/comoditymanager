@@ -175,7 +175,7 @@ export function GuestAppPreviewFeatureBody({
           description={t("menu.previewDescription")}
           icon="🍽"
           action={
-            <Link href="/admin/settings/menu" className="guest-btn guest-btn--primary">
+            <Link href="/admin/settings/restaurant" className="guest-btn guest-btn--primary">
               {t("menu.previewAction")}
             </Link>
           }

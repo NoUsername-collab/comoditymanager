@@ -115,6 +115,7 @@ describe("settings nav information architecture", () => {
       "rooms",
       "channels",
       "stay",
+      "restaurant",
       "money",
       "team",
       "account",
@@ -132,6 +133,21 @@ describe("settings nav information architecture", () => {
     expect(ids(false)).toContain("team");
     expect(ids(true)).toContain("team-permissions");
     expect(ids()).toContain("team-permissions");
+  });
+});
+
+describe("restaurant settings", () => {
+  it("sends the old menu address to Restaurant", () => {
+    expect(legacySettingsRedirect("/admin/settings/menu", new URLSearchParams())).toBe(
+      "/admin/settings/restaurant",
+    );
+    expect(legacySettingsRedirect("/admin/settings/menu/", new URLSearchParams())).toBe(
+      "/admin/settings/restaurant",
+    );
+  });
+
+  it("needs the property settings permission, like the menu did", () => {
+    expect(pathPermissionGroup("/admin/settings/restaurant")).toBe("pension_settings");
   });
 });
 

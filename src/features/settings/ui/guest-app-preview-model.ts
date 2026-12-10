@@ -34,8 +34,6 @@ export type GuestAppStudioDraft = {
   servicesText: string;
   /** The quick requests guests may send (towels, cleaning…). */
   requestKinds: GuestQuickRequestKind[];
-  /** Guests who are in can order from the menu, charged to the room. */
-  ordersEnabled: boolean;
   loyaltyEnabled: boolean;
   nightsForPerk: number;
   perkTitle: string;
@@ -97,7 +95,6 @@ export function buildGuestAppStudioDraft(settings: GuestAppSettings): GuestAppSt
     facilitiesText: listItemsToLines(settings.content.facilities),
     servicesText: listItemsToLines(settings.content.services),
     requestKinds: offeredQuickRequests(settings.content.requests?.kinds),
-    ordersEnabled: settings.content.orders?.enabled === true,
     loyaltyEnabled: settings.loyalty?.enabled === true,
     nightsForPerk: settings.loyalty?.nightsForPerk ?? 5,
     perkTitle: settings.loyalty?.perkTitle ?? "",
@@ -138,7 +135,6 @@ export function studioDraftToGuestAppSettings(draft: GuestAppStudioDraft): Guest
         description: draft.greenDescription.trim() || undefined,
       },
       requests: { kinds: offeredQuickRequests(draft.requestKinds) },
-      orders: { enabled: draft.ordersEnabled },
     },
     loyalty: {
       enabled: draft.loyaltyEnabled,

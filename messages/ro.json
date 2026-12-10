@@ -477,7 +477,11 @@
         "late_checkout": "Plecare mai târzie",
         "taxi": "Taxi"
       },
-      "status": { "pending": "Trimisă", "seen": "Preluată de recepție", "done": "Rezolvată" }
+      "status": {
+        "pending": "Trimisă",
+        "seen": "Preluată de recepție",
+        "done": "Rezolvată"
+      }
     },
     "greenStay": {
       "success": "Cererea a fost înregistrată. Recepția o va confirma.",
@@ -1970,7 +1974,26 @@
           "visibilityAll": "Toată echipa (inclusiv recepționerii)"
         },
         "locationUnlockTitle": "Deschide Clădiri și camere",
-        "locationUnlockDesc": "Proprietarul scrie aici parola lui; tu poți lucra apoi 2 ore la clădiri și camere."
+        "locationUnlockDesc": "Proprietarul scrie aici parola lui; tu poți lucra apoi 2 ore la clădiri și camere.",
+        "navGroupRestaurant": "Restaurant",
+        "navRestaurant": "Restaurant",
+        "navRestaurantDesc": "Meniul (ce servești, când și la ce preț) și comenzile oaspeților, pe nota camerei.",
+        "restaurant": {
+          "ordersTitle": "Comenzi de la oaspeți",
+          "ordersSectionDesc": "Oaspeții cazați comandă din meniu în aplicația lor; comanda livrată se trece pe nota camerei și se plătește la plecare.",
+          "ordersLabel": "Oaspeții pot comanda din meniu",
+          "ordersDesc": "De la check-in până la plecare, doar preparatele cu preț, disponibile azi, în orele categoriei lor.",
+          "saving": "Se salvează…",
+          "saved": "Salvat.",
+          "guestAppOff": "Aplicația oaspeților e oprită, deci deocamdată nimeni nu poate comanda.",
+          "guestAppLink": "Pornește aplicația oaspeților",
+          "menuEmpty": "Meniul nu are încă preparate: adaugă-le mai jos, apoi oaspeții pot comanda.",
+          "emailOn": "Primești un email la fiecare comandă.",
+          "emailOff": "Nu primești email la comenzi.",
+          "emailLink": "Schimbă în Email",
+          "handleOrders": "Comenzile se preiau, se livrează sau se anulează din",
+          "handleOrdersLink": "Cereri oaspeți"
+        }
       },
       "publicSite": {
         "editor": {
@@ -2952,12 +2975,13 @@
         "quickRequests": "Cereri rapide",
         "quickRequestsHint": "Butoanele pe care oaspeții le apasă pentru ce cer des. Un mesaj liber pot scrie oricând.",
         "orders": "Comenzi din meniu",
-        "ordersHint": "Oaspeții cazați comandă din meniu în aplicație; comanda livrată se trece pe nota camerei și se plătește la plecare.",
-        "ordersEnabled": "Oaspeții pot comanda din meniu, pe nota camerei",
         "contactOwn": "Oaspeții văd contactul scris doar pentru aplicație (mai jos, „Alt contact doar pentru aplicația oaspeților”); ce lipsește de acolo vine din Identitate pensiune:",
         "contactNone": "Aplicația nu ia contactul din Identitate pensiune; oaspeții văd doar ce scrii mai jos:",
         "email": "Email",
-        "website": "Site web"
+        "website": "Site web",
+        "ordersOnHere": "Oaspeții pot comanda din meniu. Comenzile se pornesc și se opresc în Restaurant.",
+        "ordersOffHere": "Comenzile din meniu sunt oprite. Se pornesc în Restaurant.",
+        "ordersRestaurantLink": "Deschide Restaurant"
       },
       "guests": {
         "title": "Clienți — Zalmox",
@@ -5297,7 +5321,8 @@
         "guest_app_updated": "Setări aplicație oaspeți",
         "public_site_updated": "Setări pagină publică",
         "public_site_published": "Pagina publică pusă online",
-        "public_site_hidden": "Pagina publică ascunsă"
+        "public_site_hidden": "Pagina publică ascunsă",
+        "menu_orders_updated": "Comenzi din meniu pornite/oprite"
       },
       "location_admin": {
         "unlocked": "Acces deschis la Clădiri și camere",

@@ -42,6 +42,7 @@ export const SETTINGS_SECTION_REDIRECTS: Record<string, string> = {
 export function legacySettingsRedirect(path: string, searchParams: URLSearchParams): string | null {
   const normalized = path.replace(/\/$/, "") || "/";
   if (normalized === "/admin/settings/statistics") return "/admin/settings/team-permissions";
+  if (normalized === "/admin/settings/menu") return "/admin/settings/restaurant";
   if (normalized === "/admin/settings") {
     const section = searchParams.get("section");
     return section ? (SETTINGS_SECTION_REDIRECTS[section] ?? null) : null;
@@ -74,14 +75,6 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
         descriptionKey: "navPhotosDesc",
         href: "/admin/settings/photos",
         matchPath: "/admin/settings/photos",
-        permissionGroup: "pension_settings",
-      },
-      {
-        id: "menu",
-        labelKey: "navMenu",
-        descriptionKey: "navMenuDesc",
-        href: "/admin/settings/menu",
-        matchPath: "/admin/settings/menu",
         permissionGroup: "pension_settings",
       },
     ],
@@ -156,6 +149,20 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
         descriptionKey: "navCheckinDesc",
         href: "/admin/settings/checkin",
         matchPath: "/admin/settings/checkin",
+        permissionGroup: "pension_settings",
+      },
+    ],
+  },
+  {
+    id: "restaurant",
+    labelKey: "navGroupRestaurant",
+    items: [
+      {
+        id: "restaurant",
+        labelKey: "navRestaurant",
+        descriptionKey: "navRestaurantDesc",
+        href: "/admin/settings/restaurant",
+        matchPath: "/admin/settings/restaurant",
         permissionGroup: "pension_settings",
       },
     ],

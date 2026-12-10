@@ -34,6 +34,6 @@ export async function saveMenuAction(raw: unknown): Promise<SaveMenuActionResult
   // The guest app reads the menu from its cache; it reads it fresh after a save.
   updateTag(CACHE_TAGS.menu);
   updateTag(tenantTag(saved.tenantId, CACHE_TAGS.menu));
-  revalidatePath("/admin/settings/menu");
+  revalidatePath("/admin/settings/restaurant");
   return { ok: true };
 }

@@ -502,7 +502,11 @@
         "late_checkout": "Late check-out",
         "taxi": "Taxi"
       },
-      "status": { "pending": "Sent", "seen": "Taken by reception", "done": "Done" }
+      "status": {
+        "pending": "Sent",
+        "seen": "Taken by reception",
+        "done": "Done"
+      }
     },
     "greenStay": {
       "success": "Your request has been recorded. Reception will confirm it.",
@@ -1992,7 +1996,26 @@
           "visibilityAll": "All staff (including operators)"
         },
         "locationUnlockTitle": "Open Buildings and rooms",
-        "locationUnlockDesc": "The owner types their password here; you can then work on buildings and rooms for 2 hours."
+        "locationUnlockDesc": "The owner types their password here; you can then work on buildings and rooms for 2 hours.",
+        "navGroupRestaurant": "Restaurant",
+        "navRestaurant": "Restaurant",
+        "navRestaurantDesc": "The menu (what you serve, when and at what price) and guests' orders, charged to the room.",
+        "restaurant": {
+          "ordersTitle": "Orders from guests",
+          "ordersSectionDesc": "Guests who are staying order from the menu in their app; a delivered order goes on the room bill and is paid at check-out.",
+          "ordersLabel": "Guests can order from the menu",
+          "ordersDesc": "From check-in to check-out, only dishes with a price, available today, during their category's hours.",
+          "saving": "Saving…",
+          "saved": "Saved.",
+          "guestAppOff": "The guest app is off, so for now nobody can order.",
+          "guestAppLink": "Turn on the guest app",
+          "menuEmpty": "The menu has no dishes yet: add them below, then guests can order.",
+          "emailOn": "You get an email for every order.",
+          "emailOff": "You get no email for orders.",
+          "emailLink": "Change in Email",
+          "handleOrders": "Orders are taken, delivered or cancelled in",
+          "handleOrdersLink": "Guest requests"
+        }
       },
       "publicSite": {
         "editor": {
@@ -2975,12 +2998,13 @@
         "quickRequests": "Quick requests",
         "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too.",
         "orders": "Menu orders",
-        "ordersHint": "Guests who are staying order from the menu in the app; a delivered order is charged to the room and paid at check-out.",
-        "ordersEnabled": "Guests can order from the menu, charged to the room",
         "contactOwn": "Guests see the contact written for the app only (below, “A different contact for the guest app only”); what is missing there comes from Property identity:",
         "contactNone": "The app does not use the contact from Property identity; guests see only what you write below:",
         "email": "Email",
-        "website": "Website"
+        "website": "Website",
+        "ordersOnHere": "Guests can order from the menu. Ordering is turned on and off in Restaurant.",
+        "ordersOffHere": "Ordering from the menu is off. It is turned on in Restaurant.",
+        "ordersRestaurantLink": "Open Restaurant"
       },
       "guests": {
         "title": "Guests — Zalmox",
@@ -4836,7 +4860,6 @@
         "pasteLabel": "MRZ lines",
         "pastePlaceholder": "I<UTOD23145890<1233<<<<<<<<<<<\n7408122F1204159UTO<<<<<<<<<<<2\nERIKSSON<<ANNA<MARIA<<<<<<<<<<",
         "parse": "Parse MRZ",
-        "loading": "Loading scanner…",
         "cameraStarting": "Starting camera…",
         "cameraStop": "Stop camera",
         "cameraRetry": "Retry camera",
@@ -5321,7 +5344,8 @@
         "guest_app_updated": "Guest app settings",
         "public_site_updated": "Public site settings",
         "public_site_published": "Public site published",
-        "public_site_hidden": "Public site hidden"
+        "public_site_hidden": "Public site hidden",
+        "menu_orders_updated": "Menu ordering on/off"
       },
       "location_admin": {
         "unlocked": "Buildings and rooms access opened",

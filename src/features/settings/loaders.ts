@@ -15,6 +15,7 @@ import { loadStatisticsReport } from "@/services/statistics";
 import { loadSiteStatistics } from "@/services/statistics-site";
 import { listMediaAssets } from "@/services/media-library";
 import { getMenuForEditing } from "@/services/menu";
+import { getGuestAppSettings } from "@/services/guest-app/settings";
 import { todayIso } from "@/lib/stay-dates";
 import {
   getPublicSiteAdminBundle,
@@ -244,16 +245,25 @@ export async function loadStatisticsReportPage() {
 }
 
 /** The menu as staff edit it, with the site's languages and the food photos to pick from. */
-export async function loadMenuPage() {
-  const [editing, assets, site, country, rules] = await Promise.all([
+/** Settings → Restaurant: the menu, and the switch for ordering from it with what it depends on. */
+export async function loadRestaurantPage() {
+  const [editing, assets, site, country, rules, guestApp, email] = await Promise.all([
     getMenuForEditing(),
     listMediaAssets(),
     getPublicSiteConfigForAdmin().catch(() => null),
     resolveTenantCountryForRequest(),
     getBookingRulesSettings(),
+    getGuestAppSettings(),
+    getEmailSettings().catch(() => DEFAULT_EMAIL_SETTINGS),
   ]);
   const profile = getCountryFiscalProfile(country);
   return {
+    orders: {
+      enabled: guestApp.content.orders?.enabled === true,
+      guestAppEnabled: guestApp.enabled,
+      emailsOn: email.email_enabled && email.email_notify_guest_request,
+      menuHasDishes: editing.menu.some((category) => category.items.length > 0),
+    },
     menu: editing.menu,
     currency: editing.currency,
     // Rates are asked for only where the property charges VAT.
