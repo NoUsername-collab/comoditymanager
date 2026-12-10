@@ -21,10 +21,7 @@ import {
   validateProformaAmount,
 } from "@/domain/invoice/proforma";
 import { sumLedgerPayments } from "@/domain/payments/ledger";
-import {
-  defaultStayInvoiceAmount,
-  splitInvoiceAmount,
-} from "@/domain/invoice/invoice-allocation";
+import { defaultStayInvoiceAmount, splitInvoiceAmount } from "@/domain/invoice/invoice-allocation";
 import { chargesForInvoice, stayInvoiceState } from "@/domain/invoice/stay-charges";
 import { listBookingCharges, markChargesInvoiced } from "@/services/booking-charges";
 import { getBookingById } from "@/services/bookings";

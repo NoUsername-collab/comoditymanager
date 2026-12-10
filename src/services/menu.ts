@@ -11,8 +11,7 @@ import { menuFromRows, type MenuCategory } from "@/domain/menu/types";
  * property) and for the editor (fresh), saved whole by save_guest_menu.
  */
 
-const CATEGORY_COLUMNS =
-  "id, name, note, served_from, served_until, visible, sort_order, vat_rate";
+const CATEGORY_COLUMNS = "id, name, note, served_from, served_until, visible, sort_order, vat_rate";
 const ITEM_COLUMNS =
   "id, category_id, name, description, price_minor, media_asset_id, allergens, tags, available, visible, sort_order, vat_rate";
 

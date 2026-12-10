@@ -199,11 +199,7 @@ export async function loadCheckinWizardContextAction(
       };
     }
 
-    const paymentDefaults = await loadWizardPaymentDefaults(
-      bookingId,
-      amountDue,
-      existingCheckin,
-    );
+    const paymentDefaults = await loadWizardPaymentDefaults(bookingId, amountDue, existingCheckin);
 
     return {
       ok: true,

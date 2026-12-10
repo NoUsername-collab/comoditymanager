@@ -226,7 +226,8 @@ async function loadUninvoicedBookingsForPeriod(
   for (const row of data ?? []) {
     const bookingId = String(row.id);
     const room = row.total_price != null ? Number(row.total_price) : 0;
-    const total = Math.round((Math.max(0, room) + (chargesByBooking.get(bookingId) ?? 0)) * 100) / 100;
+    const total =
+      Math.round((Math.max(0, room) + (chargesByBooking.get(bookingId) ?? 0)) * 100) / 100;
     if (total <= 0) continue;
 
     const invoicedTotal = invoicedTotalsByBooking.get(bookingId) ?? 0;

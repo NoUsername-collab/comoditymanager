@@ -112,14 +112,10 @@ export async function createCheckin(
   const checkinId = checkinRow.id;
   timer.mark("insertCheckin");
 
-  const { checkinPatch } = await bridgeCheckinPaymentToLedger(
-    activeBooking.id,
-    amountDue,
-    {
-      payment_status: data.payment_status,
-      payment_amount_paid: data.payment_amount_paid ?? 0,
-    },
-  );
+  const { checkinPatch } = await bridgeCheckinPaymentToLedger(activeBooking.id, amountDue, {
+    payment_status: data.payment_status,
+    payment_amount_paid: data.payment_amount_paid ?? 0,
+  });
   if (Object.keys(checkinPatch).length > 0) {
     const { error: paymentPatchErr } = await supabase
       .from("checkins")

@@ -34,7 +34,6 @@ export async function setGuestRequestStatusAction(
   return { ok: true };
 }
 
-
 /** Takes a guest's order (preparing) or cancels it while it is open; reception staff only. */
 export async function setGuestOrderStatusAction(
   orderId: string,

@@ -119,8 +119,7 @@ function OrderRow({
         </ul>
         {order.note ? <p className="guest-requests__message">“{order.note}”</p> : null}
         <p className="guest-requests__order-total">
-          {formatMenuPrice(Math.round(order.total * 100), currency, locale)} ·{" "}
-          {tOrders("toRoom")}
+          {formatMenuPrice(Math.round(order.total * 100), currency, locale)} · {tOrders("toRoom")}
         </p>
       </div>
       <div className="guest-requests__side">

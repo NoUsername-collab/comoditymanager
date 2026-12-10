@@ -134,7 +134,11 @@ export async function GuestMenuPanel({
       .map((dish) => ({ id: dish.id, name: dish.name, priceMinor: dish.priceMinor! })),
   );
   return (
-    <GuestMenuOrdering accessCode={ordering.accessCode} currency={ordering.currency} dishes={dishes}>
+    <GuestMenuOrdering
+      accessCode={ordering.accessCode}
+      currency={ordering.currency}
+      dishes={dishes}
+    >
       {panel}
     </GuestMenuOrdering>
   );

@@ -115,7 +115,8 @@ export function buildGuestOrder(
     }
     const { category, item } = hit;
     if (quantity > ORDER_MAX_QUANTITY) return { ok: false, error: { code: "tooMany" } };
-    if (item.priceMinor == null) return { ok: false, error: { code: "notPriced", name: item.name } };
+    if (item.priceMinor == null)
+      return { ok: false, error: { code: "notPriced", name: item.name } };
     if (!item.available) return { ok: false, error: { code: "unavailable", name: item.name } };
     if (!isServedAt(category, options.now)) {
       return {
@@ -141,7 +142,9 @@ export function buildGuestOrder(
 }
 
 export function orderTotal(items: Pick<GuestOrderLine, "quantity" | "unitPrice">[]): number {
-  return roundMoney(items.reduce((sum, line) => sum + roundMoney(line.quantity * line.unitPrice), 0));
+  return roundMoney(
+    items.reduce((sum, line) => sum + roundMoney(line.quantity * line.unitPrice), 0),
+  );
 }
 
 function isStatus(value: unknown): value is GuestOrderStatus {

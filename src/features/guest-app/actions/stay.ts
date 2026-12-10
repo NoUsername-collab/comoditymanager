@@ -259,8 +259,7 @@ async function notifyStaffOfGuestRequest(request: {
 }
 
 export type GuestOrderActionResult =
-  | { ok: true }
-  | { ok: false; error: string; name?: string; hours?: string };
+  { ok: true } | { ok: false; error: string; name?: string; hours?: string };
 
 /** A guest's order from the menu, charged to the room once delivered. */
 export async function placeGuestOrderAction(input: {

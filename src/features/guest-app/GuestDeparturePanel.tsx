@@ -54,7 +54,9 @@ export async function GuestDeparturePanel({
       ) : null}
       {balance != null && balance > 0 ? (
         <p className="guest-app__subtle text-sm">
-          {t("home.departureBalance", { amount: formatMenuPrice(Math.round(balance * 100), currency, locale) })}
+          {t("home.departureBalance", {
+            amount: formatMenuPrice(Math.round(balance * 100), currency, locale),
+          })}
         </p>
       ) : null}
       {paymentVisible && balance != null ? (

@@ -358,11 +358,7 @@ export function GuestAppSettingsForm({
               </div>
             </FormSection>
 
-            <FormSection
-              title={t("orders")}
-              description={t("ordersHint")}
-              defaultOpen={false}
-            >
+            <FormSection title={t("orders")} description={t("ordersHint")} defaultOpen={false}>
               <div className="admin-settings-fields">
                 <label className="pub-settings-section-toggle">
                   <input

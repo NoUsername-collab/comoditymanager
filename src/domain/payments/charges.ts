@@ -43,7 +43,11 @@ function text(raw: unknown): MenuText {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const out: MenuText = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if ((key === "ro" || key === "en" || key === "bg") && typeof value === "string" && value.trim()) {
+    if (
+      (key === "ro" || key === "en" || key === "bg") &&
+      typeof value === "string" &&
+      value.trim()
+    ) {
       out[key] = value.trim();
     }
   }

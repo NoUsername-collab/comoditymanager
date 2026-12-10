@@ -1,10 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireTenantIdForData } from "@/lib/tenant/guards";
-import {
-  orderFromRow,
-  type GuestOrder,
-  type StaffGuestOrder,
-} from "@/domain/guest-app/order";
+import { orderFromRow, type GuestOrder, type StaffGuestOrder } from "@/domain/guest-app/order";
 import { refreshStayPaymentStatus } from "@/services/booking-payments";
 
 /*
