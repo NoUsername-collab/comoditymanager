@@ -54,7 +54,6 @@ export type IssuedInvoiceDocument = {
   vat_breakdown?: InvoiceVatGroup[];
   total: number;
   currency: FiscalCurrency;
-  prices_include_vat: boolean;
   uses_recorded_total: boolean;
   legal_note: string;
 };
@@ -199,7 +198,6 @@ type InvoiceVatInput = {
   country?: TenantCountry;
   vat_enabled?: boolean;
   vat_rate?: number | null;
-  prices_include_vat?: boolean;
 };
 
 type InvoiceHeaderInput = {
@@ -229,7 +227,7 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
  */
 export function summarizeInvoiceVat(
   parts: Array<{ rate: number; amount: number }>,
-  options: { enabled: boolean; pricesIncludeVat: boolean },
+  options: { enabled: boolean },
 ): {
   groups: InvoiceVatGroup[];
   subtotal: number;
@@ -282,8 +280,7 @@ function assembleDocument(
   const profile = getCountryFiscalProfile(country);
   const enabled = input.vat_enabled ?? true;
   const accommodationRate = resolveInvoiceVatRate(country, input.vat_rate);
-  const pricesIncludeVat = input.prices_include_vat ?? true;
-  const options = { enabled, pricesIncludeVat };
+  const options = { enabled };
   const roomRate = enabled ? accommodationRate : 0;
 
   const lines = [
@@ -323,7 +320,6 @@ function assembleDocument(
     vat_breakdown: summary.groups,
     total: summary.total,
     currency: profile.currency,
-    prices_include_vat: pricesIncludeVat,
     uses_recorded_total: extra.uses_recorded_total,
     legal_note: extra.legal_note,
   };

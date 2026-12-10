@@ -50,10 +50,6 @@ export async function updateFiscalBillingSettingsAction(
     const raw = String(formData.get("invoice_vat_rate") ?? "").trim();
     atomicUpdate.invoice_vat_rate = raw ? Number(raw) : null;
   }
-  if (formData.has("invoice_prices_include_vat")) {
-    atomicUpdate.invoice_prices_include_vat =
-      String(formData.get("invoice_prices_include_vat")) === "true";
-  }
 
   // The property address is edited in Identity, not here.
   for (const key of ["fisa_owner_cui", "fisa_tourism_license"] as const) {

@@ -1948,7 +1948,7 @@
           "vatRateDesc": "Official default: {default}% · currency {currency}",
           "vatDisabled": "No VAT",
           "pricesIncludeVat": "Prices include VAT",
-          "pricesIncludeVatDesc": "If yes, room totals are gross; VAT is extracted.",
+          "pricesIncludeVatDesc": "The price a guest sees is the price they pay; the invoice shows how much VAT it contains.",
           "yes": "Yes",
           "no": "No",
           "invoiceNextHint": "Next invoice number is assigned when you issue.",
@@ -1972,7 +1972,8 @@
           "anafEnv": {
             "test": "Test",
             "prod": "Production"
-          }
+          },
+          "pricesIncludeVatAlways": "Yes, always"
         },
         "locationTitle": "Buildings and rooms",
         "genericError": "Error",

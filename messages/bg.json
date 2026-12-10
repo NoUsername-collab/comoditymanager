@@ -1820,7 +1820,7 @@
           "vatRateDesc": "Официално по подразбиране: {default}% · валута {currency}",
           "vatDisabled": "Без ДДС",
           "pricesIncludeVat": "Цените включват ДДС",
-          "pricesIncludeVatDesc": "Ако да, сумите са бруто; ДДС се изважда.",
+          "pricesIncludeVatDesc": "Цената, която гостът вижда, е цената, която плаща; фактурата показва колко ДДС съдържа.",
           "yes": "Да",
           "no": "Не",
           "invoiceNextHint": "Следващият номер се задава при издаване.",
@@ -1844,7 +1844,8 @@
           "anafEnv": {
             "test": "Тест",
             "prod": "Продукция"
-          }
+          },
+          "pricesIncludeVatAlways": "Да, винаги"
         },
         "locationTitle": "Сгради и стаи",
         "genericError": "Error",

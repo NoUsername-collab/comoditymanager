@@ -47,7 +47,6 @@ export type BookingRulesSettings = {
   invoiceSellerRegCom: string | null;
   invoiceVatEnabled: boolean;
   invoiceVatRate: number | null;
-  invoicePricesIncludeVat: boolean;
   childPolicy: ChildPolicy;
 };
 
@@ -68,7 +67,6 @@ export const DEFAULT_BOOKING_RULES: BookingRulesSettings = {
   invoiceSellerRegCom: null,
   invoiceVatEnabled: true,
   invoiceVatRate: null,
-  invoicePricesIncludeVat: true,
   childPolicy: DEFAULT_CHILD_POLICY,
 };
 
@@ -191,10 +189,6 @@ export function parseBookingRulesRow(
       row.invoice_vat_rate != null && row.invoice_vat_rate !== ""
         ? Math.min(100, Math.max(0, Number(row.invoice_vat_rate)))
         : null,
-    invoicePricesIncludeVat:
-      row.invoice_prices_include_vat != null
-        ? Boolean(row.invoice_prices_include_vat)
-        : DEFAULT_BOOKING_RULES.invoicePricesIncludeVat,
     childPolicy: parseChildPolicyRow(row),
   };
 }

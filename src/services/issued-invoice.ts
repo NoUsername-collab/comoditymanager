@@ -127,7 +127,6 @@ function mapInvoiceRow(row: Record<string, unknown>): IssuedInvoiceRecord {
       : undefined,
     total: Number(row.total),
     currency,
-    prices_include_vat: vatAmount > 0 ? true : true,
     uses_recorded_total: false,
     legal_note: "",
   };
@@ -287,7 +286,6 @@ export async function issueBookingInvoice(
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   };
 
   const invoiceCharges = split.includeCharges ? chargesForInvoice(charges, localeTag) : [];
@@ -469,7 +467,6 @@ export async function previewBookingInvoice(
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   };
 
   const invoiceCharges = split.includeCharges ? chargesForInvoice(charges, localeTag) : [];

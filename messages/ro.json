@@ -1927,7 +1927,7 @@
           "vatRateDesc": "Cota legală: {default}% · moneda {currency}",
           "vatDisabled": "Fără TVA",
           "pricesIncludeVat": "Prețurile includ TVA",
-          "pricesIncludeVatDesc": "Dacă da, prețul camerei conține deja TVA-ul (îl calculăm din total).",
+          "pricesIncludeVatDesc": "Prețul pe care îl vede oaspetele e cel pe care îl plătește; factura arată cât TVA conține.",
           "yes": "Da",
           "no": "Nu",
           "invoiceNextHint": "Următorul număr de factură se alocă automat la emitere.",
@@ -1951,7 +1951,8 @@
           "anafEnv": {
             "test": "Test",
             "prod": "Real"
-          }
+          },
+          "pricesIncludeVatAlways": "Da, mereu"
         },
         "genericError": "Eroare",
         "domainsTitle": "Domenii și adresa site-ului",

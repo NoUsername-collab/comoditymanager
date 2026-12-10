@@ -217,13 +217,13 @@ type VatBreakdown = {
   gross: number;
   rate: number;
   enabled: boolean;
-  pricesIncludeVat: boolean;
 };
 
+/** The VAT inside an amount: prices are what the guest pays, VAT included (migration 134). */
 export function computeVatBreakdown(
   amount: number,
   ratePercent: number,
-  options: { enabled: boolean; pricesIncludeVat: boolean },
+  options: { enabled: boolean },
 ): VatBreakdown {
   const rounded = Math.round(amount * 100) / 100;
   if (!options.enabled || ratePercent <= 0) {
@@ -233,35 +233,13 @@ export function computeVatBreakdown(
       gross: rounded,
       rate: 0,
       enabled: false,
-      pricesIncludeVat: options.pricesIncludeVat,
     };
   }
 
-  if (options.pricesIncludeVat) {
-    const gross = rounded;
-    const net = Math.round((gross / (1 + ratePercent / 100)) * 100) / 100;
-    const vat = Math.round((gross - net) * 100) / 100;
-    return {
-      net,
-      vat,
-      gross,
-      rate: ratePercent,
-      enabled: true,
-      pricesIncludeVat: true,
-    };
-  }
-
-  const net = rounded;
-  const vat = Math.round(net * (ratePercent / 100) * 100) / 100;
-  const gross = Math.round((net + vat) * 100) / 100;
-  return {
-    net,
-    vat,
-    gross,
-    rate: ratePercent,
-    enabled: true,
-    pricesIncludeVat: false,
-  };
+  const gross = rounded;
+  const net = Math.round((gross / (1 + ratePercent / 100)) * 100) / 100;
+  const vat = Math.round((gross - net) * 100) / 100;
+  return { net, vat, gross, rate: ratePercent, enabled: true };
 }
 
 type FiscalSellerSnapshot = {

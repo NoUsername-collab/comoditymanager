@@ -140,7 +140,7 @@ describe("VAT per rate", () => {
         { rate: 11, amount: 37 },
         { rate: 21, amount: 90 },
       ],
-      { enabled: true, pricesIncludeVat: true },
+      { enabled: true },
     );
     expect(summary.groups).toEqual([
       { rate: 11, net: 393.69, vat: 43.31, gross: 437 },
@@ -157,7 +157,7 @@ describe("VAT per rate", () => {
         { rate: 11, amount: 400 },
         { rate: 21, amount: 90 },
       ],
-      { enabled: false, pricesIncludeVat: true },
+      { enabled: false },
     );
     expect(summary.groups).toHaveLength(1);
     expect(summary.vat_amount).toBe(0);
@@ -182,7 +182,6 @@ describe("VAT per rate", () => {
       country: "RO",
       vat_enabled: true,
       vat_rate: 11,
-      prices_include_vat: true,
       target_amount: 400,
       invoice_kind: "final",
       charges: [

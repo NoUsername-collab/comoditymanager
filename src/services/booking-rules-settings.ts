@@ -27,7 +27,6 @@ const BOOKING_RULES_SELECT = [
   "invoice_seller_reg_com",
   "invoice_vat_enabled",
   "invoice_vat_rate",
-  "invoice_prices_include_vat",
   "child_max_age",
   "infant_max_age",
   "children_share_bed",
@@ -117,9 +116,6 @@ export async function updateBookingRulesSettings(
   }
   if (input.invoiceVatRate !== undefined) {
     update.invoice_vat_rate = input.invoiceVatRate;
-  }
-  if (input.invoicePricesIncludeVat !== undefined) {
-    update.invoice_prices_include_vat = input.invoicePricesIncludeVat;
   }
   if (input.childPolicy !== undefined) {
     update.child_max_age = input.childPolicy.childMaxAge;

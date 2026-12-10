@@ -99,7 +99,6 @@ function documentFromInvoiceRow(row: JobRow): IssuedInvoiceDocument | null {
       : undefined,
     total: Number(row.total ?? 0),
     currency,
-    prices_include_vat: true,
     uses_recorded_total: false,
     legal_note: "",
   };

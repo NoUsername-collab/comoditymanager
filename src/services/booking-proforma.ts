@@ -103,7 +103,6 @@ function mapProformaRow(row: Record<string, unknown>): ProformaRecord {
       : undefined,
     total: Number(row.total),
     currency,
-    prices_include_vat: true,
     uses_recorded_total: true,
     legal_note: "",
   };
@@ -242,7 +241,6 @@ export async function issueBookingProforma(
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 
   const proformaSequence = nextProformaSequence(existingProformas);
@@ -367,7 +365,6 @@ export async function previewBookingProforma(
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 }
 
@@ -469,7 +466,6 @@ export async function convertProformaToInvoice(
     country: tenantCountry,
     vat_enabled: bookingRules.invoiceVatEnabled,
     vat_rate: bookingRules.invoiceVatRate,
-    prices_include_vat: bookingRules.invoicePricesIncludeVat,
   });
 
   const { data: inserted, error: insertError } = await supabase
