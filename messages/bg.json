@@ -1403,13 +1403,13 @@
         "overviewTagline": "Конфигурирайте панела, операциите и каналите за гости",
         "overviewIntro": "Какво остава да се направи и накратко докъде сте. Всички секции са в менюто.",
         "completionPublicDraft": "Публичен сайт: непубликуван (чернова)",
-        "identityPreviewLabel": "Как се показва идентичността",
-        "identityPreviewEmail": "Подател на имейл",
-        "identityPreviewEmailFallback": "contact@domain.bg",
-        "appearanceAdminHint": "Темата на админ се прилага в панела. Публичният сайт има собствена тема — виж Публичен сайт.",
+        "identityPreviewLabel": "Как изглежда на публичния сайт",
+        "identityPreviewEmail": "Изпращач на имейл",
+        "identityPreviewEmailFallback": "contact@guesthouse.com",
+        "appearanceAdminHint": "Тази тема се прилага към админ панела (Gantt, рецепция). Посетителите виждат темата в Публичен сайт.",
         "appearanceModeDay": "Ден",
         "appearanceModeNight": "Нощ",
-        "appearancePublicLink": "Конфигурирай публичен сайт",
+        "appearancePublicLink": "Тема публичен сайт",
         "appearancePreviewAdmin": "Админ панел",
         "appearancePreviewPublic": "Фрагмент от публичния сайт",
         "appearancePreviewPublicLead": "Настаняване",
@@ -1443,15 +1443,8 @@
         "unsavedChanges": "Имате незапазени промени.",
         "savedGeneric": "Настройките са запазени.",
         "savedAppearance": "Темата на панела е запазена.",
-        "identityPreviewLabel": "Как изглежда на публичния сайт",
         "asOnSite": "Така изглежда на сайта",
         "seeEffectPreview": "Виж живия сайт",
-        "identityPreviewEmail": "Изпращач на имейл",
-        "identityPreviewEmailFallback": "contact@guesthouse.com",
-        "appearanceAdminHint": "Тази тема се прилага към админ панела (Gantt, рецепция). Посетителите виждат темата в Публичен сайт.",
-        "appearancePublicLink": "Тема публичен сайт",
-        "appearanceModeDay": "Ден",
-        "appearanceModeNight": "Нощ",
         "navAppearance": "Моят панел",
         "navAppearanceDesc": "Цветове на панела и размер на екрана",
         "navBooking": "Резервации и цени",
@@ -1483,10 +1476,10 @@
         "descriptionOperator": "Какво можете да промените за обекта според ролята си.",
         "descriptionAdmin": "Обектът, стаите, резервациите, каналите и екипът.",
         "saved": "Theme saved.",
-        "locationLocked": "Сгради и стаи са заключени.",
+        "locationLocked": "Сградите и стаите се променят само със съгласието на собственика: той отваря достъпа за 2 часа с паролата си, по-долу.",
         "locationForbidden": "This section requires unlock.",
         "roleForbidden": "Нямате право да отворите тази секция от настройките.",
-        "locationClosed": "Администрацията на локацията е заключена за администратори от екипа (сесията от 2 часа е изтекла или е затворена ръчно).",
+        "locationClosed": "Достъпът до Сгради и стаи е затворен (минаха 2-та часа или собственикът го затвори). Собственикът може да го отвори отново с паролата си, по-долу.",
         "locationClosedOwner": "Катинчарът за екипа е затворен. Като собственик, достъпът ти до конфигурация остава отворен.",
         "notConfigured": "Property settings are not configured yet.",
         "property": "Property",
@@ -1562,7 +1555,7 @@
           "saved": "Запазено",
           "saveError": "Грешка при запис",
           "notifyGuestRequest": "Заявки от приложението за гости",
-          "notifyGuestRequestDesc": "Имейл за всяка нова заявка: кърпи, почистване, съобщение."
+          "notifyGuestRequestDesc": "Имейл за всяка нова заявка (кърпи, почистване, съобщение) и за всяка поръчка от менюто."
         },
         "teamPermissions": {
           "intro": "Собственикът винаги има пълен достъп. Настройте правата на админ и рецепционист.",
@@ -1731,7 +1724,8 @@
           "checkoutBlockUnpaidDesc": "Не позволява напускане, докато не е платено",
           "allowPostCheckoutEdits": "Редакции след check-out",
           "allowPostCheckoutEditsDesc": "Когато е изключено, само owner може да променя часове, дати или да отмени check-out след затваряне на престоя.",
-          "touristSheetAddress": "Адрес на имота"
+          "touristSheetAddress": "Адрес на имота",
+          "cnpRuleRo": "В Румъния формулярът за заетост (OPANAF 381/2026) изисква CNP на госта или, ако няма такъв, серията и номера на документа за самоличност."
         },
         "booking": {
           "saved": "Настройките са запазени",
@@ -1774,7 +1768,7 @@
           "policyType": "Тип политика",
           "policyTypeDesc": "Показва се на страницата Условия и при потвърждение",
           "policyFlexible": "Гъвкава — безплатна анулация по всяко време",
-          "policyModerate": "Умерена — безплатна X дни преди настаняване",
+          "policyModerate": "Умерена — безплатна до {days, plural, one {# ден} other {# дни}} преди настаняване",
           "policyStrict": "Строга — без възстановяване",
           "policyCustom": "Персонализиран текст",
           "policyDays": "Дни преди настаняване",
@@ -1868,7 +1862,9 @@
           "visibilityAll": "Целият екип (вкл. оператори)"
         },
         "domainsTitle": "Домейни и сайт",
-        "roleOwner": "Собственик"
+        "roleOwner": "Собственик",
+        "locationUnlockTitle": "Отвори Сгради и стаи",
+        "locationUnlockDesc": "Собственикът въвежда паролата си тук; след това можете да работите 2 часа по сградите и стаите."
       },
       "publicSite": {
         "editor": {
@@ -2851,7 +2847,11 @@
         "quickRequestsHint": "Бутоните, които гостите натискат за най-честите неща. Свободно съобщение могат да пишат винаги.",
         "orders": "Поръчки от менюто",
         "ordersHint": "Настанените гости поръчват от менюто в приложението; доставената поръчка се начислява към стаята и се плаща при напускане.",
-        "ordersEnabled": "Гостите могат да поръчват от менюто, към сметката на стаята"
+        "ordersEnabled": "Гостите могат да поръчват от менюто, към сметката на стаята",
+        "contactOwn": "Гостите виждат контакта, написан само за приложението (по-долу, „Друг контакт само за приложението за гости“); каквото липсва там, идва от Идентичност на обекта:",
+        "contactNone": "Приложението не използва контакта от Идентичност на обекта; гостите виждат само написаното по-долу:",
+        "email": "Имейл",
+        "website": "Уебсайт"
       },
       "guests": {
         "filterReturning": "Завръщащи се",

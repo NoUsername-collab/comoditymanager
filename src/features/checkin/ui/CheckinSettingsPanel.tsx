@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import "@/features/checkin/ui/import-checkin-styles";
 import { updateCheckinSettingsAction } from "@/features/checkin/actions";
 import type { CheckinSettings } from "@/domain/checkin/types";
+import type { TenantCountry } from "@/domain/fiscal/country-fiscal-profile";
 import { settingsPartialChanged, useSettingsSaveFeedback } from "@/hooks/useSettingsSaveFeedback";
 import { useSettingsDraft } from "@/hooks/useSettingsDraft";
 import { SettingsDraftSaveBar } from "@/components/admin/settings/SettingsDraftSaveBar";
@@ -12,6 +13,8 @@ import { SettingRow } from "@/components/admin/settings/SettingRow";
 
 type Props = {
   settings: CheckinSettings;
+  /** The property's country, for what its law asks of the identity data. */
+  country: TenantCountry;
 };
 
 /** Number field kept in the page draft; it is saved with the bottom bar. */
@@ -51,7 +54,7 @@ function appendFormValue(fd: FormData, key: string, value: unknown) {
   fd.set(key, String(value));
 }
 
-export function CheckinSettingsPanel({ settings: initial }: Props) {
+export function CheckinSettingsPanel({ settings: initial, country }: Props) {
   const t = useTranslations("admin.pages.settings.checkin");
   const { notifySuccess, notifyError } = useSettingsSaveFeedback();
   const [settings, setSettings] = useState<CheckinSettings>(initial);
@@ -141,7 +144,12 @@ export function CheckinSettingsPanel({ settings: initial }: Props) {
           </select>
         </SettingRow>
 
-        <SettingRow label={t("cnpRule")} description={t("cnpRuleDesc")}>
+        <SettingRow
+          label={t("cnpRule")}
+          description={
+            country === "RO" ? `${t("cnpRuleDesc")} ${t("cnpRuleRo")}` : t("cnpRuleDesc")
+          }
+        >
           <select
             className="checkin-field__input"
             value={view.checkin_cnp_rule}

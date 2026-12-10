@@ -218,7 +218,9 @@ export function BookingRulesSettingsPanel({ settings: initial, locale }: Props) 
           }
         >
           <option value="flexible">{t("policyFlexible")}</option>
-          <option value="moderate">{t("policyModerate")}</option>
+          <option value="moderate">
+            {t("policyModerate", { days: view.cancellationPolicyDays })}
+          </option>
           <option value="strict">{t("policyStrict")}</option>
           <option value="custom">{t("policyCustom")}</option>
         </select>

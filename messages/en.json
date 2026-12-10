@@ -1530,13 +1530,13 @@
         "overviewTagline": "Configure your dashboard, operations, and guest channels",
         "overviewIntro": "What is left to do, and where things stand. Every section is in the menu.",
         "completionPublicDraft": "Public site: unpublished (draft)",
-        "identityPreviewLabel": "How identity appears",
+        "identityPreviewLabel": "As shown on the public site",
         "identityPreviewEmail": "Email sender",
-        "identityPreviewEmailFallback": "contact@yourdomain.ro",
-        "appearanceAdminHint": "Admin theme applies in the dashboard. The public site has its own theme — see Public site.",
+        "identityPreviewEmailFallback": "contact@guesthouse.com",
+        "appearanceAdminHint": "This theme applies to the admin panel (Gantt, reception). Visitors see the theme under Public site.",
         "appearanceModeDay": "Day",
         "appearanceModeNight": "Night",
-        "appearancePublicLink": "Configure public site",
+        "appearancePublicLink": "Public site theme",
         "appearancePreviewAdmin": "Admin panel",
         "appearancePreviewPublic": "Public site snippet",
         "appearancePreviewPublicLead": "Guesthouse stay",
@@ -1570,15 +1570,8 @@
         "unsavedChanges": "You have unsaved changes.",
         "savedGeneric": "Settings saved.",
         "savedAppearance": "Dashboard theme saved.",
-        "identityPreviewLabel": "As shown on the public site",
         "asOnSite": "As it appears on the site",
         "seeEffectPreview": "View live site",
-        "identityPreviewEmail": "Email sender",
-        "identityPreviewEmailFallback": "contact@guesthouse.com",
-        "appearanceAdminHint": "This theme applies to the admin panel (Gantt, reception). Visitors see the theme under Public site.",
-        "appearancePublicLink": "Public site theme",
-        "appearanceModeDay": "Day",
-        "appearanceModeNight": "Night",
         "navAppearance": "My panel",
         "navAppearanceDesc": "Panel colours and screen size",
         "navBooking": "Bookings & pricing",
@@ -1610,10 +1603,10 @@
         "descriptionOperator": "What you can change for the property, by your role.",
         "descriptionAdmin": "Your property, rooms, bookings, channels and team.",
         "saved": "Theme saved.",
-        "locationLocked": "Buildings and rooms are locked.",
+        "locationLocked": "Buildings and rooms change only with the owner's consent: they open access for 2 hours with their password, below.",
         "locationForbidden": "This section requires unlock.",
         "roleForbidden": "You do not have permission to open this settings section.",
-        "locationClosed": "Buildings and rooms are closed to hired administrators (the 2-hour access ended or was closed).",
+        "locationClosed": "Access to Buildings and rooms has closed (the 2 hours passed or the owner closed it). The owner can open it again with their password, below.",
         "locationClosedOwner": "The team lock is closed. As the owner, your access to configuration stays open.",
         "notConfigured": "Property settings are not configured yet.",
         "property": "Property",
@@ -1690,7 +1683,7 @@
           "saved": "Saved",
           "saveError": "Save error",
           "notifyGuestRequest": "Guest app requests",
-          "notifyGuestRequestDesc": "An email for each new request: towels, cleaning, a message."
+          "notifyGuestRequestDesc": "An email for each new request (towels, cleaning, a message) and each menu order."
         },
         "teamPermissions": {
           "intro": "Owner always has full access. Adjust what employed admin and receptionist can do.",
@@ -1859,7 +1852,8 @@
           "deposit": "Security deposit",
           "depositDesc": "Require deposit at check-in",
           "depositAmount": "Deposit amount",
-          "touristSheetAddress": "Property address"
+          "touristSheetAddress": "Property address",
+          "cnpRuleRo": "In Romania, the occupancy form (OPANAF 381/2026) asks for the guest's CNP or, if they have none, the series and number of their identity document."
         },
         "booking": {
           "saved": "Settings saved",
@@ -1902,7 +1896,7 @@
           "policyType": "Policy type",
           "policyTypeDesc": "Shown on Terms page and at confirmation",
           "policyFlexible": "Flexible — free cancellation anytime",
-          "policyModerate": "Moderate — free up to X days before",
+          "policyModerate": "Moderate — free up to {days, plural, one {# day} other {# days}} before",
           "policyStrict": "Strict — non-refundable",
           "policyCustom": "Custom text",
           "policyDays": "Days before check-in",
@@ -1995,7 +1989,9 @@
           "visibilityOwner": "Owner only",
           "visibilityAdmin": "Owner + admins",
           "visibilityAll": "All staff (including operators)"
-        }
+        },
+        "locationUnlockTitle": "Open Buildings and rooms",
+        "locationUnlockDesc": "The owner types their password here; you can then work on buildings and rooms for 2 hours."
       },
       "publicSite": {
         "editor": {
@@ -2979,7 +2975,11 @@
         "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too.",
         "orders": "Menu orders",
         "ordersHint": "Guests who are staying order from the menu in the app; a delivered order is charged to the room and paid at check-out.",
-        "ordersEnabled": "Guests can order from the menu, charged to the room"
+        "ordersEnabled": "Guests can order from the menu, charged to the room",
+        "contactOwn": "Guests see the contact written for the app only (below, “A different contact for the guest app only”); what is missing there comes from Property identity:",
+        "contactNone": "The app does not use the contact from Property identity; guests see only what you write below:",
+        "email": "Email",
+        "website": "Website"
       },
       "guests": {
         "title": "Guests — Zalmox",

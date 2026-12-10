@@ -97,6 +97,13 @@ export function GuestAppSettingsForm({
   const dirty = JSON.stringify(studioDraftToGuestAppSettings(draft)) !== initialSnapshot.current;
   useSettingsUnsavedWarning(dirty && !pending && !readOnly);
 
+  // The app shows a contact written for it alone before the one in Property identity.
+  const hasOwnContact = Boolean(
+    draft.hotelPhone.trim() || draft.hotelEmail.trim() || draft.address.trim(),
+  );
+  // Opened once, when the page loads with such a contact, so clearing a field does not shut it.
+  const [ownContactOnLoad] = useState(hasOwnContact);
+
   function patchDraft(partial: Partial<GuestAppStudioDraft>) {
     setDraft((d) => ({ ...d, ...partial }));
   }
@@ -199,7 +206,13 @@ export function GuestAppSettingsForm({
                     address={
                       draft.address.trim() || (draft.usePrimaryContact ? primaryAddress : null)
                     }
-                    lead={t("contactFromIdentity")}
+                    lead={
+                      hasOwnContact
+                        ? t("contactOwn")
+                        : draft.usePrimaryContact
+                          ? t("contactFromIdentity")
+                          : t("contactNone")
+                    }
                   />
                 </div>
                 <label className="admin-settings-fields__full">
@@ -219,13 +232,16 @@ export function GuestAppSettingsForm({
                   />
                 </label>
                 <label className="admin-settings-fields__full">
-                  <span>Website</span>
+                  <span>{t("website")}</span>
                   <input
                     value={draft.website}
                     onChange={(e) => patchDraft({ website: e.target.value })}
                   />
                 </label>
-                <details className="admin-settings-fields__full identity-contact-override">
+                <details
+                  className="admin-settings-fields__full identity-contact-override"
+                  open={ownContactOnLoad || undefined}
+                >
                   <summary>{t("contactOverrideTitle")}</summary>
                   <div className="admin-settings-fields admin-settings-fields--2col">
                     <label className="pub-settings-section-toggle admin-settings-fields__full">
@@ -251,7 +267,7 @@ export function GuestAppSettingsForm({
                       />
                     </label>
                     <label>
-                      <span>Email</span>
+                      <span>{t("email")}</span>
                       <input
                         type="email"
                         value={draft.hotelEmail}

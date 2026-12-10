@@ -27,7 +27,7 @@ export function AdminLocationUnlockForm({ isOwner = false }: { isOwner?: boolean
         }
       }}
     >
-      <p className="text-sm text-zinc-600">
+      <p className="admin-settings-hint">
         {tPage.rich("hintHtml", { strong: (chunks) => <strong>{chunks}</strong> })}
       </p>
       <label className="block text-sm">
@@ -41,7 +41,7 @@ export function AdminLocationUnlockForm({ isOwner = false }: { isOwner?: boolean
         />
       </label>
       {error && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="settings-alerts__item settings-alerts__item--error" role="alert">
           {error}
         </p>
       )}
