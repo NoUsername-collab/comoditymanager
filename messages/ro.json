@@ -300,7 +300,7 @@
       "phone": "Telefon",
       "email": "Email",
       "website": "Web",
-      "servicesNote": "Lista de mai jos e informativă. Mesajul de sus ajunge pe fișa sejurului.",
+      "servicesNote": "Mai jos e ce oferă proprietatea. Ce ceri de sus ajunge direct la recepție.",
       "wifiNetwork": "Rețea Wi-Fi",
       "wifiPassword": "Parolă Wi-Fi",
       "checkinBody": "Check-in online pentru {name} — formular demo. La recepție veți completa datele oficiale.",
@@ -4448,7 +4448,8 @@
       "publicSiteVersionConflict": "Altcineva a salvat pagina între timp. Reîncarcă: îți păstrăm modificările peste versiunea lor, apoi poți salva.",
       "identityLogoInvalid": "Logo-ul nu are o adresă validă. Încarcă-l din nou sau scoate-l, apoi salvează.",
       "identitySettingsMissing": "Nu am găsit setările proprietății. Reîncarcă pagina și încearcă din nou.",
-      "genericError": "Nu am putut salva. Verifică conexiunea și încearcă din nou; dacă se repetă, scrie-ne la suport."
+      "genericError": "Nu am putut salva. Verifică conexiunea și încearcă din nou; dacă se repetă, scrie-ne la suport.",
+      "invalidUrl": "Adresa web nu e validă. Scrie-o ca pe site, de exemplu https://pensiunea-mea.ro."
     },
     "availabilityLightSummary": {
       "minFree": "Minim liber",

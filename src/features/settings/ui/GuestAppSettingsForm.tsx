@@ -352,10 +352,7 @@ export function GuestAppSettingsForm({
                         })
                       }
                     />
-                    <span>
-                      <span aria-hidden="true">{GUEST_REQUEST_ICONS[kind]}</span>{" "}
-                      {tRequests(`kind.${kind}`)}
-                    </span>
+                    <span>{`${GUEST_REQUEST_ICONS[kind]} ${tRequests(`kind.${kind}`)}`}</span>
                   </label>
                 ))}
               </div>

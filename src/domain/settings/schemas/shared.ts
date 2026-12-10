@@ -13,16 +13,35 @@ export const optionalEmailSchema = z
   .union([z.literal(""), z.null(), z.string().email().max(254)])
   .transform((v) => (v === "" || v === null ? null : v));
 
-export const optionalUrlSchema = z
-  .union([
-    z.literal(""),
-    z.null(),
-    z
-      .string()
-      .max(2048)
-      .refine((v) => isSafeHttpUrl(v), { message: "invalid_url" }),
-  ])
-  .transform((v) => (v === "" || v === null ? null : v));
+/**
+ * An address typed the way owners read it ("www.casa.ro", "casa.ro/rezervari")
+ * gets https:// in front; anything with a scheme of its own is left as it is,
+ * so only http(s) passes the check below.
+ */
+export function withHttpScheme(raw: string): string {
+  const v = raw.trim();
+  if (
+    !v ||
+    /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ||
+    /^(javascript|data|vbscript|mailto|tel|file):/i.test(v)
+  )
+    return v;
+  return /^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+(:\d+)?([/?#]\S*)?$/u.test(v) ? `https://${v}` : v;
+}
+
+export const optionalUrlSchema = z.preprocess(
+  (v) => (typeof v === "string" ? withHttpScheme(v) : v),
+  z
+    .union([
+      z.literal(""),
+      z.null(),
+      z
+        .string()
+        .max(2048)
+        .refine((v) => isSafeHttpUrl(v), { message: "invalid_url" }),
+    ])
+    .transform((v) => (v === "" || v === null ? null : v)),
+);
 
 const safeNavHrefSchema = z
   .string()

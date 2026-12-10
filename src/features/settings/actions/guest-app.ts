@@ -1,7 +1,7 @@
 "use server";
 
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { localeRedirect as redirect } from "@/i18n/server-redirect";
 import { parseGuestAppSettingsInput } from "@/domain/settings/schemas/guest-app";
 import { upsertGuestAppSettingsImpl } from "@/services/guest-app/mutations";
@@ -27,10 +27,16 @@ export async function saveGuestAppSettingsAction(
 
     const parsed = parseGuestAppSettingsInput(input);
     if (!parsed.ok) {
-      return { ok: false, error: parsed.error };
+      // A web address is the one field owners get wrong in ways we cannot fix for them.
+      return {
+        ok: false,
+        error: parsed.error.includes("invalid_url") ? t("invalidUrl") : parsed.error,
+      };
     }
 
     await upsertGuestAppSettingsImpl(tenant.id, parsed.data);
+    // Guests read the settings through a cache; without this they would see the change only minutes later.
+    updateTag(`tenant-${tenant.id}-guest-app-settings`);
 
     revalidatePath("/admin/settings/guest-app");
     revalidatePath("/stay", "layout");

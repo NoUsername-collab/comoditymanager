@@ -32,7 +32,11 @@ const ids = (ctx: GuestAppResolvedContext): GuestAppFeatureId[] =>
 
 describe("the sections a guest sees", () => {
   it("leaves out a section with nothing in it yet", () => {
-    expect(ids(context())).toEqual(["online_checkin"]);
+    expect(ids(context())).toEqual(["online_checkin", "services"]);
+  });
+
+  it("always shows Services, where a guest asks reception for things, even with no services listed", () => {
+    expect(ids(context({ services: [] }))).toContain("services");
   });
 
   it("brings a section in once it has content", () => {
@@ -44,7 +48,7 @@ describe("the sections a guest sees", () => {
           hotel: { phone: "+40 700 000 000" },
         }),
       ),
-    ).toEqual(["hotel_info", "online_checkin", "wifi", "travel_tips"]);
+    ).toEqual(["hotel_info", "online_checkin", "wifi", "services", "travel_tips"]);
   });
 
   it("shows the menu once it has a dish, after the facilities", () => {
@@ -53,6 +57,7 @@ describe("the sections a guest sees", () => {
       "online_checkin",
       "facilities",
       "dining",
+      "services",
     ]);
   });
 

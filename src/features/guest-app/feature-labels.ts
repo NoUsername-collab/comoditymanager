@@ -91,7 +91,8 @@ export function isGuestFeatureReady(
     case "facilities":
       return ctx.facilities.length > 0;
     case "services":
-      return ctx.services.length > 0;
+      // Where guests ask reception for things: always of use, with or without a list of services.
+      return true;
     case "dining":
       return ctx.menu.length > 0;
     case "online_checkin":

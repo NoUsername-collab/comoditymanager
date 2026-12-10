@@ -325,7 +325,7 @@
       "phone": "Phone",
       "email": "Email",
       "website": "Website",
-      "servicesNote": "The list below is informational. The message above lands on your stay file.",
+      "servicesNote": "Below is what the property offers. What you ask for above goes straight to reception.",
       "wifiNetwork": "Wi-Fi network",
       "wifiPassword": "Wi-Fi password",
       "checkinBody": "Online check-in for {name} — demo form. Official details will be completed at reception.",
@@ -4464,7 +4464,8 @@
       "publicSiteVersionConflict": "Someone else saved the page in the meantime. Reload: we keep your changes on top of their version, then you can save.",
       "identityLogoInvalid": "The logo address is not valid. Upload it again or remove it, then save.",
       "identitySettingsMissing": "Property settings were not found. Reload the page and try again.",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "invalidUrl": "The web address isn't valid. Write it as it appears online, for example https://my-guesthouse.com."
     },
     "availabilityLightSummary": {
       "minFree": "Minimum free",

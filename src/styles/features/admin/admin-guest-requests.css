@@ -11,7 +11,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--admin-text-muted, #71717a);
+  color: var(--text-muted, #71717a);
 }
 
 .guest-requests__list {
@@ -28,10 +28,10 @@
   gap: 0.75rem 1rem;
   align-items: center;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--admin-border, #e4e4e7);
+  border: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
   border-left-width: 4px;
   border-radius: 0.6rem;
-  background: var(--admin-surface, #fff);
+  background: var(--surface, #fff);
 }
 
 .guest-requests__item--pending {
@@ -54,7 +54,7 @@
 
 .guest-requests__guest {
   font-size: 0.8rem;
-  color: var(--admin-text-muted, #71717a);
+  color: var(--text-muted, #71717a);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -84,7 +84,7 @@
 .guest-requests__age {
   margin: 0;
   font-size: 0.75rem;
-  color: var(--admin-text-muted, #71717a);
+  color: var(--text-muted, #71717a);
 }
 
 .guest-requests__age--late {
@@ -109,7 +109,7 @@
   margin: 0;
   padding: 1.5rem 0;
   text-align: center;
-  color: var(--admin-text-muted, #71717a);
+  color: var(--text-muted, #71717a);
 }
 
 @media (max-width: 640px) {
@@ -129,4 +129,43 @@
 /* On a stay's file the rows are already in a card: buttons sit with the date. */
 .bd-guest-requests__meta .guest-requests__actions {
   justify-content: flex-end;
+}
+
+.guest-requests__item {
+  color: var(--text, inherit);
+}
+
+.guest-requests__btn {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 0.45rem;
+  border: 1px solid var(--admin-panel-border, var(--border, #e4e4e7));
+  background: transparent;
+  color: var(--text, #18181b);
+  cursor: pointer;
+}
+
+.guest-requests__btn:hover:not(:disabled) {
+  background: var(--surface-2, color-mix(in srgb, currentColor 8%, transparent));
+}
+
+.guest-requests__btn--primary {
+  border-color: transparent;
+  background: var(--admin-btn-primary-bg, var(--admin-accent, #059669));
+  color: var(--admin-btn-primary-text, #fff);
+}
+
+.guest-requests__btn--primary:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--admin-btn-primary-bg, var(--admin-accent, #059669)) 88%,
+    black
+  );
+}
+
+.guest-requests__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

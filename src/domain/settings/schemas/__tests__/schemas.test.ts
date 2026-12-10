@@ -3,6 +3,7 @@ import { parseGuestAppSettingsInput } from "@/domain/settings/schemas/guest-app"
 import { parsePublicSiteSettingsInput } from "@/domain/settings/schemas/public-site";
 import { parseEmailSettingsPartial } from "@/domain/settings/schemas/email";
 import { DEFAULT_GUEST_APP_SETTINGS } from "@/domain/guest-app/defaults";
+import { withHttpScheme } from "@/domain/settings/schemas/shared";
 
 const emptyBookingNotice = {
   enabled: true,
@@ -187,5 +188,34 @@ describe("settings schemas", () => {
       expect(result.data.email_reply_to).toBeNull();
       expect(result.data.email_from_address).toBeNull();
     }
+  });
+});
+
+describe("web addresses typed by owners", () => {
+  it("adds https:// to an address written without it", () => {
+    expect(withHttpScheme("hospira.test.hospira.ro")).toBe("https://hospira.test.hospira.ro");
+    expect(withHttpScheme(" www.casa-mea.ro/rezervari ")).toBe("https://www.casa-mea.ro/rezervari");
+    expect(withHttpScheme("pensiune.ro:8080?x=1")).toBe("https://pensiune.ro:8080?x=1");
+  });
+
+  it("leaves addresses with a scheme, and text that is not an address, as they are", () => {
+    expect(withHttpScheme("http://casa.ro")).toBe("http://casa.ro");
+    expect(withHttpScheme("javascript:alert(1)")).toBe("javascript:alert(1)");
+    expect(withHttpScheme("casa mea")).toBe("casa mea");
+    expect(withHttpScheme("")).toBe("");
+  });
+
+  it("saves the guest app with a site typed without https, and refuses one that is not an address", () => {
+    const settings = (website: string) => ({
+      enabled: true,
+      usePrimaryContact: true,
+      appearance: { logoUrl: null },
+      features: [{ id: "wifi", state: "live", sortOrder: 1 }],
+      content: { hotel: { website } },
+    });
+    const ok = parseGuestAppSettingsInput(settings("casa.ro"));
+    expect(ok.ok && ok.data.content.hotel?.website).toBe("https://casa.ro");
+    const bad = parseGuestAppSettingsInput(settings("javascript:alert(1)"));
+    expect(bad.ok).toBe(false);
   });
 });

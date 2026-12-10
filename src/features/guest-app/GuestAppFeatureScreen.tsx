@@ -215,14 +215,7 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
               <p className="guest-app__subtle text-sm">{t("feature.servicesNote")}</p>
               <GuestListItemsPanel items={ctx.services} />
             </div>
-          ) : (
-            <GuestAppEmptyState
-              title={t("empty.services.title")}
-              description={t("empty.services.description")}
-              icon="🛎"
-              action={<GuestEmptyReceptionAction phone={receptionPhone} />}
-            />
-          )}
+          ) : null}
         </div>
       ) : null}
 

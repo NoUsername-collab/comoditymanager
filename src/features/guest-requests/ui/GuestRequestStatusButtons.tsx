@@ -36,7 +36,7 @@ export function GuestRequestStatusButtons({
       {status === "pending" ? (
         <button
           type="button"
-          className="bd-ops__btn bd-ops__btn--ghost"
+          className="guest-requests__btn"
           disabled={pending}
           onClick={() => move("seen")}
         >
@@ -46,7 +46,7 @@ export function GuestRequestStatusButtons({
       {status !== "done" ? (
         <button
           type="button"
-          className="bd-ops__btn bd-ops__btn--primary"
+          className="guest-requests__btn guest-requests__btn--primary"
           disabled={pending}
           onClick={() => move("done")}
         >
@@ -55,7 +55,7 @@ export function GuestRequestStatusButtons({
       ) : (
         <button
           type="button"
-          className="bd-ops__btn bd-ops__btn--ghost"
+          className="guest-requests__btn"
           disabled={pending}
           onClick={() => move("pending")}
         >

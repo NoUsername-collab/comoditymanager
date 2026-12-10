@@ -59,7 +59,9 @@ describe("the guest menu screen", () => {
     expect(html).toContain("Vegetarian");
     expect(html).toContain("Alergeni: ouă, lapte");
     expect(html).toContain('src="https://x.supabase.co/o.webp"');
-    expect(html).toMatch(/data-unavailable="1"[\s\S]*Clătite[\s\S]*Inclus[\s\S]*Nu e disponibil azi/);
+    expect(html).toMatch(
+      /data-unavailable="1"[\s\S]*Clătite[\s\S]*Inclus[\s\S]*Nu e disponibil azi/,
+    );
     expect(html).toContain("Întreabă la recepție");
   });
 });

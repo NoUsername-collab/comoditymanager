@@ -325,7 +325,7 @@
       "phone": "Phone",
       "email": "Email",
       "website": "Website",
-      "servicesNote": "The list below is informational. The message above lands on your stay file.",
+      "servicesNote": "По-долу е какво предлага мястото. Каквото поискате горе, стига направо до рецепцията.",
       "wifiNetwork": "Wi-Fi network",
       "wifiPassword": "Wi-Fi password",
       "checkinBody": "Online check-in for {name} — demo form. Official details will be completed at reception.",
@@ -4341,7 +4341,8 @@
       "ownerPasswordIncorrect": "Невалидна парола на собственика",
       "roomActivated": "Стаята е реактивирана",
       "roomDeactivated": "Стаята е маркирана като неактивна",
-      "roomTypeConstraint": "Типът стая не е съвместим със схемата на базата. Стартирай миграция 050_rooms_room_type_slug.sql в Supabase и опитай отново."
+      "roomTypeConstraint": "Типът стая не е съвместим със схемата на базата. Стартирай миграция 050_rooms_room_type_slug.sql в Supabase и опитай отново.",
+      "invalidUrl": "Уеб адресът не е валиден. Напишете го както е в мрежата, например https://moyata-kashta.bg."
     },
     "availabilityLightSummary": {
       "minFree": "Минимум свободни",
