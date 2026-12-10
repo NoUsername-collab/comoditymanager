@@ -6,6 +6,7 @@ import {
   bookingCancelledToGuest,
   guestAppLinkToGuest,
   dailySummaryToOwner,
+  guestOrderToStaff,
   guestRequestToStaff,
 } from "@/lib/email/templates";
 import type { EmailSettings } from "@/services/email-settings";
@@ -316,6 +317,39 @@ export async function notifyOwnerDailySummary(data: {
 }
 
 /** Tells staff a guest sent a request from the guest app (unless the property turned it off). */
+export async function notifyStaffGuestOrder(data: {
+  staffEmail: string;
+  pensionName: string;
+  guestName: string;
+  roomLabels: string[];
+  lines: Array<{ quantity: number; name: string }>;
+  total: string;
+  note: string;
+  requestsUrl: string;
+  emailSettings?: EmailSettings;
+}): Promise<void> {
+  // Orders come from the same place as requests and are told of by the same setting.
+  if (!shouldSendEmailNotification(data.emailSettings, "email_notify_guest_request")) return;
+  try {
+    const identity = await loadIdentity();
+    const template = guestOrderToStaff(data);
+    const result = await sendForCurrentTenant(
+      {
+        from: identity.fromAddress,
+        to: data.staffEmail,
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
+        replyTo: pickReplyTo(identity, data.emailSettings?.email_reply_to),
+      },
+      "staff",
+    );
+    logEmailResult("notifyStaffGuestOrder", result);
+  } catch (error) {
+    console.error("[EMAIL-CRASH] notifyStaffGuestOrder:", error);
+  }
+}
+
 export async function notifyStaffGuestRequest(data: {
   staffEmail: string;
   pensionName: string;

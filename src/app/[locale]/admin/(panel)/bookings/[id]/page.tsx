@@ -16,6 +16,7 @@ import { GuestDedupWarning } from "@/features/guests/ui/GuestDedupWarning";
 import { GuestAccessSharePanel } from "@/features/bookings/ui/GuestAccessSharePanel";
 import { GuestFeedbackBadge } from "@/features/bookings/ui/GuestFeedbackBadge";
 import { GuestReceptionRequests } from "@/features/bookings/ui/GuestReceptionRequests";
+import { StayBillCard } from "@/features/bookings/ui/StayBillCard";
 import { StayFinancialPanel } from "@/features/bookings/ui/StayFinancialPanel";
 import { GuestProfileBadges } from "@/features/guests/ui/GuestProfileBadges";
 import { AdminPageFrame } from "@/components/admin/shell/AdminPageFrame";
@@ -55,6 +56,7 @@ export default async function BookingDetailPage({
     guestFeedback,
     receptionRequests,
     financialSnapshot,
+    stayBill,
     checkinSettings: effectiveCheckinSettings,
     postCheckoutPolicy,
     pricingRules,
@@ -266,6 +268,8 @@ export default async function BookingDetailPage({
             </div>
           )}
 
+          {stayBill ? <StayBillCard bookingId={booking.id} bill={stayBill} /> : null}
+
           <GuestReceptionRequests requests={receptionRequests} />
 
           {/* Guest feedback */}
@@ -342,7 +346,7 @@ export default async function BookingDetailPage({
                 checkinSettings={effectiveCheckinSettings}
                 hasCheckinRecord={hasCheckinRecord}
                 checkinId={existingCheckin?.id ?? null}
-                totalPrice={booking.total_price ?? 0}
+                totalPrice={financialSnapshot?.totalDue ?? booking.total_price ?? 0}
                 checkinPaymentStatus={
                   financialSnapshot?.derivedStatus ??
                   existingCheckin?.payment_status ??

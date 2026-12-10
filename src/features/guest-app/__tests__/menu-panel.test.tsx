@@ -3,13 +3,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { GuestMenuSection } from "@/domain/menu/guest-view";
 
-const ro = JSON.parse(readFileSync("messages/ro.json", "utf8")).guestApp.menu;
+const messages = JSON.parse(readFileSync("messages/ro.json", "utf8"));
 
 vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string, values?: Record<string, string>) => {
-    const text = key.split(".").reduce((o: Record<string, unknown>, k) => o[k] as never, ro);
+  getTranslations: async (namespace: string) => (key: string, values?: Record<string, string>) => {
+    const text = `${namespace}.${key}`
+      .split(".")
+      .reduce((o: Record<string, unknown>, k) => o[k] as never, messages);
     return String(text).replace(/\{(\w+)\}/g, (_, name) => values?.[name] ?? "");
   },
+}));
+// The cart is a client component with its own state; here only where it sits.
+vi.mock("@/features/guest-app/GuestMenuOrdering", () => ({
+  GuestMenuOrdering: ({ children }: { children: React.ReactNode }) => (
+    <div data-cart="">{children}</div>
+  ),
+  GuestDishAdd: ({ dishId }: { dishId: string }) => <button data-add={dishId} />,
 }));
 vi.mock("next/image", () => ({
   default: ({ src }: { src: string }) => <img src={src} alt="" />,
@@ -29,6 +38,8 @@ const menu: GuestMenuSection[] = [
         name: "Omletă cu brânză",
         description: "Trei ouă",
         price: "25,50 RON",
+        priceMinor: 2550,
+        orderable: true,
         photo: { url: "https://x.supabase.co/o.webp", position: "50% 50%" },
         allergens: ["eggs", "milk"],
         tags: ["vegetarian"],
@@ -39,6 +50,8 @@ const menu: GuestMenuSection[] = [
         name: "Clătite",
         description: "",
         price: null,
+        priceMinor: null,
+        orderable: false,
         photo: null,
         allergens: [],
         tags: [],
@@ -63,5 +76,31 @@ describe("the guest menu screen", () => {
       /data-unavailable="1"[\s\S]*Clătite[\s\S]*Inclus[\s\S]*Nu e disponibil azi/,
     );
     expect(html).toContain("Întreabă la recepție");
+    expect(html).not.toContain("data-add");
+  });
+
+  it("offers to add what can be ordered once the guest is in", async () => {
+    const html = renderToStaticMarkup(
+      await GuestMenuPanel({
+        menu,
+        ordering: { accessCode: "abc", currency: "RON", state: "open" },
+      }),
+    );
+    expect(html).toContain("data-cart");
+    expect(html).toContain('data-add="d1"');
+    expect(html).not.toContain('data-add="d2"');
+    expect(html).toContain("o trecem pe nota camerei");
+  });
+
+  it("says when ordering opens, without a cart, before check-in", async () => {
+    const html = renderToStaticMarkup(
+      await GuestMenuPanel({
+        menu,
+        ordering: { accessCode: "abc", currency: "RON", state: "notYet" },
+      }),
+    );
+    expect(html).not.toContain("data-cart");
+    expect(html).not.toContain("data-add");
+    expect(html).toContain("după check-in");
   });
 });

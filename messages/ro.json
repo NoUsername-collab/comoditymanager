@@ -435,7 +435,8 @@
       "statusPartial": "E înregistrat un avans. Restul se achită la recepție.",
       "statusUnpaid": "Nu e înregistrată o plată. Restul se achită la recepție.",
       "callToPay": "Sună recepția pentru plată",
-      "receptionNote": "Restul se achită la recepție."
+      "receptionNote": "Restul se achită la recepție.",
+      "room": "Cazare"
     },
     "receptionRequest": {
       "title": "Cere ceva recepției",
@@ -555,6 +556,52 @@
         "showers": "Averse",
         "snowShowers": "Averse de ninsoare",
         "thunderstorm": "Furtuna"
+      }
+    },
+    "order": {
+      "barLabel": "Comanda ta",
+      "title": "Comanda ta",
+      "close": "Închide",
+      "noteLabel": "Mesaj pentru bucătărie (opțional)",
+      "notePlaceholder": "De exemplu: fără ceapă, la ora 19:30",
+      "chargedToRoom": "Se trece pe nota camerei și se plătește la plecare.",
+      "sending": "Se trimite…",
+      "send": "Trimite comanda · {total}",
+      "count": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+      "see": "Vezi comanda",
+      "less": "Mai puțin: {name}",
+      "more": "Încă unul: {name}",
+      "addNamed": "Adaugă în comandă: {name}",
+      "add": "Adaugă",
+      "sentToast": "Comanda a fost trimisă. Te anunțăm aici când pornește.",
+      "cancelledToast": "Comanda a fost anulată.",
+      "cancel": "Anulează comanda",
+      "yours": "Comenzile tale",
+      "status": {
+        "pending": "Trimisă",
+        "preparing": "Se pregătește",
+        "delivered": "Livrată · trecută pe notă",
+        "cancelled": "Anulată"
+      },
+      "intro": {
+        "open": "Alege ce dorești și trimite comanda; o trecem pe nota camerei.",
+        "notYet": "Poți comanda din meniu după check-in.",
+        "ended": "Comenzile din meniu s-au încheiat odată cu plecarea."
+      },
+      "errors": {
+        "generic": "Comanda nu a putut fi trimisă. Încearcă din nou sau sună la recepție.",
+        "validation": "Comanda nu e completă. Verifică produsele și încearcă din nou.",
+        "rateLimited": "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
+        "disabled": "Comenzile din meniu nu sunt disponibile acum.",
+        "notIn": "Poți comanda doar cât timp ești cazat, după check-in.",
+        "tooManyOpen": "Ai deja câteva comenzi în lucru. Așteaptă să fie livrate și comandă din nou.",
+        "empty": "Adaugă cel puțin un produs.",
+        "tooMany": "Comanda are prea multe produse; împarte-o în două.",
+        "unknown": "Un produs nu mai e în meniu. Reîncarcă pagina.",
+        "unavailable": "„{name}” nu mai este disponibil azi.",
+        "notPriced": "„{name}” nu se poate comanda aici; întreabă la recepție.",
+        "closed": "„{name}” se servește doar între {hours}.",
+        "orderTaken": "Bucătăria a preluat deja comanda; pentru schimbări, sună la recepție."
       }
     }
   },
@@ -1253,7 +1300,9 @@
       "pendingCount": "{count, plural, one {# cerere nouă} few {# cereri noi} other {# cereri noi}}",
       "pendingSuffix": "de procesat",
       "guestRequestCount": "{count, plural, one {# cerere de la oaspeți} few {# cereri de la oaspeți} other {# de cereri de la oaspeți}}",
-      "guestRequestSuffix": "de preluat"
+      "guestRequestSuffix": "de preluat",
+      "guestOrderCount": "{count, plural, one {# comandă din meniu} few {# comenzi din meniu} other {# de comenzi din meniu}}",
+      "guestAlertAnd": " și "
     },
     "pages": {
       "bookings": {
@@ -1430,6 +1479,14 @@
             "photo": "O poză aleasă nu mai e în bibliotecă. Alege alta.",
             "failed": "Meniul nu a putut fi salvat. Încearcă din nou.",
             "price": "Prețul nu e un număr (ex. 25 sau 12,50)."
+          },
+          "vat": {
+            "category": "Cota de TVA",
+            "food": "Cota pentru mâncare ({rate}%)",
+            "categoryHint": "Băuturile alcoolice au de obicei cota standard.",
+            "item": "Cota de TVA",
+            "asCategory": "Ca la categorie ({rate}%)",
+            "itemHint": "Doar dacă produsul are altă cotă decât categoria."
           }
         },
         "photos": {
@@ -2903,7 +2960,10 @@
           "emailSent": "Email trimis clientului."
         },
         "quickRequests": "Cereri rapide",
-        "quickRequestsHint": "Butoanele pe care oaspeții le apasă pentru ce cer des. Un mesaj liber pot scrie oricând."
+        "quickRequestsHint": "Butoanele pe care oaspeții le apasă pentru ce cer des. Un mesaj liber pot scrie oricând.",
+        "orders": "Comenzi din meniu",
+        "ordersHint": "Oaspeții cazați comandă din meniu în aplicație; comanda livrată se trece pe nota camerei și se plătește la plecare.",
+        "ordersEnabled": "Oaspeții pot comanda din meniu, pe nota camerei"
       },
       "guests": {
         "title": "Clienți — Zalmox",
@@ -3238,7 +3298,37 @@
         "night": "noapte",
         "nights": "nopți",
         "guestFeedback": "Feedback oaspete",
-        "guestRequests": "Cereri de la oaspete"
+        "guestRequests": "Cereri de la oaspete",
+        "bill": {
+          "title": "Nota șederii",
+          "orderStatus": {
+            "pending": "Comandă nouă",
+            "preparing": "În pregătire"
+          },
+          "fromOrder": "comandă din meniu",
+          "byHand": "adăugat de recepție",
+          "vat": "TVA {rate}%",
+          "voided": "anulat",
+          "invoiced": "facturat",
+          "void": "Anulează",
+          "confirmVoid": "Sigur?",
+          "total": "Consumații",
+          "empty": "Nimic pe notă în afară de cazare.",
+          "description": "Ce se trece pe notă",
+          "descriptionPlaceholder": "De exemplu: Vin roșu, sticlă",
+          "quantity": "Cant.",
+          "unitPrice": "Preț ({currency})",
+          "vatLabel": "TVA",
+          "add": "Adaugă pe notă",
+          "invoiceNote": "Consumațiile intră pe factura care încheie șederea.",
+          "invoiceLink": "Factura →",
+          "errors": {
+            "price": "Scrie prețul unei bucăți, de exemplu 25 sau 12,50.",
+            "invalid": "Verifică descrierea (2–120 de caractere), cantitatea și cota de TVA.",
+            "notFound": "Rezervarea sau consumația nu mai există. Reîncarcă pagina.",
+            "invoiced": "Consumația e deja pe o factură și nu se mai poate anula."
+          }
+        }
       },
       "roomsNew": {
         "title": "Cameră nouă — Zalmox",
@@ -3446,7 +3536,25 @@
           "late_checkout": "Plecare mai târzie",
           "taxi": "Taxi"
         },
-        "status": { "pending": "Nouă", "seen": "Preluată", "done": "Rezolvată" }
+        "status": {
+          "pending": "Nouă",
+          "seen": "Preluată",
+          "done": "Rezolvată"
+        },
+        "orders": {
+          "take": "Preia",
+          "deliver": "Livrată",
+          "cancel": "Anulează",
+          "confirmCancel": "Sigur anulezi?",
+          "toRoom": "Se trece pe nota camerei la livrare",
+          "deliveredAt": "Livrată la {time}, trecută pe notă",
+          "cancelledAt": "Anulată la {time}",
+          "group": {
+            "pending": "Comenzi noi · {count}",
+            "preparing": "Comenzi în pregătire · {count}",
+            "closed": "Comenzi încheiate în ultima zi · {count}"
+          }
+        }
       }
     },
     "common": {
@@ -4273,7 +4381,8 @@
           "rejected": "Respins",
           "failed": "Netrimisă"
         }
-      }
+      },
+      "colVat": "TVA"
     },
     "informalInvoice": {
       "printPdf": "Printează / PDF",
@@ -4449,7 +4558,9 @@
       "identityLogoInvalid": "Logo-ul nu are o adresă validă. Încarcă-l din nou sau scoate-l, apoi salvează.",
       "identitySettingsMissing": "Nu am găsit setările proprietății. Reîncarcă pagina și încearcă din nou.",
       "genericError": "Nu am putut salva. Verifică conexiunea și încearcă din nou; dacă se repetă, scrie-ne la suport.",
-      "invalidUrl": "Adresa web nu e validă. Scrie-o ca pe site, de exemplu https://pensiunea-mea.ro."
+      "invalidUrl": "Adresa web nu e validă. Scrie-o ca pe site, de exemplu https://pensiunea-mea.ro.",
+      "orderNoLongerOpen": "Comanda a fost deja livrată sau anulată. Reîncarcă pagina.",
+      "invoiceChargesOnFinal": "Consumațiile se facturează pe factura care încheie șederea. Emite factura pentru tot ce a rămas de plată sau o sumă care acoperă doar cazarea."
     },
     "availabilityLightSummary": {
       "minFree": "Minim liber",

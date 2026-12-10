@@ -56,6 +56,7 @@ export function newMenuItem(id: string, name: MenuText = {}): MenuDraftItem {
     tags: [],
     available: true,
     visible: true,
+    vatRate: null,
   };
 }
 
@@ -71,6 +72,7 @@ export function newMenuCategory(
     servedFrom: hours?.from ?? null,
     servedUntil: hours?.until ?? null,
     visible: true,
+    vatRate: null,
     items: [],
   };
 }

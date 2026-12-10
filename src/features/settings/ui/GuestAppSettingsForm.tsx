@@ -358,6 +358,23 @@ export function GuestAppSettingsForm({
               </div>
             </FormSection>
 
+            <FormSection
+              title={t("orders")}
+              description={t("ordersHint")}
+              defaultOpen={false}
+            >
+              <div className="admin-settings-fields">
+                <label className="pub-settings-section-toggle">
+                  <input
+                    type="checkbox"
+                    checked={draft.ordersEnabled}
+                    onChange={(e) => patchDraft({ ordersEnabled: e.target.checked })}
+                  />
+                  <span>{t("ordersEnabled")}</span>
+                </label>
+              </div>
+            </FormSection>
+
             <FormSection title={t("greenStay")} defaultOpen={false}>
               <div className="admin-settings-fields">
                 <label className="pub-settings-section-toggle">

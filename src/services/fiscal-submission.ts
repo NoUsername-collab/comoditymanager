@@ -94,6 +94,9 @@ function documentFromInvoiceRow(row: JobRow): IssuedInvoiceDocument | null {
     subtotal_net: Number(row.subtotal_net ?? row.subtotal ?? 0),
     vat_rate: row.vat_rate != null ? Number(row.vat_rate) : 0,
     vat_amount: row.vat_amount != null ? Number(row.vat_amount) : 0,
+    vat_breakdown: Array.isArray(row.vat_breakdown)
+      ? (row.vat_breakdown as IssuedInvoiceDocument["vat_breakdown"])
+      : undefined,
     total: Number(row.total ?? 0),
     currency,
     prices_include_vat: true,

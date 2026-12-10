@@ -112,6 +112,8 @@ export async function GuestAppHomeScreen({
         <GuestDeparturePanel
           accessCode={accessCode}
           booking={booking}
+          charges={ctx.charges}
+          currency={ctx.currency}
           features={features}
           locale={locale}
           checkOutTime={ctx.stayHours?.checkOut}

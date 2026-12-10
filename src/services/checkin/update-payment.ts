@@ -11,6 +11,7 @@ import { normalizePaymentStatusForDb, paymentAmountForStatus } from "@/domain/ch
 import { mapPersistedCheckinGuestsToInput } from "@/domain/checkin/map-persisted-guests";
 import { getCheckinGuests } from "@/services/checkin/queries";
 import { bridgeCheckinPaymentToLedger } from "@/services/booking-payments";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 
 /** Actualizează doar plata pe un check-in existent. */
 export async function updateCheckinPayment(
@@ -50,16 +51,17 @@ export async function updateCheckinPayment(
   }
 
   const { tenantId, supabase } = await getTenantScope();
+  const amountDue = await stayAmountDueForBooking(booking.id);
   const storedStatus = normalizePaymentStatusForDb(input.payment_status);
   const amountPaid = paymentAmountForStatus(
     input.payment_status,
-    booking.total_price,
+    amountDue,
     input.payment_amount_paid,
   );
 
   const { checkinPatch: ledgerPaymentPatch } = await bridgeCheckinPaymentToLedger(
     booking.id,
-    booking.total_price,
+    amountDue,
     input,
   );
 

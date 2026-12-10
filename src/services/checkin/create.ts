@@ -28,6 +28,7 @@ import {
   paymentAmountForStatus,
 } from "@/domain/checkin/types";
 import { bridgeCheckinPaymentToLedger } from "@/services/booking-payments";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 
 /**
  * Create a check-in record for a booking.
@@ -78,10 +79,11 @@ export async function createCheckin(
 
   const { tenantId, supabase } = await getTenantScope();
   const checkedInAt = now.toISOString();
+  const amountDue = await stayAmountDueForBooking(activeBooking.id);
   const storedPaymentStatus = normalizePaymentStatusForDb(data.payment_status);
   const paymentAmountPaid = paymentAmountForStatus(
     data.payment_status,
-    activeBooking.total_price,
+    amountDue,
     data.payment_amount_paid ?? 0,
   );
 
@@ -112,7 +114,7 @@ export async function createCheckin(
 
   const { checkinPatch } = await bridgeCheckinPaymentToLedger(
     activeBooking.id,
-    activeBooking.total_price,
+    amountDue,
     {
       payment_status: data.payment_status,
       payment_amount_paid: data.payment_amount_paid ?? 0,

@@ -22,6 +22,9 @@ import { resolveHotelContactWithPrimary } from "@/domain/settings/pension-identi
 import { loadGuestPrecheckinPrefill } from "@/services/guest-app/precheckin-prefill";
 import { loadGuestMenu } from "@/services/guest-app/menu";
 import type { GuestMenuSection } from "@/domain/menu/guest-view";
+import { canOrderNow, orderFromRow, type GuestOrder } from "@/domain/guest-app/order";
+import { chargeFromRow, type BookingCharge } from "@/domain/payments/charges";
+import { getPropertyCurrency } from "@/services/menu";
 
 type GuestGalleryDisplayItem = {
   id: string;
@@ -48,6 +51,14 @@ export type GuestAppResolvedContext = {
   feedbackSubmitted: boolean;
   receptionRequests: GuestReceptionRequestSnapshot[];
   stayHours: { checkIn: string; checkOut: string } | null;
+  /** The currency the property bills in (menu prices, the bill). */
+  currency: string;
+  /** Ordering from the menu: offered by the property, and open to this stay now (guest in). */
+  ordering: { enabled: boolean; open: boolean };
+  /** The stay's orders, newest first. */
+  orders: GuestOrder[];
+  /** What was charged to the stay besides the room, cancelled charges included. */
+  charges: BookingCharge[];
 };
 
 function mapBenefits(items: PublicBenefitItem[], locale: string): GuestAppListItem[] {
@@ -103,39 +114,59 @@ async function loadGuestLiveState(bookingId: string): Promise<{
   greenStayPendingDates: string[];
   feedbackSubmitted: boolean;
   receptionRequests: GuestReceptionRequestSnapshot[];
+  orders: GuestOrder[];
+  charges: BookingCharge[];
+  currency: string;
 }> {
-  try {
+  {
     const { getGuestAppPublicDb } = await import("./public-db");
     const { tenantId, supabase } = await getGuestAppPublicDb();
 
-    const [precheckin, greenRows, feedback, receptionRows] = await Promise.all([
-      supabase
-        .from("guest_precheckin_submissions")
-        .select("id")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .maybeSingle(),
-      supabase
-        .from("guest_green_stay_requests")
-        .select("skip_date")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .eq("status", "pending")
-        .order("skip_date", { ascending: true }),
-      supabase
-        .from("guest_feedback")
-        .select("id")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .maybeSingle(),
-      supabase
-        .from("guest_reception_requests")
-        .select("id, kind, message, status, created_at, handled_at")
-        .eq("tenant_id", tenantId)
-        .eq("booking_id", bookingId)
-        .order("created_at", { ascending: false })
-        .limit(8),
-    ]);
+    const [precheckin, greenRows, feedback, receptionRows, orderRows, chargeRows, currency] =
+      await Promise.all([
+        supabase
+          .from("guest_precheckin_submissions")
+          .select("id")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .maybeSingle(),
+        supabase
+          .from("guest_green_stay_requests")
+          .select("skip_date")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .eq("status", "pending")
+          .order("skip_date", { ascending: true }),
+        supabase
+          .from("guest_feedback")
+          .select("id")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .maybeSingle(),
+        supabase
+          .from("guest_reception_requests")
+          .select("id, kind, message, status, created_at, handled_at")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: false })
+          .limit(8),
+        supabase
+          .from("guest_orders")
+          .select("id, booking_id, status, items, total, note, created_at, handled_at")
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: false })
+          .limit(20),
+        supabase
+          .from("booking_charges")
+          .select(
+            "id, booking_id, source, order_id, description, quantity, unit_price, amount, vat_rate, invoice_id, status, created_at, voided_at",
+          )
+          .eq("tenant_id", tenantId)
+          .eq("booking_id", bookingId)
+          .order("created_at", { ascending: true }),
+        getPropertyCurrency(tenantId),
+      ]);
 
     const precheckinSubmitted = Boolean(precheckin.data);
     const greenStayPendingDates = greenRows.data?.map((row) => String(row.skip_date)) ?? [];
@@ -144,13 +175,17 @@ async function loadGuestLiveState(bookingId: string): Promise<{
       (row) => guestRequestFromRow(row as Record<string, unknown>),
     );
 
-    return { precheckinSubmitted, greenStayPendingDates, feedbackSubmitted, receptionRequests };
-  } catch {
+    if (orderRows.error) throw new Error(orderRows.error.message);
+    if (chargeRows.error) throw new Error(chargeRows.error.message);
+
     return {
-      precheckinSubmitted: false,
-      greenStayPendingDates: [],
-      feedbackSubmitted: false,
-      receptionRequests: [],
+      precheckinSubmitted,
+      greenStayPendingDates,
+      feedbackSubmitted,
+      receptionRequests,
+      orders: (orderRows.data ?? []).map((row) => orderFromRow(row as Record<string, unknown>)),
+      charges: (chargeRows.data ?? []).map((row) => chargeFromRow(row as Record<string, unknown>)),
+      currency,
     };
   }
 }
@@ -224,6 +259,13 @@ export const resolveGuestAppContext = cache(async function resolveGuestAppContex
     greenStay: settings.content.greenStay,
     precheckinPrefill,
     stayHours: stayHoursFrom(publicConfig?.checkInTime, publicConfig?.checkOutTime),
+    ordering: {
+      enabled: settings.content.orders?.enabled === true && menu.length > 0,
+      open: canOrderNow({
+        checkedInAt: booking.checkedInAt,
+        checkedOutAt: booking.checkedOutAt ?? null,
+      }),
+    },
     ...liveState,
   };
 });

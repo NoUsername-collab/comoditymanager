@@ -32,6 +32,14 @@ const text = (max: number) =>
       Object.fromEntries(Object.entries(value).filter(([, v]) => v && v.length > 0)),
     );
 
+/** A VAT rate in percent, as the database keeps it (0–30, two decimals). */
+const vatRate = z
+  .number()
+  .min(0)
+  .max(30)
+  .refine((v) => Math.abs(Math.round(v * 100) - v * 100) < 1e-6, "vatRate")
+  .nullable();
+
 const named = (value: Record<string, unknown>) => Object.keys(value).length > 0;
 
 const itemSchema = z.object({
@@ -44,6 +52,7 @@ const itemSchema = z.object({
   tags: z.array(z.enum(MENU_TAGS)).max(MENU_TAGS.length),
   available: z.boolean(),
   visible: z.boolean(),
+  vatRate,
 });
 
 const categorySchema = z
@@ -54,6 +63,7 @@ const categorySchema = z
     servedFrom: z.string().regex(CLOCK).nullable(),
     servedUntil: z.string().regex(CLOCK).nullable(),
     visible: z.boolean(),
+    vatRate,
     items: z.array(itemSchema),
   })
   .refine((c) => (c.servedFrom == null) === (c.servedUntil == null), "hoursBoth")
@@ -96,6 +106,7 @@ export function parseMenu(raw: unknown): MenuParse {
     "tooManyCategories",
     "tooManyItems",
     "duplicateId",
+    "vatRate",
   ]);
   return {
     ok: false,

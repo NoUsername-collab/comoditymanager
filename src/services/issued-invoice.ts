@@ -13,8 +13,9 @@ import {
   computeInvoiceFinancials,
   nextInvoiceSequence,
   paymentsToLinkForInvoice,
-  resolveDefaultInvoiceAmount,
+  defaultStayInvoiceAmount,
   resolveNextInvoiceKind,
+  splitInvoiceAmount,
   sumIssuedInvoiceTotals,
   validateInvoiceAmount,
   type InvoiceKind,
@@ -22,6 +23,8 @@ import {
 import { sumLedgerPayments } from "@/domain/payments/ledger";
 import { getBookingById } from "@/services/bookings";
 import { listBookingPayments } from "@/services/booking-payments";
+import { listBookingCharges, markChargesInvoiced } from "@/services/booking-charges";
+import { chargesForInvoice, stayInvoiceState } from "@/domain/invoice/stay-charges";
 import { getCheckinSettings } from "@/services/checkin";
 import { getBookingRulesSettings, getStayPricingRules } from "@/services/booking-rules-settings";
 import { getPensionSettings } from "@/services/pension-settings";
@@ -74,6 +77,7 @@ const BOOKING_INVOICE_SELECT = [
   "total",
   "currency",
   "lines",
+  "vat_breakdown",
 ].join(", ");
 
 type IssuedInvoiceRecord = {
@@ -118,6 +122,9 @@ function mapInvoiceRow(row: Record<string, unknown>): IssuedInvoiceRecord {
     subtotal_net: subtotalNet,
     vat_rate: vatRate,
     vat_amount: vatAmount,
+    vat_breakdown: Array.isArray(row.vat_breakdown)
+      ? (row.vat_breakdown as IssuedInvoiceDocument["vat_breakdown"])
+      : undefined,
     total: Number(row.total),
     currency,
     prices_include_vat: vatAmount > 0 ? true : true,
@@ -179,6 +186,7 @@ export async function issueBookingInvoice(
     tenantCountry,
     existingInvoices,
     payments,
+    charges,
   ] = await Promise.all([
     getBookingById(bookingId),
     getPensionSettings(),
@@ -190,6 +198,7 @@ export async function issueBookingInvoice(
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
+    listBookingCharges(bookingId),
   ]);
 
   if (!booking) return { ok: false, error: "booking.not_found" };
@@ -200,21 +209,24 @@ export async function issueBookingInvoice(
     return { ok: false, error: "invoice.no_rooms" };
   }
 
-  const totalDue = Math.max(0, Number(booking.total_price ?? 0));
   const totalPaid = sumLedgerPayments(payments);
   const totalInvoiced = sumIssuedInvoiceTotals(existingInvoices);
+  const state = stayInvoiceState(booking.total_price, totalInvoiced, charges);
+  const totalDue = state.totalDue;
   const financials = computeInvoiceFinancials(totalDue, totalPaid, totalInvoiced);
 
   if (financials.remainingToInvoice <= 0) {
     return { ok: false, error: "invoice.fully_invoiced" };
   }
 
-  const defaultAmount = resolveDefaultInvoiceAmount(financials);
+  const defaultAmount = defaultStayInvoiceAmount(state, financials);
   const requestedAmount = options?.amount ?? defaultAmount;
   const amountCheck = validateInvoiceAmount(requestedAmount, financials.remainingToInvoice);
   if (!amountCheck.ok) return amountCheck;
 
   const invoiceAmount = amountCheck.amount;
+  const split = splitInvoiceAmount(state, invoiceAmount);
+  if (!split.ok) return { ok: false, error: split.error };
   const issuedCount = existingInvoices.length;
   const invoiceKind = resolveNextInvoiceKind({
     totalDue,
@@ -278,19 +290,22 @@ export async function issueBookingInvoice(
     prices_include_vat: bookingRules.invoicePricesIncludeVat,
   };
 
+  const invoiceCharges = split.includeCharges ? chargesForInvoice(charges, localeTag) : [];
   const document =
-    issuedCount === 0 && invoiceAmount + 0.005 >= totalDue && options?.amount == null
+    issuedCount === 0 && split.includeCharges && options?.amount == null
       ? buildIssuedInvoiceDocument({
           ...documentBase,
           total_price: booking.total_price,
           rooms: roomsForInvoice,
           pricing_rules: pricingRules,
           usage: stayUsage(booking, rooms, bookingRules.childPolicy),
+          charges: invoiceCharges,
         })
       : buildAllocatedInvoiceDocument({
           ...documentBase,
-          target_amount: invoiceAmount,
+          target_amount: split.accommodation,
           invoice_kind: invoiceKind,
+          charges: invoiceCharges,
         });
 
   const { data: inserted, error: insertError } = await supabase
@@ -319,6 +334,7 @@ export async function issueBookingInvoice(
       total: document.total,
       currency: document.currency,
       lines: document.lines,
+      vat_breakdown: document.vat_breakdown ?? null,
       status: "issued",
     })
     .select("*")
@@ -329,6 +345,10 @@ export async function issueBookingInvoice(
   }
 
   const invoiceId = String(inserted.id);
+  await markChargesInvoiced(
+    invoiceCharges.map((charge) => charge.charge_id),
+    invoiceId,
+  );
   const paymentIds = paymentsToLinkForInvoice(payments, invoiceAmount);
   if (paymentIds.length > 0) {
     const { error: linkError } = await supabase
@@ -381,6 +401,7 @@ export async function previewBookingInvoice(
     tenantCountry,
     existingInvoices,
     payments,
+    charges,
   ] = await Promise.all([
     getBookingById(bookingId),
     getPensionSettings(),
@@ -392,13 +413,15 @@ export async function previewBookingInvoice(
     resolveTenantCountryForRequest(),
     listBookingInvoices(bookingId),
     listBookingPayments(bookingId),
+    listBookingCharges(bookingId),
   ]);
 
   if (!booking || booking.room_ids.length === 0) return null;
 
-  const totalDue = Math.max(0, Number(booking.total_price ?? 0));
   const totalPaid = sumLedgerPayments(payments);
   const totalInvoiced = sumIssuedInvoiceTotals(existingInvoices);
+  const state = stayInvoiceState(booking.total_price, totalInvoiced, charges);
+  const totalDue = state.totalDue;
   const financials = computeInvoiceFinancials(totalDue, totalPaid, totalInvoiced);
 
   if (financials.remainingToInvoice <= 0) {
@@ -406,12 +429,14 @@ export async function previewBookingInvoice(
     return latest?.document ?? null;
   }
 
-  const defaultAmount = resolveDefaultInvoiceAmount(financials);
+  const defaultAmount = defaultStayInvoiceAmount(state, financials);
   const requestedAmount = options?.amount ?? defaultAmount;
   const amountCheck = validateInvoiceAmount(requestedAmount, financials.remainingToInvoice);
   if (!amountCheck.ok) return null;
 
   const invoiceAmount = amountCheck.amount;
+  const split = splitInvoiceAmount(state, invoiceAmount);
+  if (!split.ok) return null;
   const issuedCount = existingInvoices.length;
   const invoiceKind = resolveNextInvoiceKind({
     totalDue,
@@ -447,7 +472,8 @@ export async function previewBookingInvoice(
     prices_include_vat: bookingRules.invoicePricesIncludeVat,
   };
 
-  if (issuedCount === 0 && invoiceAmount + 0.005 >= totalDue && options?.amount == null) {
+  const invoiceCharges = split.includeCharges ? chargesForInvoice(charges, localeTag) : [];
+  if (issuedCount === 0 && split.includeCharges && options?.amount == null) {
     return buildIssuedInvoiceDocument({
       ...documentBase,
       total_price: booking.total_price,
@@ -459,12 +485,14 @@ export async function previewBookingInvoice(
       })),
       pricing_rules: pricingRules,
       usage: stayUsage(booking, rooms, bookingRules.childPolicy),
+      charges: invoiceCharges,
     });
   }
 
   return buildAllocatedInvoiceDocument({
     ...documentBase,
-    target_amount: invoiceAmount,
+    target_amount: split.accommodation,
     invoice_kind: invoiceKind,
+    charges: invoiceCharges,
   });
 }

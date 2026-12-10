@@ -146,3 +146,59 @@ export function invoiceKindLabelKey(kind: InvoiceKind | "proforma"): string {
       return "kindProforma";
   }
 }
+
+/*
+ * Charges on the bill (menu orders, minibar) are invoiced once, all together,
+ * on the invoice that completes the stay; an advance or partial invoice is
+ * for the room only. So an amount is either at most what is left of the room,
+ * or everything that is left.
+ */
+
+export type StayInvoiceState = {
+  roomTotal: number;
+  /** All issued invoices, proformas excluded. */
+  invoicedTotal: number;
+  /** Of that, what were charges. */
+  invoicedChargesTotal: number;
+  /** Charges no invoice includes yet. */
+  openChargesTotal: number;
+};
+
+export function roomLeftToInvoice(state: StayInvoiceState): number {
+  const roomInvoiced = Math.max(0, state.invoicedTotal - state.invoicedChargesTotal);
+  return roundMoney(Math.max(0, state.roomTotal - roomInvoiced));
+}
+
+export type InvoiceSplit =
+  | { ok: true; accommodation: number; includeCharges: boolean }
+  | { ok: false; error: "invoice.charges_on_final"; roomLeft: number };
+
+/** What of an invoice's amount is room, and whether it bills the open charges. */
+export function splitInvoiceAmount(state: StayInvoiceState, amount: number): InvoiceSplit {
+  const roomLeft = roomLeftToInvoice(state);
+  const everything = roundMoney(roomLeft + Math.max(0, state.openChargesTotal));
+  if (amount + MONEY_EPS >= everything) {
+    return { ok: true, accommodation: roomLeft, includeCharges: true };
+  }
+  if (amount <= roomLeft + MONEY_EPS) {
+    return { ok: true, accommodation: roundMoney(amount), includeCharges: false };
+  }
+  return { ok: false, error: "invoice.charges_on_final", roomLeft };
+}
+
+/**
+ * The amount offered by default: what was paid and not yet invoiced, as
+ * before, unless that falls between the room and everything, where it could
+ * not be issued; then the room that is left (or everything, with no room left).
+ */
+export function defaultStayInvoiceAmount(
+  state: StayInvoiceState,
+  financials: Pick<InvoiceFinancials, "remainingToInvoice" | "uninvoicedPaid">,
+): number {
+  const base = resolveDefaultInvoiceAmount(financials);
+  return splitInvoiceAmount(state, base).ok
+    ? base
+    : roomLeftToInvoice(state) > MONEY_EPS
+      ? roomLeftToInvoice(state)
+      : financials.remainingToInvoice;
+}

@@ -16,6 +16,7 @@ import { getBookingById } from "@/services/bookings";
 import { patchBookingRowForCheckin } from "@/services/bookings/synthetic-gantt-row";
 import { createServerTimer } from "@/lib/dev/server-timing";
 import { listBookingPayments } from "@/services/booking-payments";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 import { resolveCheckinPaymentFromLedger } from "@/domain/checkin/payment-panel";
 import { signedLedgerAmount } from "@/domain/payments/ledger";
 import type { PaymentEntry } from "@/domain/payments/types";
@@ -136,16 +137,19 @@ export async function loadCheckinWizardContextAction(
       };
     }
 
-    const [checkedInRooms, registeredGuests] = await Promise.all([
+    const [checkedInRooms, registeredGuests, amountDue] = await Promise.all([
       getCheckedInRoomsForBooking(bookingId).catch(() => [] as string[]),
       listRegisteredGuestsForCheckin(bookingId, booking.guest_id, booking.room_names).catch(
         () => [],
       ),
+      // What the guest pays: the room and what was charged to the stay.
+      stayAmountDueForBooking(bookingId),
     ]);
     const progress = computeRoomCheckinProgress(booking.room_names, checkedInRooms);
 
     const mappedBooking = mapBookingToForCheckin({
       ...booking,
+      total_price: amountDue,
       checked_in_rooms: checkedInRooms,
       registered_guests: registeredGuests,
     });
@@ -164,7 +168,7 @@ export async function loadCheckinWizardContextAction(
 
       const paymentDefaults = await loadWizardPaymentDefaults(
         bookingId,
-        booking.total_price ?? 0,
+        amountDue,
         existingCheckin,
       );
 
@@ -197,7 +201,7 @@ export async function loadCheckinWizardContextAction(
 
     const paymentDefaults = await loadWizardPaymentDefaults(
       bookingId,
-      booking.total_price ?? 0,
+      amountDue,
       existingCheckin,
     );
 
@@ -284,7 +288,10 @@ export async function createCheckinAction(formData: FormData): Promise<CreateChe
     timer.mark("loadContext");
     if (!booking) return { ok: false, error: "Booking not found" };
 
-    const bookingForCheckin = mapBookingToForCheckin(booking);
+    const bookingForCheckin = mapBookingToForCheckin({
+      ...booking,
+      total_price: await stayAmountDueForBooking(bookingId),
+    });
 
     const checkinData: CheckinFormData = {
       type,
@@ -391,6 +398,7 @@ export async function updateCheckinAction(formData: FormData): Promise<CreateChe
 
     const bookingForCheckin = mapBookingToForCheckin({
       ...booking,
+      total_price: await stayAmountDueForBooking(bookingId),
       checked_in_rooms: checkedInRooms,
       registered_guests: registeredGuests,
     });

@@ -34,9 +34,13 @@ const STARTERS = [
   { key: "desserts", hours: null },
 ] as const;
 
+/** VAT as the menu asks for it: only for a VAT payer, from the country's rates. */
+export type MenuVatOptions = { enabled: boolean; choices: number[]; foodRate: number };
+
 export type MenuEditorProps = {
   initial: MenuCategory[];
   currency: string;
+  vat: MenuVatOptions;
   photos: MediaAsset[];
   primaryLocale: MenuLocale;
   locales: MenuLocale[];
@@ -50,6 +54,7 @@ export type MenuEditorProps = {
 export function MenuEditor({
   initial,
   currency,
+  vat,
   photos: initialPhotos,
   primaryLocale,
   locales,
@@ -275,6 +280,27 @@ export function MenuEditor({
                 </span>
               ) : null}
             </fieldset>
+            {vat.enabled ? (
+              <label className="menu-editor__field">
+                <span>{t("vat.category")}</span>
+                <select
+                  value={category.vatRate == null ? "" : String(category.vatRate)}
+                  onChange={(e) =>
+                    updateCategory(category.id, {
+                      vatRate: e.target.value === "" ? null : Number(e.target.value),
+                    })
+                  }
+                >
+                  <option value="">{t("vat.food", { rate: vat.foodRate })}</option>
+                  {vat.choices.map((rate) => (
+                    <option key={rate} value={rate}>
+                      {rate}%
+                    </option>
+                  ))}
+                </select>
+                <span className="menu-editor__hint">{t("vat.categoryHint")}</span>
+              </label>
+            ) : null}
             <MenuTextInput
               label={t("note")}
               value={category.note}
@@ -304,6 +330,8 @@ export function MenuEditor({
                     locale={locale}
                     primaryLocale={primaryLocale}
                     currency={currency}
+                    vat={vat}
+                    categoryVatRate={category.vatRate}
                     photos={photos}
                     onPhotoUploaded={(asset) => setPhotos((list) => [...list, asset])}
                     categories={categories.map((c) => ({

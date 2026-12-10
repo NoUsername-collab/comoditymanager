@@ -11,9 +11,10 @@ import { menuFromRows, type MenuCategory } from "@/domain/menu/types";
  * property) and for the editor (fresh), saved whole by save_guest_menu.
  */
 
-const CATEGORY_COLUMNS = "id, name, note, served_from, served_until, visible, sort_order";
+const CATEGORY_COLUMNS =
+  "id, name, note, served_from, served_until, visible, sort_order, vat_rate";
 const ITEM_COLUMNS =
-  "id, category_id, name, description, price_minor, media_asset_id, allergens, tags, available, visible, sort_order";
+  "id, category_id, name, description, price_minor, media_asset_id, allergens, tags, available, visible, sort_order, vat_rate";
 
 async function readMenu(tenantId: string): Promise<MenuCategory[]> {
   const supabase = createPublicAdminClient();
@@ -53,6 +54,9 @@ const cachedMenu = (tenantId: string) =>
 
 /** The menu as guests read it (every category and dish; the guest app picks what shows). */
 export const getMenuForTenant = cache((tenantId: string) => cachedMenu(tenantId)());
+
+/** The currency the property bills in, for the guest app's bill and orders. */
+export const getPropertyCurrency = cache((tenantId: string) => readCurrency(tenantId));
 
 /** The menu as staff edit it, read fresh. */
 export async function getMenuForEditing(): Promise<PropertyMenu> {

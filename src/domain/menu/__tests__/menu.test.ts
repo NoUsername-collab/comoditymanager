@@ -29,6 +29,7 @@ function menu(): MenuCategory[] {
       servedFrom: "08:00",
       servedUntil: "10:30",
       visible: true,
+      vatRate: null,
       items: [
         {
           id: DISH,
@@ -40,6 +41,7 @@ function menu(): MenuCategory[] {
           tags: ["vegetarian"],
           available: true,
           visible: true,
+          vatRate: null,
         },
         {
           id: DISH2,
@@ -51,6 +53,7 @@ function menu(): MenuCategory[] {
           tags: [],
           available: false,
           visible: true,
+          vatRate: null,
         },
       ],
     },

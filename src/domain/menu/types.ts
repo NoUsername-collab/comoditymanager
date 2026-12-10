@@ -51,6 +51,8 @@ export type MenuItem = {
   /** False = not available today, still on the menu. */
   available: boolean;
   visible: boolean;
+  /** VAT rate when it differs from its category's (a wine among juices); null = the category's. */
+  vatRate: number | null;
 };
 
 export type MenuCategory = {
@@ -61,6 +63,8 @@ export type MenuCategory = {
   servedFrom: string | null;
   servedUntil: string | null;
   visible: boolean;
+  /** VAT rate of its dishes; null = the country's rate for food. */
+  vatRate: number | null;
   items: MenuItem[];
 };
 
@@ -79,6 +83,12 @@ function clock(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const match = /^(\d{2}):(\d{2})/.exec(raw);
   return match ? `${match[1]}:${match[2]}` : null;
+}
+
+function rate(raw: unknown): number | null {
+  if (raw == null || raw === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
 }
 
 function known<T extends string>(list: readonly T[], raw: unknown): T[] {
@@ -100,6 +110,7 @@ export function menuFromRows(
     servedFrom: clock(row.served_from),
     servedUntil: clock(row.served_until),
     visible: row.visible !== false,
+    vatRate: rate(row.vat_rate),
     items: [],
   }));
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -117,6 +128,7 @@ export function menuFromRows(
       tags: known(MENU_TAGS, row.tags),
       available: row.available !== false,
       visible: row.visible !== false,
+      vatRate: rate(row.vat_rate),
     });
   }
   return categories;

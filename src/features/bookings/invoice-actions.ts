@@ -44,9 +44,11 @@ export async function issueBookingInvoiceAction(
             ? t("invoiceFullyInvoiced")
             : key === "invoice.amount_exceeds_remaining"
               ? t("invoiceAmountExceedsRemaining")
-              : key === "invoice.invalid_amount"
-                ? t("invoiceInvalidAmount")
-                : key;
+              : key === "invoice.charges_on_final"
+                ? t("invoiceChargesOnFinal")
+                : key === "invoice.invalid_amount"
+                  ? t("invoiceInvalidAmount")
+                  : key;
     return { ok: false, error: mapped };
   }
 
@@ -92,9 +94,11 @@ export async function issueBookingProformaAction(
             ? t("proformaFullyInvoiced")
             : key === "proforma.amount_exceeds_remaining"
               ? t("proformaAmountExceedsRemaining")
-              : key === "proforma.invalid_amount"
-                ? t("proformaInvalidAmount")
-                : key;
+              : key === "invoice.charges_on_final"
+                ? t("invoiceChargesOnFinal")
+                : key === "proforma.invalid_amount"
+                  ? t("proformaInvalidAmount")
+                  : key;
     return { ok: false, error: mapped };
   }
 
@@ -138,7 +142,9 @@ export async function convertProformaToInvoiceAction(
             ? t("proformaPaymentInsufficient")
             : key === "proforma.exceeds_remaining"
               ? t("proformaExceedsRemaining")
-              : key;
+              : key === "invoice.charges_on_final"
+                ? t("invoiceChargesOnFinal")
+                : key;
     return { ok: false, error: mapped };
   }
 

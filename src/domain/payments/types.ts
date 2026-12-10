@@ -28,7 +28,14 @@ export type PaymentTotals = {
 };
 
 export type FinancialSnapshot = PaymentTotals & {
+  /** The room price alone; totalDue adds the charges (orders, minibar). */
+  roomTotal: number;
+  chargesTotal: number;
   totalInvoiced: number;
+  /** What is left of the room to invoice; charges go on the final invoice. */
+  roomLeftToInvoice: number;
+  /** The amount an invoice or proforma is offered for by default. */
+  nextInvoiceAmount: number;
   uninvoicedPaid: number;
   remainingToInvoice: number;
   payments: PaymentEntry[];

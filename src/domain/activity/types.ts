@@ -33,6 +33,8 @@ export type ActivityAction =
   | "proforma.converted"
   | "payment.recorded"
   | "payment.refunded"
+  | "charge.added"
+  | "charge.voided"
   | "checkin.created"
   | "checkin.updated"
   | "occupancy.hold_created"

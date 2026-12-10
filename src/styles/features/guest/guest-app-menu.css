@@ -176,3 +176,315 @@
   font-size: var(--guest-text-sm);
   text-align: center;
 }
+
+/* ── Ordering from the menu (charged to the room once delivered) ── */
+
+.guest-menu__ordering {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-md);
+  background: color-mix(in srgb, var(--guest-accent) 7%, var(--guest-card));
+  color: var(--guest-fg);
+  font-size: var(--guest-text-sm);
+}
+
+.guest-menu__ordering[data-state="notYet"],
+.guest-menu__ordering[data-state="ended"] {
+  background: var(--guest-card);
+  color: var(--guest-muted);
+}
+
+.guest-menu__order {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.15rem;
+}
+
+.guest-order-add {
+  min-height: 2.25rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--guest-accent);
+  border-radius: var(--guest-radius-pill, 999px);
+  background: transparent;
+  color: var(--guest-accent);
+  font-size: var(--guest-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guest-order-add:hover,
+.guest-order-add:focus-visible {
+  background: color-mix(in srgb, var(--guest-accent) 12%, transparent);
+}
+
+.guest-order-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--guest-fg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-order-stepper button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--guest-border);
+  border-radius: 50%;
+  background: var(--guest-card);
+  color: var(--guest-fg);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guest-order-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Sits above the bottom navigation. */
+.guest-order-bar {
+  position: fixed;
+  right: 0;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: 31;
+  display: flex;
+  justify-content: center;
+  padding: 0 0.75rem;
+  pointer-events: none;
+}
+
+.guest-order-bar > * {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 32rem;
+}
+
+.guest-order-bar__button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: var(--guest-radius-pill, 999px);
+  background: var(--guest-primary);
+  color: var(--guest-primary-fg);
+  font-size: var(--guest-text-base);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+
+.guest-order-bar__see {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.guest-order-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-xl);
+  background: var(--guest-card-elevated, var(--guest-card));
+  color: var(--guest-fg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+}
+
+.guest-order-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guest-order-sheet__title {
+  margin: 0;
+  font-size: var(--guest-text-lg);
+  font-weight: 700;
+}
+
+.guest-order-sheet__close {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--guest-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.guest-order-sheet__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-order-sheet__line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name amount"
+    "stepper stepper";
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+}
+
+.guest-order-sheet__name {
+  grid-area: name;
+  font-weight: 600;
+}
+
+.guest-order-sheet__line .guest-order-stepper {
+  grid-area: stepper;
+}
+
+.guest-order-sheet__amount {
+  grid-area: amount;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-order-sheet__note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: var(--guest-text-sm);
+  color: var(--guest-muted);
+}
+
+.guest-order-sheet__note textarea {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-md);
+  background: var(--guest-bg);
+  color: var(--guest-fg);
+  font: inherit;
+  resize: vertical;
+}
+
+.guest-order-sheet__room {
+  margin: 0;
+  color: var(--guest-muted);
+  font-size: var(--guest-text-sm);
+}
+
+.guest-order-sheet__error {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--guest-danger-border);
+  border-radius: var(--guest-radius-md);
+  background: var(--guest-danger-bg);
+  color: var(--guest-danger-fg);
+  font-size: var(--guest-text-sm);
+}
+
+/* The stay's orders, above the menu. */
+.guest-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.guest-orders__title {
+  margin: 0;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-lg);
+  font-weight: 700;
+}
+
+.guest-orders__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-orders__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-lg);
+  background: var(--guest-card);
+}
+
+.guest-orders__item[data-status="cancelled"] {
+  opacity: 0.6;
+}
+
+.guest-orders__top,
+.guest-orders__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.guest-orders__status {
+  font-size: var(--guest-text-sm);
+  font-weight: 700;
+  color: var(--guest-accent);
+}
+
+.guest-orders__item[data-status="delivered"] .guest-orders__status {
+  color: var(--guest-fg);
+}
+
+.guest-orders__item[data-status="cancelled"] .guest-orders__status {
+  color: var(--guest-muted);
+}
+
+.guest-orders__when {
+  color: var(--guest-muted);
+  font-size: var(--guest-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-orders__lines {
+  margin: 0;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-sm);
+}
+
+.guest-orders__cancel {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--guest-border);
+  border-radius: var(--guest-radius-pill, 999px);
+  background: transparent;
+  color: var(--guest-muted);
+  font-size: var(--guest-text-sm);
+  cursor: pointer;
+}
+
+/* The stay's bill on the payment screen. */
+.guest-app__bill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0 0 0.9rem;
+  border-bottom: 1px solid var(--guest-border);
+  list-style: none;
+}
+
+.guest-app__bill-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--guest-fg);
+  font-size: var(--guest-text-sm);
+  font-variant-numeric: tabular-nums;
+}

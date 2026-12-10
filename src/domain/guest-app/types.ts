@@ -61,6 +61,11 @@ type GuestAppGreenStayContent = {
   description?: string;
 };
 
+type GuestAppOrdersContent = {
+  /** Guests who are in can order from the menu; delivered orders go on the stay bill. */
+  enabled?: boolean;
+};
+
 type GuestAppRequestsContent = {
   /** The quick requests offered to guests; all when unset. */
   kinds?: GuestQuickRequestKind[];
@@ -74,6 +79,7 @@ export type GuestAppContent = {
   services?: GuestAppListItem[];
   greenStay?: GuestAppGreenStayContent;
   requests?: GuestAppRequestsContent;
+  orders?: GuestAppOrdersContent;
 };
 
 export type GuestAppSettings = {
@@ -101,6 +107,8 @@ export type GuestAccessBookingSnapshot = {
   checkedInAt: string | null;
   paymentStatus: "paid" | "partial" | "unpaid" | null;
   paymentAmountPaid: number | null;
+  /** When reception checked the stay out (null while the guest is in or not yet arrived). */
+  checkedOutAt?: string | null;
 };
 
 export type GuestAccessDenyReason =

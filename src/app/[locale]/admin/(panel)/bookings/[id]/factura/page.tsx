@@ -5,8 +5,6 @@ import {
   type BookingProformaListItem,
 } from "@/features/bookings/ui/BookingInvoicePanel";
 import { AdminPageFrame } from "@/components/admin/shell/AdminPageFrame";
-import { resolveDefaultInvoiceAmount } from "@/domain/invoice/invoice-allocation";
-import { resolveDefaultProformaAmount } from "@/domain/invoice/proforma";
 import { loadBookingInvoicePage, proformaCanConvert } from "@/features/bookings/loaders";
 import { getTranslations } from "next-intl/server";
 import { checkModule } from "@/core/hooks/use-feature-gate";
@@ -57,14 +55,8 @@ export default async function BookingInvoicePage({ params }: { params: Promise<{
   const invoicingEnabled = checkModule("invoicing");
   const canIssueNext = invoicingEnabled && financial.remainingToInvoice > 0;
   const canIssueProforma = invoicingEnabled && financial.remainingToInvoice > 0;
-  const nextInvoiceAmount = resolveDefaultInvoiceAmount({
-    remainingToInvoice: financial.remainingToInvoice,
-    uninvoicedPaid: financial.uninvoicedPaid,
-  });
-  const nextProformaAmount = resolveDefaultProformaAmount({
-    remainingToInvoice: financial.remainingToInvoice,
-    uninvoicedPaid: financial.uninvoicedPaid,
-  });
+  const nextInvoiceAmount = financial.nextInvoiceAmount;
+  const nextProformaAmount = financial.nextInvoiceAmount;
 
   return (
     <AdminPageFrame

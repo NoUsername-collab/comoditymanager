@@ -103,6 +103,7 @@ const guestAppContentSchema = z
       })
       .strict()
       .optional(),
+    orders: z.object({ enabled: z.boolean().optional() }).strict().optional(),
   })
   .strict();
 

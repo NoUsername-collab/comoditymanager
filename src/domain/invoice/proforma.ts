@@ -32,16 +32,6 @@ export function canConvertProforma(input: {
   return { ok: true };
 }
 
-export function resolveDefaultProformaAmount(input: {
-  remainingToInvoice: number;
-  uninvoicedPaid: number;
-}): number {
-  if (input.uninvoicedPaid > MONEY_EPS) {
-    return roundMoney(Math.min(input.uninvoicedPaid, input.remainingToInvoice));
-  }
-  return input.remainingToInvoice;
-}
-
 export function validateProformaAmount(
   amount: number,
   remainingToInvoice: number,

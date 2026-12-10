@@ -174,6 +174,53 @@ Vezi cererile: ${data.requestsUrl}`,
   };
 }
 
+/** A guest ordered from the menu; the kitchen or reception takes it from the requests page. */
+export function guestOrderToStaff(data: {
+  pensionName: string;
+  guestName: string;
+  roomLabels: string[];
+  lines: Array<{ quantity: number; name: string }>;
+  total: string;
+  note: string;
+  requestsUrl: string;
+}): EmailContent {
+  const rooms = data.roomLabels.join(", ");
+  const where = rooms ? ` · ${rooms}` : "";
+  const list = data.lines.map((line) => `${line.quantity} × ${line.name}`);
+  return {
+    subject: sanitizeEmailSubject(`Comandă de la oaspete${where}`),
+    html: wrap(
+      data.pensionName,
+      `
+      ${h2("Comandă de la oaspete")}
+      ${p(`<strong>${escapeHtml(data.guestName)}</strong> a comandat din meniu, cu plata pe nota camerei.`)}
+      ${infoTable(`
+        ${infoRow("Oaspete", data.guestName)}
+        ${rooms ? infoRow("Camera", rooms) : ""}
+        ${list.map((line, index) => infoRow(index === 0 ? "Comandă" : "", line)).join("")}
+        ${infoRow("Total", data.total)}
+        ${data.note ? infoRow("Mențiuni", data.note) : ""}
+      `)}
+      <div style="text-align:center;margin:24px 0">
+        <a href="${safeEmailHref(data.requestsUrl)}" style="display:inline-block;padding:12px 28px;background:#18181b;color:#ffffff;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600">
+          Vezi comenzile
+        </a>
+      </div>
+    `,
+    ),
+    text: [
+      "Comandă de la oaspete",
+      `Oaspete: ${data.guestName}`,
+      ...(rooms ? [`Camera: ${rooms}`] : []),
+      ...list,
+      `Total: ${data.total}`,
+      ...(data.note ? [`Mențiuni: ${data.note}`] : []),
+      "",
+      `Vezi comenzile: ${data.requestsUrl}`,
+    ].join("\n"),
+  };
+}
+
 // ─── Template: Booking confirmed (to guest) ──────────────────────
 export function bookingConfirmedToGuest(data: {
   pensionName: string;

@@ -1,5 +1,7 @@
 import { guestSiteBrand } from "@/features/guest-app/themes/loader";
 import { getBookingRulesSettings } from "@/services/booking-rules-settings";
+import { resolveTenantCountryForRequest } from "@/lib/tenant/resolve-fiscal-tenant";
+import { getCountryFiscalProfile } from "@/domain/fiscal/country-fiscal-profile";
 import { DEFAULT_CHECKIN_SETTINGS, getCheckinSettings } from "@/services/checkin";
 import { resolveTransactionalEmailIdentity } from "@/services/email-identity";
 import { DEFAULT_EMAIL_SETTINGS, getEmailSettings } from "@/services/email-settings";
@@ -243,14 +245,23 @@ export async function loadStatisticsReportPage() {
 
 /** The menu as staff edit it, with the site's languages and the food photos to pick from. */
 export async function loadMenuPage() {
-  const [editing, assets, site] = await Promise.all([
+  const [editing, assets, site, country, rules] = await Promise.all([
     getMenuForEditing(),
     listMediaAssets(),
     getPublicSiteConfigForAdmin().catch(() => null),
+    resolveTenantCountryForRequest(),
+    getBookingRulesSettings(),
   ]);
+  const profile = getCountryFiscalProfile(country);
   return {
     menu: editing.menu,
     currency: editing.currency,
+    // Rates are asked for only where the property charges VAT.
+    vat: {
+      enabled: rules.invoiceVatEnabled,
+      choices: profile.vatRateChoices,
+      foodRate: profile.defaultFoodVatRate,
+    },
     photos: assets,
     primaryLocale: site?.primaryLocale ?? "ro",
     locales: site?.locales ?? ["ro" as const],

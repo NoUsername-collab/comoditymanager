@@ -8,6 +8,10 @@ type CountryFiscalProfile = {
   currency: FiscalCurrency;
   /** Cotă TVA recomandată pentru servicii de cazare (verificare periodică). */
   defaultAccommodationVatRate: number;
+  /** Cota pentru mâncare și băuturi fără alcool servite oaspeților (restaurant, room service). */
+  defaultFoodVatRate: number;
+  /** Cotele din care alege proprietarul pentru meniu și consumații, de la cea redusă la cea standard. */
+  vatRateChoices: number[];
   taxIdLabel: { ro: string; en: string; bg: string };
   regComLabel: { ro: string; en: string; bg: string };
   tourismLicenseLabel: { ro: string; en: string; bg: string };
@@ -25,7 +29,11 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
       bg: "Румъния",
     },
     currency: "RON",
-    defaultAccommodationVatRate: 9,
+    // Since 1 August 2025 (Law 141/2025) the reduced rates of 5% and 9% are one of 11%;
+    // the standard rate, which alcohol pays, is 21%.
+    defaultAccommodationVatRate: 11,
+    defaultFoodVatRate: 11,
+    vatRateChoices: [11, 21],
     taxIdLabel: {
       ro: "CUI",
       en: "Tax ID (CUI)",
@@ -78,6 +86,9 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
     },
     currency: "BGN",
     defaultAccommodationVatRate: 9,
+    // Restaurant and catering service went back to the standard 20% on 1 January 2025.
+    defaultFoodVatRate: 20,
+    vatRateChoices: [9, 20],
     taxIdLabel: {
       ro: "ЕИК (UIC)",
       en: "UIC (company ID)",
@@ -130,6 +141,9 @@ const COUNTRY_FISCAL_PROFILES: Record<TenantCountry, CountryFiscalProfile> = {
     },
     currency: "MDL",
     defaultAccommodationVatRate: 8,
+    // HoReCa (CAEM section I) pays the reduced 8% on accommodation and food alike.
+    defaultFoodVatRate: 8,
+    vatRateChoices: [8, 20],
     taxIdLabel: {
       ro: "IDNO",
       en: "IDNO (tax ID)",
@@ -180,6 +194,11 @@ export function getCountryFiscalProfile(country: string | null | undefined): Cou
     return COUNTRY_FISCAL_PROFILES[country];
   }
   return COUNTRY_FISCAL_PROFILES.RO;
+}
+
+/** The rate a dish is charged at when neither it nor its category says one. */
+export function defaultFoodVatRate(country: string | null | undefined): number {
+  return getCountryFiscalProfile(country).defaultFoodVatRate;
 }
 
 export function resolveInvoiceVatRate(

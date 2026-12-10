@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { headers } from "next/headers";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import type { GuestRequestKind } from "@/domain/guest-app/reception-request";
 import { resolveGuestAccessByCode } from "@/services/guest-app/access";
@@ -14,9 +14,14 @@ import {
   type GuestSubmissionResult,
 } from "@/services/guest-app/submissions";
 import { runInPublicBookingMode } from "@/lib/tenant/scope";
+import { cancelGuestOrderByGuest, placeGuestOrder } from "@/services/guest-app/orders";
+import { getPropertyCurrency } from "@/services/menu";
+import { formatMenuPrice, pickMenuText } from "@/domain/menu/types";
 import { enforceRateLimit, getClientIp, RATE_LIMIT_GUEST_STAY_ACTION } from "@/lib/rate-limit";
 import {
   guestFeedbackInputSchema,
+  guestOrderCancelSchema,
+  guestOrderInputSchema,
   guestGreenStayInputSchema,
   guestPrecheckinInputSchema,
   guestReceptionRequestInputSchema,
@@ -246,6 +251,131 @@ async function notifyStaffOfGuestRequest(request: {
         roomLabels: request.roomLabels,
         kindLabel: t(request.kind),
         message: request.message,
+        requestsUrl: `${baseUrl}/admin/cereri`,
+        emailSettings: emailSettings ?? undefined,
+      }),
+    ),
+  );
+}
+
+export type GuestOrderActionResult =
+  | { ok: true }
+  | { ok: false; error: string; name?: string; hours?: string };
+
+/** A guest's order from the menu, charged to the room once delivered. */
+export async function placeGuestOrderAction(input: {
+  accessCode: string;
+  lines: Array<{ itemId: string; quantity: number }>;
+  note: string;
+}): Promise<GuestOrderActionResult> {
+  const rateLimited = await assertGuestStayActionRateLimit();
+  if (rateLimited) return rateLimited;
+
+  const parsed = guestOrderInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+
+  const gate = await withGuestSession(parsed.data.accessCode);
+  if (!gate.ok) return { ok: false, error: gate.error };
+  if (gate.session.settings.content.orders?.enabled !== true) {
+    return { ok: false, error: "disabled" };
+  }
+
+  try {
+    const booking = gate.session.booking;
+    const result = await placeGuestOrder(booking.id, parsed.data.lines, parsed.data.note);
+    if (!result.ok) {
+      if (result.error !== "menu") return { ok: false, error: result.error };
+      const detail = result.detail;
+      const locale = await getLocale();
+      const name = "name" in detail ? pickMenuText(detail.name, locale) : undefined;
+      const hours = detail.code === "closed" ? `${detail.from}–${detail.until}` : undefined;
+      return { ok: false, error: detail.code, name, hours };
+    }
+
+    revalidatePath(`/stay/${gate.session.accessCode}`, "layout");
+    revalidatePath(`/admin/bookings/${booking.id}`);
+    revalidatePath("/admin/cereri");
+    const order = result.order;
+    after(() =>
+      notifyStaffOfGuestOrder({
+        guestName: booking.guestName,
+        roomLabels: booking.roomLabels,
+        lines: order.items.map((line) => ({
+          quantity: line.quantity,
+          name: pickMenuText(line.name, "ro"),
+        })),
+        total: order.total,
+        note: order.note,
+      }).catch(() => undefined),
+    );
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "generic" };
+  }
+}
+
+/** The guest calls an order back while nobody has started on it. */
+export async function cancelGuestOrderAction(input: {
+  accessCode: string;
+  orderId: string;
+}): Promise<GuestStayActionResult> {
+  const rateLimited = await assertGuestStayActionRateLimit();
+  if (rateLimited) return rateLimited;
+
+  const parsed = guestOrderCancelSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+
+  const gate = await withGuestSession(parsed.data.accessCode);
+  if (!gate.ok) return { ok: false, error: gate.error };
+
+  try {
+    const booking = gate.session.booking;
+    const cancelled = await cancelGuestOrderByGuest(booking.id, parsed.data.orderId);
+    if (!cancelled) return { ok: false, error: "orderTaken" };
+    revalidatePath(`/stay/${gate.session.accessCode}`, "layout");
+    revalidatePath("/admin/cereri");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "generic" };
+  }
+}
+
+async function notifyStaffOfGuestOrder(order: {
+  guestName: string;
+  roomLabels: string[];
+  lines: Array<{ quantity: number; name: string }>;
+  total: number;
+  note: string;
+}): Promise<void> {
+  const [{ requireTenantIdForData }, tenants, { getEmailSettings }, { notifyStaffGuestOrder }] =
+    await Promise.all([
+      import("@/lib/tenant/guards"),
+      import("@/services/tenants"),
+      import("@/services/email-settings"),
+      import("@/lib/email/notify"),
+    ]);
+  const tenantId = await requireTenantIdForData();
+  const [emails, pensionName, emailSettings, currency] = await Promise.all([
+    tenants.getTenantNotificationEmails(tenantId),
+    tenants.getTenantDisplayName(tenantId),
+    getEmailSettings().catch(() => null),
+    getPropertyCurrency(tenantId),
+  ]);
+  if (emails.length === 0) return;
+  const { platformSiteUrl } = await import("@/lib/platform/branding");
+  const h = await headers();
+  const baseUrl = platformSiteUrl(h.get("x-forwarded-host") ?? h.get("host"));
+  const total = formatMenuPrice(Math.round(order.total * 100), currency, "ro");
+  await Promise.all(
+    emails.map((staffEmail) =>
+      notifyStaffGuestOrder({
+        staffEmail,
+        pensionName,
+        guestName: order.guestName,
+        roomLabels: order.roomLabels,
+        lines: order.lines,
+        total,
+        note: order.note,
         requestsUrl: `${baseUrl}/admin/cereri`,
         emailSettings: emailSettings ?? undefined,
       }),

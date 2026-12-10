@@ -23,6 +23,7 @@ import {
   type PaymentStatus,
 } from "@/domain/checkin/types";
 import { getBookingById } from "@/services/bookings";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 
 function mapPaymentRow(row: Record<string, unknown>): PaymentEntry {
   const kind = row.kind === "refund" ? "refund" : "payment";
@@ -68,14 +69,11 @@ async function getBookingPaymentTotals(
   bookingId: string,
   totalDue?: number | null,
 ): Promise<PaymentTotals> {
-  const [payments, booking] = await Promise.all([
+  const [payments, stayDue] = await Promise.all([
     listBookingPayments(bookingId),
-    totalDue != null ? Promise.resolve(null) : getBookingById(bookingId),
+    totalDue != null ? Promise.resolve(totalDue) : stayAmountDueForBooking(bookingId),
   ]);
-  const due =
-    totalDue != null
-      ? roundMoney(Math.max(0, totalDue))
-      : roundMoney(Math.max(0, Number(booking?.total_price ?? 0)));
+  const due = roundMoney(Math.max(0, stayDue));
   return computePaymentTotals(due, payments);
 }
 
@@ -133,7 +131,7 @@ export async function recordBookingPayment(
   if (error) return { ok: false, error: error.message };
 
   const entry = mapPaymentRow(data as Record<string, unknown>);
-  await syncCheckinPaymentSnapshot(input.bookingId, booking.total_price ?? 0);
+  await syncCheckinPaymentSnapshot(input.bookingId);
   revalidateTag(tenantTag(tenantId, CACHE_TAGS.checkins), "max");
   revalidateTag(CACHE_TAGS.bookingPayments, "max");
 
@@ -165,6 +163,14 @@ async function applyBookingPaymentTarget(
     recordedBy: meta?.recordedBy ?? null,
     idempotencyKey: meta?.idempotencyKey ?? null,
   }).then((r) => (r.ok ? { ok: true as const } : r));
+}
+
+/**
+ * Brings the stay's paid / partly paid / unpaid status up to date after what
+ * it owes changed (an order delivered, a charge added or cancelled).
+ */
+export async function refreshStayPaymentStatus(bookingId: string): Promise<void> {
+  await syncCheckinPaymentSnapshot(bookingId);
 }
 
 async function syncCheckinPaymentSnapshot(

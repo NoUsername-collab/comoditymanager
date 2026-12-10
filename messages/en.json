@@ -460,7 +460,8 @@
       "statusPartial": "A deposit is recorded. Pay the balance at reception.",
       "statusUnpaid": "No payment is recorded yet. Pay the balance at reception.",
       "callToPay": "Call reception to pay",
-      "receptionNote": "Pay the balance at reception."
+      "receptionNote": "Pay the balance at reception.",
+      "room": "Accommodation"
     },
     "receptionRequest": {
       "title": "Ask reception",
@@ -555,6 +556,52 @@
         "showers": "Showers",
         "snowShowers": "Snow showers",
         "thunderstorm": "Thunderstorm"
+      }
+    },
+    "order": {
+      "barLabel": "Your order",
+      "title": "Your order",
+      "close": "Close",
+      "noteLabel": "Note for the kitchen (optional)",
+      "notePlaceholder": "For example: no onions, at 7:30 pm",
+      "chargedToRoom": "Charged to your room and paid when you leave.",
+      "sending": "Sending…",
+      "send": "Send order · {total}",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "see": "See order",
+      "less": "One less: {name}",
+      "more": "One more: {name}",
+      "addNamed": "Add to order: {name}",
+      "add": "Add",
+      "sentToast": "Your order is sent. You will see here when it is on its way.",
+      "cancelledToast": "Your order is cancelled.",
+      "cancel": "Cancel order",
+      "yours": "Your orders",
+      "status": {
+        "pending": "Sent",
+        "preparing": "Being prepared",
+        "delivered": "Delivered · on your bill",
+        "cancelled": "Cancelled"
+      },
+      "intro": {
+        "open": "Pick what you would like and send the order; we charge it to your room.",
+        "notYet": "You can order from the menu once you have checked in.",
+        "ended": "Ordering from the menu ended when you checked out."
+      },
+      "errors": {
+        "generic": "The order could not be sent. Try again or call reception.",
+        "validation": "The order is not complete. Check the items and try again.",
+        "rateLimited": "Too many tries. Wait a minute and try again.",
+        "disabled": "Ordering from the menu is not available now.",
+        "notIn": "You can order only during your stay, after check-in.",
+        "tooManyOpen": "You already have a few orders on the way. Wait for them and order again.",
+        "empty": "Add at least one item.",
+        "tooMany": "The order has too many items; split it in two.",
+        "unknown": "An item is no longer on the menu. Reload the page.",
+        "unavailable": "“{name}” is not available today.",
+        "notPriced": "“{name}” cannot be ordered here; ask reception.",
+        "closed": "“{name}” is served only {hours}.",
+        "orderTaken": "The kitchen has already taken the order; to change it, call reception."
       }
     }
   },
@@ -1253,7 +1300,9 @@
       "pendingCount": "{count, plural, one {# new request} other {# new requests}}",
       "pendingSuffix": "to process",
       "guestRequestCount": "{count, plural, one {# guest request} other {# guest requests}}",
-      "guestRequestSuffix": "to take"
+      "guestRequestSuffix": "to take",
+      "guestOrderCount": "{count, plural, one {# menu order} other {# menu orders}}",
+      "guestAlertAnd": " and "
     },
     "pages": {
       "bookings": {
@@ -1430,6 +1479,14 @@
             "photo": "A chosen photo is no longer in the library. Pick another.",
             "failed": "The menu could not be saved. Try again.",
             "price": "The price is not a number (e.g. 25 or 12.50)."
+          },
+          "vat": {
+            "category": "VAT rate",
+            "food": "Food rate ({rate}%)",
+            "categoryHint": "Alcoholic drinks usually take the standard rate.",
+            "item": "VAT rate",
+            "asCategory": "As the category ({rate}%)",
+            "itemHint": "Only if this item has a different rate from its category."
           }
         },
         "photos": {
@@ -2919,7 +2976,10 @@
           "emailSent": "Email sent to guest."
         },
         "quickRequests": "Quick requests",
-        "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too."
+        "quickRequestsHint": "The buttons guests tap for what they ask for most. They can always write a message too.",
+        "orders": "Menu orders",
+        "ordersHint": "Guests who are staying order from the menu in the app; a delivered order is charged to the room and paid at check-out.",
+        "ordersEnabled": "Guests can order from the menu, charged to the room"
       },
       "guests": {
         "title": "Guests — Zalmox",
@@ -3254,7 +3314,37 @@
         "night": "night",
         "nights": "nights",
         "guestFeedback": "Guest feedback",
-        "guestRequests": "Guest requests"
+        "guestRequests": "Guest requests",
+        "bill": {
+          "title": "Stay bill",
+          "orderStatus": {
+            "pending": "New order",
+            "preparing": "Being prepared"
+          },
+          "fromOrder": "menu order",
+          "byHand": "added by reception",
+          "vat": "VAT {rate}%",
+          "voided": "cancelled",
+          "invoiced": "invoiced",
+          "void": "Cancel",
+          "confirmVoid": "Sure?",
+          "total": "Charges",
+          "empty": "Nothing on the bill besides the room.",
+          "description": "What to charge",
+          "descriptionPlaceholder": "For example: Red wine, bottle",
+          "quantity": "Qty",
+          "unitPrice": "Price ({currency})",
+          "vatLabel": "VAT",
+          "add": "Add to bill",
+          "invoiceNote": "Charges go on the invoice that completes the stay.",
+          "invoiceLink": "Invoice →",
+          "errors": {
+            "price": "Type the price of one, for example 25 or 12.50.",
+            "invalid": "Check the description (2–120 characters), the quantity and the VAT rate.",
+            "notFound": "The booking or charge no longer exists. Reload the page.",
+            "invoiced": "The charge is already on an invoice and can no longer be cancelled."
+          }
+        }
       },
       "roomsNew": {
         "title": "New room — Zalmox",
@@ -3462,7 +3552,25 @@
           "late_checkout": "Late check-out",
           "taxi": "Taxi"
         },
-        "status": { "pending": "New", "seen": "Taken", "done": "Done" }
+        "status": {
+          "pending": "New",
+          "seen": "Taken",
+          "done": "Done"
+        },
+        "orders": {
+          "take": "Take",
+          "deliver": "Delivered",
+          "cancel": "Cancel",
+          "confirmCancel": "Cancel it?",
+          "toRoom": "Charged to the room when delivered",
+          "deliveredAt": "Delivered at {time}, on the bill",
+          "cancelledAt": "Cancelled at {time}",
+          "group": {
+            "pending": "New orders · {count}",
+            "preparing": "Orders being prepared · {count}",
+            "closed": "Orders closed in the last day · {count}"
+          }
+        }
       }
     },
     "common": {
@@ -4289,7 +4397,8 @@
           "rejected": "Rejected",
           "failed": "Not sent"
         }
-      }
+      },
+      "colVat": "VAT"
     },
     "informalInvoice": {
       "printPdf": "Print / PDF",
@@ -4465,7 +4574,9 @@
       "identityLogoInvalid": "The logo address is not valid. Upload it again or remove it, then save.",
       "identitySettingsMissing": "Property settings were not found. Reload the page and try again.",
       "genericError": "An error occurred. Please try again.",
-      "invalidUrl": "The web address isn't valid. Write it as it appears online, for example https://my-guesthouse.com."
+      "invalidUrl": "The web address isn't valid. Write it as it appears online, for example https://my-guesthouse.com.",
+      "orderNoLongerOpen": "The order was already delivered or cancelled. Reload the page.",
+      "invoiceChargesOnFinal": "Charges go on the invoice that completes the stay. Invoice everything left to pay, or an amount that covers only the accommodation."
     },
     "availabilityLightSummary": {
       "minFree": "Minimum free",

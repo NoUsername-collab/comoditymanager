@@ -30,6 +30,7 @@ const draft: GuestAppStudioDraft = {
   facilitiesText: "Garden | Shared yard",
   servicesText: "",
   requestKinds: ["taxi", "towels"],
+  ordersEnabled: false,
   loyaltyEnabled: false,
   nightsForPerk: 5,
   perkTitle: "",

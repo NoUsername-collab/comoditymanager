@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { GuestAppFeatureId, GuestAppSettings } from "@/domain/guest-app/types";
 import { GuestAppCopyField } from "@/features/guest-app/GuestAppCopyField";
 import { GuestAppEmptyState } from "@/features/guest-app/GuestAppEmptyState";
@@ -174,9 +175,9 @@ export function GuestAppPreviewFeatureBody({
           description={t("menu.previewDescription")}
           icon="🍽"
           action={
-            <a href="/admin/settings/menu" className="guest-btn guest-btn--primary">
+            <Link href="/admin/settings/menu" className="guest-btn guest-btn--primary">
               {t("menu.previewAction")}
-            </a>
+            </Link>
           }
         />
       ) : null}

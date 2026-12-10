@@ -3,27 +3,26 @@ import { Link } from "@/i18n/navigation";
 import type { GuestAccessBookingSnapshot, GuestAppFeatureDef } from "@/domain/guest-app/types";
 import { guestAppFeatureHref } from "@/domain/guest-app/routes";
 import { GuestFeedbackSection } from "@/features/guest-app/GuestFeedbackSection";
+import { stayAmountDue, type BookingCharge } from "@/domain/payments/charges";
+import { formatMenuPrice } from "@/domain/menu/types";
 
 type Props = {
   accessCode: string;
   booking: GuestAccessBookingSnapshot;
+  /** What was charged to the stay besides the room, which the guest owes too. */
+  charges: BookingCharge[];
+  currency: string;
   features: GuestAppFeatureDef[];
   locale: string;
   checkOutTime?: string | null;
   feedbackSubmitted: boolean;
 };
 
-function formatRon(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale === "ro" ? "ro-RO" : locale === "bg" ? "bg-BG" : "en-GB", {
-    style: "currency",
-    currency: "RON",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 export async function GuestDeparturePanel({
   accessCode,
   booking,
+  charges,
+  currency,
   features,
   locale,
   checkOutTime,
@@ -31,9 +30,9 @@ export async function GuestDeparturePanel({
 }: Props) {
   const t = await getTranslations("guestApp");
   const time = checkOutTime?.trim().slice(0, 5);
-  const total = booking.totalPrice;
+  const total = stayAmountDue(booking.totalPrice, charges);
   const paid = booking.paymentAmountPaid ?? 0;
-  const balance = total != null && total > 0 ? Math.max(0, total - paid) : null;
+  const balance = total > 0 ? Math.max(0, total - paid) : null;
   const paymentVisible = features.some(
     (feature) => feature.id === "online_payment" && feature.state !== "hidden",
   );
@@ -55,7 +54,7 @@ export async function GuestDeparturePanel({
       ) : null}
       {balance != null && balance > 0 ? (
         <p className="guest-app__subtle text-sm">
-          {t("home.departureBalance", { amount: formatRon(balance, locale) })}
+          {t("home.departureBalance", { amount: formatMenuPrice(Math.round(balance * 100), currency, locale) })}
         </p>
       ) : null}
       {paymentVisible && balance != null ? (

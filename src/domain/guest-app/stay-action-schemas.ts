@@ -1,3 +1,4 @@
+import { ORDER_MAX_LINES, ORDER_MAX_QUANTITY, ORDER_NOTE_MAX } from "./order";
 import { z } from "zod";
 import {
   GUEST_QUICK_REQUEST_KINDS,
@@ -40,4 +41,23 @@ export const guestFeedbackInputSchema = z.object({
   accessCode: z.string().min(8).max(32),
   stars: z.number().int().min(1).max(5),
   comment: z.string().trim().max(2000),
+});
+
+export const guestOrderInputSchema = z.object({
+  accessCode: z.string().min(8).max(32),
+  lines: z
+    .array(
+      z.object({
+        itemId: z.string().uuid(),
+        quantity: z.number().int().min(1).max(ORDER_MAX_QUANTITY),
+      }),
+    )
+    .min(1)
+    .max(ORDER_MAX_LINES),
+  note: z.string().trim().max(ORDER_NOTE_MAX).default(""),
+});
+
+export const guestOrderCancelSchema = z.object({
+  accessCode: z.string().min(8).max(32),
+  orderId: z.string().uuid(),
 });

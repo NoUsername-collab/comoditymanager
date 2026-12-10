@@ -23,6 +23,7 @@ import {
   paymentAmountForStatus,
 } from "@/domain/checkin/types";
 import { bridgeCheckinPaymentToLedger } from "@/services/booking-payments";
+import { stayAmountDueForBooking } from "@/services/booking-charges";
 
 /** Actualizează un check-in existent (identitate, plată, chei). */
 export async function updateCheckin(
@@ -73,16 +74,17 @@ export async function updateCheckin(
   if (!existing) throw new Error("checkin.not_found");
 
   const checkedInAt = String(existing.checked_in_at ?? now.toISOString());
+  const amountDue = await stayAmountDueForBooking(activeBooking.id);
   const storedPaymentStatus = normalizePaymentStatusForDb(data.payment_status);
   const paymentAmountPaid = paymentAmountForStatus(
     data.payment_status,
-    activeBooking.total_price,
+    amountDue,
     data.payment_amount_paid ?? 0,
   );
 
   const { checkinPatch: ledgerPaymentPatch } = await bridgeCheckinPaymentToLedger(
     activeBooking.id,
-    activeBooking.total_price,
+    amountDue,
     {
       payment_status: data.payment_status,
       payment_amount_paid: data.payment_amount_paid ?? 0,

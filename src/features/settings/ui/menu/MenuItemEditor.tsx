@@ -24,6 +24,7 @@ import {
   type MenuTag,
 } from "@/domain/menu/types";
 import { MenuTextInput } from "./MenuTextInput";
+import type { MenuVatOptions } from "./MenuEditor";
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
@@ -103,6 +104,8 @@ export function MenuItemEditor({
   locale,
   primaryLocale,
   currency,
+  vat,
+  categoryVatRate,
   photos,
   onPhotoUploaded,
   categories,
@@ -119,6 +122,9 @@ export function MenuItemEditor({
   locale: MenuLocale;
   primaryLocale: MenuLocale;
   currency: string;
+  vat: MenuVatOptions;
+  /** The category's rate, which the dish takes unless it says its own. */
+  categoryVatRate: number | null;
   photos: MediaAsset[];
   onPhotoUploaded: (asset: MediaAsset) => void;
   categories: { id: string; name: string }[];
@@ -165,6 +171,27 @@ export function MenuItemEditor({
             {priceProblem ? t("errors.price") : t("priceHint")}
           </span>
         </label>
+        {vat.enabled ? (
+          <label className="menu-editor__field">
+            <span>{t("vat.item")}</span>
+            <select
+              value={item.vatRate == null ? "" : String(item.vatRate)}
+              onChange={(e) =>
+                onChange({ vatRate: e.target.value === "" ? null : Number(e.target.value) })
+              }
+            >
+              <option value="">
+                {t("vat.asCategory", { rate: categoryVatRate ?? vat.foodRate })}
+              </option>
+              {vat.choices.map((rate) => (
+                <option key={rate} value={rate}>
+                  {rate}%
+                </option>
+              ))}
+            </select>
+            <span className="menu-editor__hint">{t("vat.itemHint")}</span>
+          </label>
+        ) : null}
         <MenuTextInput
           label={t("description")}
           value={item.description}

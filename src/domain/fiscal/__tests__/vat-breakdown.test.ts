@@ -36,7 +36,7 @@ describe("resolveInvoiceVatRate", () => {
   it("uses country default when unset", () => {
     expect(resolveInvoiceVatRate("MD", null)).toBe(8);
     expect(resolveInvoiceVatRate("BG", null)).toBe(9);
-    expect(resolveInvoiceVatRate("RO", null)).toBe(9);
+    expect(resolveInvoiceVatRate("RO", null)).toBe(11);
   });
 
   it("respects configured rate", () => {

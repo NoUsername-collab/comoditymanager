@@ -21,6 +21,7 @@ export default async function SettingsMenuPage() {
         <MenuEditor
           initial={data.menu}
           currency={data.currency}
+          vat={data.vat}
           photos={data.photos}
           primaryLocale={data.primaryLocale}
           locales={data.locales}

@@ -17,6 +17,10 @@ export type GuestMenuDish = {
   description: string;
   /** Formatted in the property's currency; null = included or on request. */
   price: string | null;
+  /** The price in minor units, for an order's running total; null = not priced. */
+  priceMinor: number | null;
+  /** A guest can put it in an order: priced and available today. */
+  orderable: boolean;
   photo: { url: string; position: string } | null;
   allergens: MenuAllergen[];
   tags: MenuTag[];
@@ -59,6 +63,8 @@ export function guestMenuView(
         name: text(item.name),
         description: text(item.description),
         price: item.priceMinor == null ? null : formatMenuPrice(item.priceMinor, currency, locale),
+        priceMinor: item.priceMinor,
+        orderable: item.priceMinor != null && item.available,
         photo: photo ? { url: photo.url, position: mediaFocus(photo) } : null,
         allergens: item.allergens,
         tags: item.tags,

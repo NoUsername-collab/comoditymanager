@@ -3,26 +3,36 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { countNewGuestRequestsAction } from "@/features/guest-requests/actions";
+import { countNewGuestWorkAction } from "@/features/guest-requests/actions";
 
 const POLL_MS = 30_000;
 
 /**
- * The panel's line for guest requests no one has taken yet; it asks again every
- * half minute while the panel is in sight, so a new request shows without reloading.
+ * The panel's line for guest requests and menu orders no one has taken yet; it
+ * asks again every half minute while the panel is in sight, so a new one shows
+ * without reloading.
  */
-export function GuestRequestsAlert({ initialCount }: { initialCount: number }) {
+export function GuestRequestsAlert({
+  initialRequests,
+  initialOrders,
+}: {
+  initialRequests: number;
+  initialOrders: number;
+}) {
   const t = useTranslations("admin.layout");
-  const [count, setCount] = useState(initialCount);
+  const [counts, setCounts] = useState({ requests: initialRequests, orders: initialOrders });
 
-  useEffect(() => setCount(initialCount), [initialCount]);
+  useEffect(
+    () => setCounts({ requests: initialRequests, orders: initialOrders }),
+    [initialRequests, initialOrders],
+  );
 
   useEffect(() => {
     let cancelled = false;
     const id = window.setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      const next = await countNewGuestRequestsAction().catch(() => null);
-      if (!cancelled && next !== null) setCount(next);
+      const next = await countNewGuestWorkAction().catch(() => null);
+      if (!cancelled && next !== null) setCounts(next);
     }, POLL_MS);
     return () => {
       cancelled = true;
@@ -30,14 +40,18 @@ export function GuestRequestsAlert({ initialCount }: { initialCount: number }) {
     };
   }, []);
 
-  if (count <= 0) return null;
+  const parts = [
+    counts.orders > 0 ? t("guestOrderCount", { count: counts.orders }) : null,
+    counts.requests > 0 ? t("guestRequestCount", { count: counts.requests }) : null,
+  ].filter((part): part is string => part != null);
+  if (parts.length === 0) return null;
   return (
     <div
       className="admin-hud-alert admin-hud-alert--guest px-4 py-1.5 text-center text-xs"
       role="status"
     >
       <Link href="/admin/cereri" className="admin-hud-alert__link">
-        {t("guestRequestCount", { count })}
+        {parts.join(t("guestAlertAnd"))}
       </Link>{" "}
       {t("guestRequestSuffix")}
     </div>

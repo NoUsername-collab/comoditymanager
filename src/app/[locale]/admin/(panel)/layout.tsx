@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const {
     requestCount,
     guestRequestCount,
+    guestOrderCount,
     locationUnlocked,
     statisticsAccess,
     appearanceSettings,
@@ -46,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
           )}
 
-          <GuestRequestsAlert initialCount={guestRequestCount} />
+          <GuestRequestsAlert initialRequests={guestRequestCount} initialOrders={guestOrderCount} />
 
           <AdminShellClient>
             <div className="admin-page-main ml-main flex-1">{children}</div>

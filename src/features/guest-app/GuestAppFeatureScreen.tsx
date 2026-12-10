@@ -8,6 +8,7 @@ import { GuestGalleryGrid } from "@/features/guest-app/GuestGalleryGrid";
 import { GuestGreenStayForm } from "@/features/guest-app/GuestGreenStayForm";
 import { GuestListItemsPanel } from "@/features/guest-app/GuestListItemsPanel";
 import { GuestMenuPanel } from "@/features/guest-app/GuestMenuPanel";
+import { GuestOrdersList } from "@/features/guest-app/GuestOrdersList";
 import { GuestOnlineCheckinSection } from "@/features/guest-app/GuestOnlineCheckinSection";
 import { GuestPaymentSummary } from "@/features/guest-app/GuestPaymentSummary";
 import { GuestReceptionRequestForm } from "@/features/guest-app/GuestReceptionRequestForm";
@@ -201,7 +202,32 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
         )
       ) : null}
 
-      {featureId === "dining" ? <GuestMenuPanel menu={ctx.menu} /> : null}
+      {featureId === "dining" ? (
+        <div className="space-y-4">
+          <GuestOrdersList
+            orders={ctx.orders}
+            accessCode={accessCode}
+            currency={ctx.currency}
+            locale={ctx.locale}
+          />
+          <GuestMenuPanel
+            menu={ctx.menu}
+            ordering={
+              ctx.ordering.enabled
+                ? {
+                    accessCode,
+                    currency: ctx.currency,
+                    state: ctx.ordering.open
+                      ? "open"
+                      : ctx.booking.checkedOutAt
+                        ? "ended"
+                        : "notYet",
+                  }
+                : undefined
+            }
+          />
+        </div>
+      ) : null}
 
       {featureId === "services" ? (
         <div className="space-y-4">
@@ -221,7 +247,13 @@ export async function GuestAppFeatureScreen({ featureId, accessCode, today, ctx 
 
       {featureId === "online_payment" ? (
         ctx.booking.totalPrice != null && ctx.booking.totalPrice > 0 ? (
-          <GuestPaymentSummary booking={ctx.booking} locale={ctx.locale} phone={receptionPhone} />
+          <GuestPaymentSummary
+            booking={ctx.booking}
+            charges={ctx.charges}
+            currency={ctx.currency}
+            locale={ctx.locale}
+            phone={receptionPhone}
+          />
         ) : (
           <GuestAppEmptyState
             title={t("empty.payment.title")}

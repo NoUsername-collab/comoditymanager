@@ -34,12 +34,64 @@ export async function setGuestRequestStatusAction(
   return { ok: true };
 }
 
-/** How many requests no one has taken yet, for the panel's alert to follow. */
-export async function countNewGuestRequestsAction(): Promise<number | null> {
+
+/** Takes a guest's order (preparing) or cancels it while it is open; reception staff only. */
+export async function setGuestOrderStatusAction(
+  orderId: string,
+  status: "preparing" | "cancelled",
+): Promise<GuestRequestActionResult> {
+  const t = await getTranslations("admin.serverActions");
+  if (!UUID.test(orderId) || (status !== "preparing" && status !== "cancelled")) {
+    return { ok: false, error: t("genericError") };
+  }
+  let staff;
+  try {
+    staff = await requireStaffPermission("reception_ops");
+  } catch {
+    return { ok: false, error: t("roleForbidden") };
+  }
+  const { setGuestOrderStatus } = await import("@/services/guest-orders");
+  const updated = await setGuestOrderStatus(orderId, status, staff.user.id).catch(() => null);
+  if (!updated) return { ok: false, error: t("orderNoLongerOpen") };
+
+  revalidatePath("/admin/cereri");
+  revalidatePath(`/admin/bookings/${updated.bookingId}`);
+  return { ok: true };
+}
+
+/** Marks a guest's order delivered, which charges it to the stay; reception staff only. */
+export async function deliverGuestOrderAction(orderId: string): Promise<GuestRequestActionResult> {
+  const t = await getTranslations("admin.serverActions");
+  if (!UUID.test(orderId)) return { ok: false, error: t("genericError") };
+  let staff;
+  try {
+    staff = await requireStaffPermission("reception_ops");
+  } catch {
+    return { ok: false, error: t("roleForbidden") };
+  }
+  const { deliverGuestOrder } = await import("@/services/guest-orders");
+  const delivered = await deliverGuestOrder(orderId, staff.user.id).catch(() => undefined);
+  if (delivered === undefined) return { ok: false, error: t("genericError") };
+  if (delivered === null) return { ok: false, error: t("orderNoLongerOpen") };
+
+  revalidatePath("/admin/cereri");
+  revalidatePath(`/admin/bookings/${delivered.bookingId}`);
+  return { ok: true };
+}
+
+/** New guest requests and orders no one has taken yet, for the panel's alert to follow. */
+export async function countNewGuestWorkAction(): Promise<{
+  requests: number;
+  orders: number;
+} | null> {
   try {
     await requireStaff();
-    const { countNewGuestRequests } = await import("@/services/guest-reception-requests");
-    return await countNewGuestRequests();
+    const [{ countNewGuestRequests }, { countNewGuestOrders }] = await Promise.all([
+      import("@/services/guest-reception-requests"),
+      import("@/services/guest-orders"),
+    ]);
+    const [requests, orders] = await Promise.all([countNewGuestRequests(), countNewGuestOrders()]);
+    return { requests, orders };
   } catch {
     return null;
   }

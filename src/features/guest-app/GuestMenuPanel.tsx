@@ -2,17 +2,41 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { GuestMenuSection } from "@/domain/menu/guest-view";
 import { isOptimizablePublicImageUrl } from "@/domain/public-site/media";
+import { GuestDishAdd, GuestMenuOrdering } from "@/features/guest-app/GuestMenuOrdering";
+
+/**
+ * Ordering, when the property offers it: open while the guest is in, else a
+ * word on when it opens (after check-in) or that the stay is over.
+ */
+export type GuestMenuOrderingProps = {
+  accessCode: string;
+  currency: string;
+  state: "open" | "notYet" | "ended";
+};
 
 /**
  * The property's menu for its guests: a jump list of categories, then each
  * with its hours and dishes (photo, price, marks, allergens). A dish not
  * available today stays, marked, so a guest knows to ask another day.
  */
-export async function GuestMenuPanel({ menu }: { menu: GuestMenuSection[] }) {
+export async function GuestMenuPanel({
+  menu,
+  ordering,
+}: {
+  menu: GuestMenuSection[];
+  ordering?: GuestMenuOrderingProps;
+}) {
   const t = await getTranslations("guestApp.menu");
+  const tOrder = await getTranslations("guestApp.order");
+  const canOrder = ordering?.state === "open";
 
-  return (
+  const panel = (
     <div className="guest-menu">
+      {ordering ? (
+        <p className="guest-menu__ordering" data-state={ordering.state}>
+          {tOrder(`intro.${ordering.state}`)}
+        </p>
+      ) : null}
       {menu.length > 1 ? (
         <nav className="guest-menu__jump" aria-label={t("jump")}>
           {menu.map((section) => (
@@ -52,6 +76,11 @@ export async function GuestMenuPanel({ menu }: { menu: GuestMenuSection[] }) {
                     <h3 className="guest-menu__dish-name">{dish.name}</h3>
                     <span className="guest-menu__price">{dish.price ?? t("included")}</span>
                   </div>
+                  {canOrder && dish.orderable ? (
+                    <div className="guest-menu__order">
+                      <GuestDishAdd dishId={dish.id} name={dish.name} />
+                    </div>
+                  ) : null}
                   {dish.description ? <p className="guest-menu__desc">{dish.description}</p> : null}
                   {!dish.available || dish.tags.length > 0 ? (
                     <ul className="guest-menu__tags">
@@ -96,5 +125,17 @@ export async function GuestMenuPanel({ menu }: { menu: GuestMenuSection[] }) {
 
       <p className="guest-menu__footer">{t("askAllergies")}</p>
     </div>
+  );
+
+  if (!canOrder || !ordering) return panel;
+  const dishes = menu.flatMap((section) =>
+    section.dishes
+      .filter((dish) => dish.orderable && dish.priceMinor != null)
+      .map((dish) => ({ id: dish.id, name: dish.name, priceMinor: dish.priceMinor! })),
+  );
+  return (
+    <GuestMenuOrdering accessCode={ordering.accessCode} currency={ordering.currency} dishes={dishes}>
+      {panel}
+    </GuestMenuOrdering>
   );
 }

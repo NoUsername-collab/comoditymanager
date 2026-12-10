@@ -23,6 +23,10 @@ function context(overrides: Partial<GuestAppResolvedContext> = {}): GuestAppReso
     feedbackSubmitted: false,
     receptionRequests: [],
     stayHours: null,
+    currency: "RON",
+    ordering: { enabled: false, open: false },
+    orders: [],
+    charges: [],
     ...overrides,
   };
 }
