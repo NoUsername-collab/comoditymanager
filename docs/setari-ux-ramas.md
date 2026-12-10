@@ -18,6 +18,8 @@ Raportul a criticat paginile de setări pentru cineva care nu e obișnuit cu apl
 
 ## De făcut, în ordinea propusă
 
+Planul de lucru, cu ordinea de după etapa „Restaurant”: [plan-setari-dupa-restaurant.md](plan-setari-dupa-restaurant.md).
+
 ### 1. Lista de configurare pe trei trepte
 **Problema:** Prezentarea generală arată „100% · Gata” după doar 4 bife: nume și email, camere, site online, emailuri. Nu verifică prețurile, datele fiscale, regulile de check-in, pozele sau aplicația oaspeților.
 
